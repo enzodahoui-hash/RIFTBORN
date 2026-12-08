@@ -32,3 +32,42 @@
 
 ## Correspondência de Ferrum (corrigida no pacote v1, verificada visualmente e por teste)
 Ômega-13 = androide negro · Dra. Íris Volt = cientista elétrica · Pixel = hacker · Atlas de Sucata = gigante de sucata · Capitã Ampere = comandante · Dr. Parafuso = inventor.
+
+## Validação de identidade das artes em staging (2026-12-08)
+
+- **Como:** o registro `docs/art/validacao-identidade.json` liga cada decisão ao **SHA-256** do arquivo. O importador `scripts/import-riftborn.ts` só promove uma arte `validar_correspondencia_e_versao` a público quando há `decisao: "promover"` com o mesmo hash. O nome do arquivo nunca conta como evidência.
+- **Promovidas:**
+  - **Zed:** conferido com a prancha de personagem, que tem os mesmos atributos e habilidades aprovados.
+  - **Oniro, Karasu, Homem da Meia-Noite e Cartomante Cega.**
+  - **Morgana dos Espelhos:** evidência fraca (sem espelho visível); apoiada na aprovação do conceito.
+- **Fica em staging:** Taro, que é a primeira versão. Use o conceito reformulado quando ele chegar.
+- **Resultado:** 40 artes individuais servidas (34 + 6) e 1 em staging. As cópias promovidas saíram de `art-staging/`; o git registra a mudança como movimentação.
+
+## Pacote V2 — recortes provisórios (2026-12-08)
+
+- **Importação:**
+  - Comando: `npm run import:riftborn-v2 -- <pasta RIFTBORN_V2>`.
+  - O script confere as dimensões e registra o SHA-256 (o manifesto V2 não traz hashes). O resultado vai para `public/art/riftborn/v2/`.
+  - As 4 referências completas (mockups) ficam só em `docs/art/referencias/v2-*.webp`; não são servidas.
+- **Catálogo central:**
+  - `src/config/assetCatalog.ts` mapeia chaves semânticas para arquivos: emblema de origem, emblema de ranking, relicário por faixa, fundo de arena, oficina, mapa e logo.
+  - O catálogo antigo `src/assets/manifest.ts` (usado por `AssetImg`) aponta os mesmos IDs (`relic.*`, `scene.oficina`, `emblem.origin.*`, `emblem.rank.*`, `arena.*`, `brand.logo`) para os recortes, com o estado `provisorio`.
+  - Para trocar um asset: reimporte ou edite um mapeamento. As telas não mudam.
+- **Regras aplicadas:**
+  - Nada é ampliado acima do tamanho nativo. Emblemas: ≤ 118×102. Arena: 221×192, centralizada sobre a atmosfera em CSS da batalha, não esticada.
+  - Fundos pretos embutidos: `mix-blend-mode: screen` nos emblemas.
+  - Rótulo "Recorte provisório" onde a arte aparece como objeto.
+- **Onde aparece:**
+  - Menu: logo, 7 emblemas no rodapé, relicário Eclipse no painel, composição mítica.
+  - Câmara dos Relicários: 5 relicários e o cosmético.
+  - Oficina: cena.
+  - Arena: prévia na seleção e fundo da batalha.
+  - Elenco: emblema da origem.
+  - Ranking e mapa: módulos 08–12.
+
+## Menu com os personagens míticos (referência V2 aprovada)
+
+- **Composição** (`src/config/menuComposition.ts`): 4 personagens atrás (Nox, Aurel, Mamut Ancestral, Ômega-13) e 3 na frente (Don Marfim, **Zed ao centro**, Zeca do Trem).
+- **Arte pendente** (Aurel, Zeca do Trem): marcador com o emblema e "Full Art pendente". Arte de staging nunca é usada.
+- **Fallback automático:** o trio Kaori · Zed · Renji, se o aval for retirado ou se Zed perder a arte servida.
+- **Bug corrigido:** a animação de `background-position` das partículas do fundo fazia o Chromium deixar de pintar as artes mascaradas acima dela. Agora as partículas se movem por `transform`. Há um teste de navegador que garante que Zed é pintado.

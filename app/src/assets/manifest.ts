@@ -3,11 +3,14 @@
  * director) replaces a file here — no screen code changes. Every entry declares its approval state; anything not
  * 'aprovado' renders with a visible PLACEHOLDER label and is never treated as final.
  *
- * Zed: the approved Full Art is NOT in this repository (open question Q1). Its entry is 'aguardando-arquivo' and the UI
- * shows a neutral "arte aprovada pendente de envio" panel — it never generates or alters Zed's visual identity.
+ * RIFTBORN V2 (2026-12-08): relics, cosmetic relic, workshop scene, origin/rank emblems and arena backdrops point to the
+ * provisional crops imported by scripts/import-riftborn-v2.ts (`provisorio`: shown, labelled, never upscaled as final).
+ * Zed: Full Art validated against the reference (docs/art/validacao-identidade.json) and served by the V1 importer.
  */
+import { V2_ASSETS } from './riftborn-v2.generated.ts';
 export type AssetType = 'character' | 'character-isolated' | 'skin' | 'relic' | 'scene' | 'arena' | 'frame' | 'finish' | 'emblem' | 'effect' | 'audio' | 'video';
-export type Approval = 'placeholder' | 'aguardando-arquivo' | 'aprovado' | 'rejeitado';
+/** 'provisorio' = approved CONCEPT delivered as a provisional crop (package V2): real image, small honest label, not final. */
+export type Approval = 'placeholder' | 'aguardando-arquivo' | 'provisorio' | 'aprovado' | 'rejeitado';
 export interface AssetEntry {
   id: string; type: AssetType; file: string | null; character?: string; origin?: string;
   width: number; height: number; ratio: string; approval: Approval;
@@ -48,9 +51,32 @@ export const ASSETS: AssetEntry[] = [
   { id: 'audio.camara.ambiente', type: 'audio', file: null, width: 0, height: 0, ratio: '-', approval: 'placeholder', layers: [], animations: [], version: '-', fallback: '', note: 'Trilha ambiente da Câmara — usar engine de áudio procedural até a entrega.' },
   { id: 'video.eclipse.abertura', type: 'video', file: null, width: 1920, height: 1080, ratio: '16:9', approval: 'placeholder', layers: [], animations: [], version: '-', fallback: '', note: 'Vídeo opcional da abertura Eclipse; a sequência atual é CSS/DOM.' },
 ];
+/* ---------------- V2 provisional crops wired into the existing ids (screens keep asking for the same ids) */
+const V2 = new Map(V2_ASSETS.map((a) => [a.id, a]));
+const v2 = (id: string, v2id: string, type: AssetType, extra: Partial<AssetEntry> = {}) => {
+  const a = V2.get(v2id); if (!a) return;
+  const i = ASSETS.findIndex((x) => x.id === id);
+  const e: AssetEntry = { ...(i >= 0 ? ASSETS[i] : ph(id, type, a.width, a.height)), file: `art/riftborn/v2/${a.file}`, width: a.width, height: a.height, ratio: ratio(a.width, a.height),
+    approval: 'provisorio', version: `v2-${a.sha256.slice(0, 8)}`, note: `${a.note} (pacote V2, ${v2id})`, ...extra };
+  if (i >= 0) ASSETS[i] = e; else ASSETS.push(e);
+};
+for (const t of ['comum', 'raro', 'epico', 'lendario', 'eclipse']) v2(`relic.${t}`, `relicario-${t}`, 'relic');
+for (const t of ['comum', 'raro', 'epico']) v2(`relic.cosmetico.${t}`, 'relicario-cosmetico', 'relic', { note: 'Relicário Cosmético (arte única do V2 para todas as faixas; faixa indicada pelo rótulo).' });
+v2('scene.oficina', 'oficina-skins', 'scene');
+for (const o of ['ordem-do-eclipse', 'vertice', 'ferrum', 'coroa-partida', 'instinto', 'veu', 'desvio']) v2(`emblem.origin.${o}`, o, 'emblem', { origin: o });
+for (const r of ['escoria', 'iniciante', 'mediano', 'avancado', 'superior', 'mestre', 'lenda', 'desafiante']) v2(`emblem.rank.${r}`, r, 'emblem');
+for (const a of ['eclipse', 'coroa', 'cristal']) v2(`arena.${a}`, `arena-${a}`, 'arena');
+v2('scene.mapa', 'mapa-conceitual', 'scene', { note: 'Mapa CONCEITUAL: sem coordenadas nem fronteiras definitivas; Ilha das Sombras é ilha separada.' });
+v2('brand.logo', 'riftborn-logo', 'emblem', { note: 'Logo provisório com fundo e slogan embutidos (o slogan do recorte tem erro de digitação: exibir cortado).' });
+{ // Zed: validated V1 Full Art is now served
+  const i = ASSETS.findIndex((x) => x.id === 'character.zed.fullart');
+  ASSETS[i] = { ...ASSETS[i], file: 'art/riftborn/ordem-do-eclipse/zed.webp', width: 1122, height: 1402, ratio: ratio(1122, 1402), approval: 'aprovado', version: 'v1-b47c27bf',
+    note: 'Full Art conferida com a referência original (docs/art/validacao-identidade.json). Revisão de originalidade/PI pendente antes de comercializar.' };
+}
+
 export const ASSET_BY_ID: Record<string, AssetEntry> = Object.fromEntries(ASSETS.map((a) => [a.id, a]));
 
-export interface ResolvedAsset { src: string | null; final: boolean; label: string; entry?: AssetEntry }
+export interface ResolvedAsset { src: string | null; final: boolean; provisional?: boolean; label: string; entry?: AssetEntry }
 /** Resolve an asset; unknown ids and non-approved entries return a clearly labelled placeholder. */
 export function resolveAsset(id: string, base = '/'): ResolvedAsset {
   const a = ASSET_BY_ID[id];
@@ -60,6 +86,6 @@ export function resolveAsset(id: string, base = '/'): ResolvedAsset {
     return { src: dir ? `${base}assets/${dir}/_placeholder.svg` : null, final: false, label: 'PLACEHOLDER — SEM ARTE CADASTRADA' };
   }
   const file = a.file ?? a.fallback;
-  return { src: file ? base + file : null, final: a.approval === 'aprovado', entry: a,
-    label: a.approval === 'aprovado' ? '' : a.approval === 'aguardando-arquivo' ? 'ARTE APROVADA — ARQUIVO PENDENTE' : 'PLACEHOLDER — SUBSTITUIR' };
+  return { src: file ? base + file : null, final: a.approval === 'aprovado', provisional: a.approval === 'provisorio', entry: a,
+    label: a.approval === 'aprovado' ? '' : a.approval === 'provisorio' ? 'Recorte provisório' : a.approval === 'aguardando-arquivo' ? 'ARTE APROVADA — ARQUIVO PENDENTE' : 'PLACEHOLDER — SUBSTITUIR' };
 }

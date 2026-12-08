@@ -2,6 +2,9 @@
 .asset { position: relative; display: block; overflow: hidden; }
 .asset img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .asset--ph img { opacity: .55; filter: saturate(.6); }
+/* V2 provisional crops: real image, never upscaled beyond native pixels, label kept small and honest */
+.asset--prov img { max-width: min(100%, var(--native-w, 100%)); height: auto; object-fit: contain; margin-inline: auto; }
+.asset--prov .asset__label { border-style: solid; opacity: .72; color: var(--ink-2, #cbbfd9); font-weight: 600; text-transform: none; letter-spacing: .02em; }
 .asset__label { position: absolute; left: 6px; bottom: 6px; font: 700 .62rem/1 var(--font-ui); letter-spacing: .08em; padding: 4px 6px; background: rgba(6,5,11,.82); color: var(--brass-2); border: 1px dashed var(--brass-3); border-radius: 3px; pointer-events: none; text-transform: uppercase; max-width: calc(100% - 12px); }
 .asset__missing { display: block; width: 100%; height: 100%; background: repeating-linear-gradient(45deg, #14111c 0 14px, #1c1826 14px 28px); }
 .demo-banner { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; margin: 8px 0; border: 1px dashed var(--brass-4); border-radius: var(--radius); background: rgba(217,164,65,.08); font-size: .86rem; color: var(--paper-2); }

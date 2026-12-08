@@ -41,10 +41,14 @@
   transform: translate(calc(var(--px) * 14px), 0);
 }
 .rmenu__mist { top: auto; height: 40%; bottom: -4%; background: radial-gradient(60% 70% at 30% 100%, rgba(143, 79, 232, .22), transparent 70%), radial-gradient(60% 70% at 75% 100%, rgba(212, 42, 67, .2), transparent 70%); filter: blur(10px); }
-.rmenu__motes { background-image: radial-gradient(circle, rgba(255, 190, 150, .8) 0 1px, transparent 1.5px), radial-gradient(circle, rgba(200, 160, 255, .6) 0 1px, transparent 1.5px); background-size: 140px 160px, 230px 210px; background-position: 0 0, 60px 90px; opacity: .45; }
+.rmenu__motes { background-image: radial-gradient(circle, rgba(255, 190, 150, .8) 0 1px, transparent 1.5px), radial-gradient(circle, rgba(200, 160, 255, .6) 0 1px, transparent 1.5px); background-size: 140px 160px, 230px 320px; background-position: 0 0, 60px 90px; opacity: .45; }
+/* motes drift by TRANSFORM (compositor-only). A background-position animation forced a full repaint each frame and
+   made Chromium skip painting the masked hero art above it. The layer is 640px taller so the loop is seamless
+   (640 = multiple of both tile heights 160 and 320... see background-size). */
+.rmenu__motes { bottom: calc(-3% - 640px) !important; will-change: transform; }
 .rmenu.is-alive .rmenu__motes { animation: rm-drift 38s linear infinite; }
 .rmenu.is-alive .rmenu__mist { animation: rm-breathe 9s var(--ease-in-out) infinite alternate; }
-@keyframes rm-drift { to { background-position: 0 -640px, 60px -330px; } }
+@keyframes rm-drift { to { transform: translateY(-640px); } }
 @keyframes rm-breathe { from { opacity: .7; } to { opacity: 1; } }
 
 /* ---------------------------------------------------------------- brand */
@@ -62,16 +66,43 @@
 .rmenu__heroes { grid-area: 2 / 1 / 4 / 2; position: relative; z-index: 1; min-height: clamp(380px, 56vh, 660px); margin-top: -10px; pointer-events: none; }
 .rmenu__hero { position: absolute; bottom: 0; margin: 0; transition: transform .6s var(--ease-out); }
 .rmenu__hero img {
-  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%;
-  --fade: linear-gradient(90deg, transparent 0, #000 24%, #000 76%, transparent 100%), linear-gradient(180deg, transparent 0, #000 10%, #000 58%, transparent 92%);
-  -webkit-mask-image: var(--fade); mask-image: var(--fade);
-  -webkit-mask-composite: source-in; mask-composite: intersect;
+  display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 14%; filter: var(--hero-dim, none);
+  /* single-layer mask (no mask-composite): composite masks inside transformed figures were not painted by Chromium */
+  -webkit-mask-image: radial-gradient(ellipse 50% 52% at 50% 42%, #000 58%, transparent 100%); mask-image: radial-gradient(ellipse 50% 52% at 50% 42%, #000 58%, transparent 100%);
 }
 .rmenu__hero figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.rmenu__hero--c { left: 50%; width: min(46%, 540px); height: 100%; translate: -50% 0; z-index: 3; transform: translate(calc(var(--px) * 14px), calc(var(--py) * 6px)); }
-.rmenu__hero--c::before { content: ""; position: absolute; inset: 8% 12% 20%; border-radius: 50%; background: radial-gradient(closest-side, rgba(212, 42, 67, .38), transparent); filter: blur(20px); z-index: -1; }
-.rmenu__hero--l { left: 0%; width: min(32%, 380px); height: 88%; z-index: 2; transform: translate(calc(var(--px) * 26px), calc(var(--py) * 10px)); filter: brightness(.82) saturate(.95); }
-.rmenu__hero--r { right: 0%; width: min(32%, 380px); height: 88%; z-index: 2; transform: translate(calc(var(--px) * 26px), calc(var(--py) * 10px)); filter: brightness(.82) saturate(.95); }
+/* 7-slot mythic composition (approved V2 reference): back row of 4 (smaller, dimmer) + front row of 3, Zed centre */
+.rmenu__heroes--7 { min-height: clamp(420px, 62vh, 700px); }
+.rmenu__heroes--7 .rmenu__hero--front-l, .rmenu__heroes--7 .rmenu__hero--front-r, .rmenu__heroes--7 .rmenu__hero--center { bottom: 8%; }
+.rmenu__heroes--7 .rmenu__hero { transform: translate(calc(var(--px) * 18px), calc(var(--py) * 8px)); }
+.rmenu__heroes--7 .rmenu__hero--back-1, .rmenu__heroes--7 .rmenu__hero--back-2, .rmenu__heroes--7 .rmenu__hero--back-3, .rmenu__heroes--7 .rmenu__hero--back-4 {
+  bottom: 22%; width: min(21%, 250px); height: 66%; z-index: 1; --hero-dim: brightness(.62) saturate(.85); transform: translate(calc(var(--px) * 10px), calc(var(--py) * 4px)); }
+.rmenu__heroes--7 .rmenu__hero--back-1 { left: 2%; } .rmenu__heroes--7 .rmenu__hero--back-2 { left: 20%; }
+.rmenu__heroes--7 .rmenu__hero--back-3 { right: 20%; } .rmenu__heroes--7 .rmenu__hero--back-4 { right: 2%; }
+.rmenu__heroes--7 .rmenu__hero--front-l { left: 6%; width: min(30%, 360px); height: 74%; z-index: 3; --hero-dim: brightness(.86); }
+.rmenu__heroes--7 .rmenu__hero--front-r { right: 6%; width: min(30%, 360px); height: 74%; z-index: 3; --hero-dim: brightness(.86); }
+.rmenu__heroes--7 .rmenu__hero--center { left: 50%; translate: -50% 0; width: min(36%, 440px); height: 96%; z-index: 5; transform: translate(calc(var(--px) * 14px), calc(var(--py) * 6px)); }
+.rmenu__hero--center::before { content: ""; position: absolute; inset: 8% 10% 20%; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--hero-glow, #d42a43) 45%, transparent), transparent); filter: blur(22px); z-index: -1; }
+.rmenu__heroes--3 .rmenu__hero--front-l { left: 0; width: min(32%, 380px); height: 88%; z-index: 2; --hero-dim: brightness(.82) saturate(.95); }
+.rmenu__heroes--3 .rmenu__hero--front-r { right: 0; width: min(32%, 380px); height: 88%; z-index: 2; --hero-dim: brightness(.82) saturate(.95); }
+.rmenu__heroes--3 .rmenu__hero--center { left: 50%; translate: -50% 0; width: min(46%, 540px); height: 100%; z-index: 3; }
+@media (max-width: 700px) {
+  .rmenu__heroes--7 .rmenu__hero[class*='--back-'] { bottom: 30%; width: 30%; height: 46%; }
+  .rmenu__heroes--7 .rmenu__hero--back-1 { left: -4%; } .rmenu__heroes--7 .rmenu__hero--back-2 { left: 16%; }
+  .rmenu__heroes--7 .rmenu__hero--back-3 { right: 16%; } .rmenu__heroes--7 .rmenu__hero--back-4 { right: -4%; }
+  .rmenu__heroes--7 .rmenu__hero--front-l { left: -8%; width: 44%; height: 62%; } .rmenu__heroes--7 .rmenu__hero--front-r { right: -8%; width: 44%; height: 62%; }
+  .rmenu__heroes--7 .rmenu__hero--center { width: 64%; height: 88%; }
+}
+.rmenu__title--logo { margin: 0; line-height: 0; }
+.rmenu__logo { display: block; width: min(100%, 520px, var(--logo-w)); aspect-ratio: var(--logo-ar); overflow: hidden; clip-path: inset(0 0 28% 0); margin-bottom: -14px;
+  --lm: linear-gradient(180deg, transparent 0, #000 6%, #000 67%, transparent 72%), linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  -webkit-mask-image: var(--lm); mask-image: var(--lm); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.rmenu__logo img { width: 100%; height: auto; display: block; }
+.rmenu__panel--relic { position: relative; overflow: hidden; padding-right: 104px; }
+.rmenu__panel-art { position: absolute; right: 6px; top: 50%; translate: 0 -50%; width: 96px; height: auto; mix-blend-mode: screen; opacity: .95; pointer-events: none; }
+.rmenu__hero-pending { position: absolute; inset: 6% 14% 46%; display: grid; place-items: center; align-content: center; gap: 6px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--hero-glow, #888) 26%, transparent), transparent); color: var(--hero-glow, #ccc); text-align: center; font-size: .8rem; }
+.rmenu__hero-pending small { display: block; opacity: .75; font-size: .7rem; text-transform: uppercase; letter-spacing: .08em; }
+.rmenu__preview-tag { position: absolute; top: 0; left: 50%; translate: -50% 0; z-index: 9; padding: 4px 10px; border-radius: 999px; background: #3a0a12; border: 1px solid #d42a43; color: #ffd2d8; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; }
 
 /* ---------------------------------------------------------------- play + modes */
 .rmenu__center { grid-area: center; z-index: 4; display: grid; justify-items: center; gap: 18px; margin-top: clamp(-170px, -16vh, -90px); }
@@ -145,9 +176,6 @@ a.rmenu__panel:focus-visible { outline: 2px solid var(--gold-2); outline-offset:
   .roster__grid { gap: 10px; }
   .rmenu { padding: 12px 12px 18px; min-height: 0; }
   .rmenu__heroes { min-height: 62vh; }
-  .rmenu__hero--c { width: 70%; height: 86%; }
-  .rmenu__hero--l { left: -6%; width: 46%; height: 64%; }
-  .rmenu__hero--r { right: -6%; width: 46%; height: 64%; }
   .rmenu__center { margin-top: -110px; }
   .rmenu__modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .rmenu__mode { min-height: 88px; }
@@ -218,3 +246,6 @@ a.rmenu__panel:focus-visible { outline: 2px solid var(--gold-2); outline-offset:
 .aaudit__st.ok { color: #8be8a8; } .aaudit__st.stage { color: #ffc56b; } .aaudit__st.miss { color: #ff8f8f; } .aaudit__st.no { color: #9c9c9c; }
 .aaudit__code { font-family: ui-monospace, monospace; font-size: .72rem; color: #bfb3a2; word-break: break-all; }
 .aaudit__wrap { overflow: auto; max-height: 70vh; border: 1px solid rgba(255, 255, 255, .06); border-radius: 10px; }
+
+/* official emblems (V2 provisional crops): baked black bg removed by screen blend; never upscaled (width/height ≤ native) */
+.rift-emblem { display: inline-block; vertical-align: middle; mix-blend-mode: screen; object-fit: contain; image-rendering: auto; flex: none; }

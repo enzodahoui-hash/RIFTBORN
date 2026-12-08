@@ -15,10 +15,10 @@ const BASE = import.meta.env.BASE_URL ?? '/';
 export function AssetImg({ id, alt, class: cls, decorative }: { id: string; alt: string; class?: string; decorative?: boolean }) {
   const a = resolveAsset(id, BASE);
   // Decorative scene layers: while art is not final, show only a discreet label (ambience comes from CSS layers).
-  if (decorative && !a.final) return <span class={`asset asset--bgph ${cls ?? ''}`} data-asset={id}><span class="asset__label">Cenário: {a.label}</span></span>;
+  if (decorative && !a.final && !a.provisional) return <span class={`asset asset--bgph ${cls ?? ''}`} data-asset={id}><span class="asset__label">Cenário: {a.label}</span></span>;
   return (
-    <span class={`asset ${cls ?? ''} ${a.final ? '' : 'asset--ph'}`} data-asset={id}>
-      {a.src ? <img src={a.src} alt={alt} loading="lazy" decoding="async" draggable={false} /> : <span class="asset__missing" />}
+    <span class={`asset ${cls ?? ''} ${a.final ? '' : a.provisional ? 'asset--prov' : 'asset--ph'}`} data-asset={id} style={a.provisional && a.entry ? `--native-w:${a.entry.width}px` : undefined}>
+      {a.src ? <img src={a.src} alt={alt} loading="lazy" decoding="async" draggable={false} width={a.entry?.width || undefined} height={a.entry?.height || undefined} /> : <span class="asset__missing" />}
       {!a.final && <span class="asset__label">{a.label}</span>}
     </span>
   );

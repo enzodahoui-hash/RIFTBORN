@@ -22,12 +22,21 @@ async function run(label, opts, motion = 'off') {
   const shot = (n) => p.screenshot({ path: `${OUT}${label}-${n}.jpg`, type: 'jpeg', quality: 84 });
   const overflow = () => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2);
 
-  await p.goto(`${BASE}/#/`); await p.waitForTimeout(1500); await shot('menu');
-  ok(`${label}: título visível RIFTBORN em texto`, (await p.locator('#rmenu-title').textContent()) === 'RIFTBORN');
+  await p.goto(`${BASE}/#/`); await p.waitForSelector('.rmenu__hero:not([data-pending]) > img');
+  await p.waitForFunction(() => [...document.querySelectorAll('.rmenu__hero:not([data-pending]) > img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 20000 });
+  await p.waitForTimeout(500); await shot('menu');
+  ok(`${label}: título RIFTBORN acessível (logo provisório com alt)`, (await p.getByRole('heading', { name: 'RIFTBORN', level: 1 }).count()) === 1);
+  ok(`${label}: slogan correto em texto (o recorte do logo tem erro de digitação)`, (await p.locator('.rmenu__slogan').innerText()).toUpperCase().includes('NASCIDOS DO CAOS'));
   ok(`${label}: document.title usa RIFTBORN`, (await p.title()).includes('RIFTBORN'));
   ok(`${label}: nenhum "Conclave" visível`, !(await p.evaluate(() => document.body.innerText)).includes('Conclave'));
-  const heroes = await p.locator('.rmenu__hero img').evaluateAll((els) => els.map((i) => ({ w: i.naturalWidth, alt: i.alt })));
-  ok(`${label}: 3 Full Arts do menu carregadas`, heroes.length === 3 && heroes.every((h) => h.w > 0), JSON.stringify(heroes.map((h) => h.alt)));
+  const heroes = await p.locator('.rmenu__hero:not([data-pending]) > img').evaluateAll((els) => els.map((i) => ({ w: i.naturalWidth, alt: i.alt })));
+  ok(`${label}: composição mítica aprovada (7 posições, Zed ao centro)`, (await p.locator('.rmenu__heroes[data-composition="mitica-definitiva"] .rmenu__hero').count()) === 7 && (await p.locator('.rmenu__hero--center').getAttribute('data-hero')) === 'zed');
+  ok(`${label}: 5 Full Arts do menu carregadas`, heroes.length === 5 && heroes.every((h) => h.w > 0), JSON.stringify(heroes.map((h) => h.alt)));
+  ok(`${label}: Aurel e Zeca do Trem com marcador "arte pendente" identificado`, (await p.locator('.rmenu__hero[data-pending] .rmenu__hero-pending[aria-label$="arte pendente"]').count()) === 2);
+  ok(`${label}: arte de Zed pintada no centro (não invisível)`, await p.locator('[data-hero=zed] img').evaluate((i) => { const r = i.getBoundingClientRect(); return r.width > 100 && r.height > 200 && getComputedStyle(i).visibility === 'visible'; }));
+  ok(`${label}: 7 emblemas oficiais das origens (V2) no rodapé`, (await p.locator('.rmenu__factions img.rift-emblem').evaluateAll((e) => e.filter((i) => i.naturalWidth > 0 || i.loading === 'lazy').length)) === 7);
+  const emb = await p.locator('.rmenu__factions img.rift-emblem').first().evaluate((i) => [i.width, i.height]);
+  ok(`${label}: emblemas nunca ampliados acima do nativo (118×102)`, emb[0] <= 118 && emb[1] <= 102, String(emb));
   ok(`${label}: menu não carrega arte de staging/triagem`, !reqs.some((u) => /art-staging|triagem|referencias/.test(u)));
   ok(`${label}: modos indisponíveis não são links`, (await p.locator('.rmenu__mode.is-off').count()) === 2 && (await p.locator('a.rmenu__mode.is-off').count()) === 0);
   ok(`${label}: sem overflow horizontal no menu`, !(await overflow()));
@@ -41,7 +50,8 @@ async function run(label, opts, motion = 'off') {
 
   await p.goto(`${BASE}/#/roster`); await p.waitForTimeout(1200); await shot('elenco');
   ok(`${label}: Elenco mostra só os 10 aprovados para lançamento`, (await p.locator('.facard').count()) === 10);
-  ok(`${label}: Zed sem arte pública (em validação)`, (await p.locator('.facard', { hasText: 'Zed' }).locator('.facard__fallback').count()) === 1);
+  ok(`${label}: Zed com arte validada (conferida com a referência)`, (await p.locator('.facard', { hasText: 'Zed' }).locator('img').count()) >= 1);
+  ok(`${label}: Taro sem arte pública (primeira versão, aguarda conceito reformulado)`, (await p.locator('.facard', { hasText: 'Taro' }).locator('.facard__fallback').count()) === 1);
   ok(`${label}: cartas não inventam atributos`, (await p.locator('.facard__stats--pending').count()) === 10);
   ok(`${label}: imagens das cartas com lazy loading`, (await p.locator('.facard img[loading="lazy"]').count()) >= 1);
   ok(`${label}: sem overflow no Elenco`, !(await overflow()));
@@ -56,10 +66,11 @@ async function run(label, opts, motion = 'off') {
 
   await p.goto(`${BASE}/#/assets`); await p.waitForTimeout(1200); await shot('auditoria-assets');
   ok(`${label}: auditoria lista os 70 candidatos`, (await p.locator('.aaudit__table').first().locator('tbody tr').count()) === 70);
-  ok(`${label}: auditoria lista 45 arquivos não importados`, (await p.locator('.aaudit__table').nth(1).locator('tbody tr').count()) === 45);
+  ok(`${label}: auditoria lista 45 arquivos não importados`, (await p.locator('.aaudit__table').last().locator('tbody tr').count()) === 45);
+  ok(`${label}: auditoria lista os 27 recortes V2`, (await p.locator('.aaudit__table[data-table=v2] tbody tr').count()) === 27);
   await p.getByRole('tab', { name: /Staging/ }).click(); await p.waitForTimeout(400);
   const st = await p.locator('.aaudit__table').first().locator('tbody tr img').evaluateAll((els) => els.map((i) => i.naturalWidth));
-  ok(`${label}: prévias de staging visíveis só na ferramenta dev`, st.length === 7 && st.every((w) => w > 0));
+  ok(`${label}: prévias de staging visíveis só na ferramenta dev`, st.length === 1 && st.every((w) => w > 0));
 
   // regressions: existing screens still render
   for (const r of ['battle', 'collection', 'decks', 'relics', 'market']) { await p.goto(`${BASE}/#/${r}`); await p.waitForTimeout(700); ok(`${label}: tela ${r} abre`, (await p.locator('.screen').count()) > 0); }

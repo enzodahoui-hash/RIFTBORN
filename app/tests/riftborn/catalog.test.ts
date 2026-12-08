@@ -20,25 +20,34 @@ test('catalog: 70 candidates, 7 origins × 10, only the 10 Ordem do Eclipse appr
   assert.equal(launch.length, 10); assert.ok(launch.every((c) => c.origin === 'ordem-do-eclipse'));
 });
 
-test('every served art is individual_aprovada, exists in public/ with matching SHA-256, plus 480/960 variants', () => {
+const VALIDATION = JSON.parse(readFileSync(join(APP, '../docs/art/validacao-identidade.json'), 'utf8')).registros as { id: string; sha256: string; decisao: string }[];
+
+test('every served art is individual_aprovada OR promoted by an identity record with the same SHA-256; files + 480/960 variants exist', () => {
   const served = RIFT_CANDIDATES.filter((c) => c.art?.served);
-  assert.equal(served.length, 34);
+  assert.equal(served.length, 40);
   for (const c of served) {
-    assert.equal(c.art!.status, 'individual_aprovada', c.id);
+    if (c.art!.status !== 'individual_aprovada') {
+      const v = VALIDATION.find((x) => x.id === c.id);
+      assert.ok(v && v.decisao === 'promover' && v.sha256 === c.art!.sha256, `${c.id} served without a matching validation record`);
+      assert.ok(c.art!.validated, c.id);
+    }
     const f = join(PUB, c.art!.file); assert.ok(existsSync(f), f); assert.equal(sha(f), c.art!.sha256, c.id);
     for (const w of [480, 960]) assert.ok(existsSync(f.replace(/\.webp$/, `-${w}.webp`)), `${c.id} ${w}`);
   }
 });
 
-test('art to validate (incl. Zed) is in staging, never in public/', () => {
+test('identity validation: the 6 user-approved concepts are promoted; Taro (first version) stays in staging, never public', () => {
+  const promoted = RIFT_CANDIDATES.filter((c) => c.art?.validated).map((c) => c.id).sort();
+  assert.deepEqual(promoted, ['cartomante-cega', 'homem-da-meia-noite', 'karasu', 'morgana-dos-espelhos', 'oniro', 'zed']);
   const st = RIFT_CANDIDATES.filter((c) => c.art && !c.art.served);
-  assert.deepEqual(st.map((c) => c.id).sort(), ['cartomante-cega', 'homem-da-meia-noite', 'karasu', 'morgana-dos-espelhos', 'oniro', 'taro', 'zed']);
+  assert.deepEqual(st.map((c) => c.id), ['taro']);
+  assert.equal(VALIDATION.find((v) => v.id === 'taro')?.decisao, 'manter_staging');
   for (const c of st) { assert.ok(existsSync(join(STAGE, c.art!.file))); assert.ok(!existsSync(join(PUB, c.art!.file)), `${c.id} leaked to public`); }
 });
 
 test('public/ holds ONLY approved individual arts: no triagem, pranchas, referências or staging files', () => {
   const allowed = new Set(RIFT_CANDIDATES.filter((c) => c.art?.served).flatMap((c) => { const b = c.art!.file.replace(/\.webp$/, ''); return [`${b}.webp`, `${b}-480.webp`, `${b}-960.webp`]; }));
-  const files = walk(PUB).map((f) => f.slice(PUB.length + 1));
+  const files = walk(PUB).map((f) => f.slice(PUB.length + 1)).filter((f) => !f.startsWith('v2/')); // V2 crops: tests/riftborn/assets.test.ts
   assert.deepEqual(files.filter((f) => !allowed.has(f)), []);
   assert.ok(!files.some((f) => /triagem|referencias/.test(f)));
   assert.equal(RIFT_NOT_IMPORTED.length, 45);

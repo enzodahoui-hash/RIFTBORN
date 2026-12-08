@@ -137,3 +137,9 @@
 .blab__hist { display: flex; align-items: flex-end; gap: 1px; height: 120px; } .blab__hist i { flex: 1; height: var(--h); background: var(--teal); opacity: .8; }
 @media (max-width: 960px) { .blab__grid { grid-template-columns: 1fr; } }
 @media (pointer: coarse) { .b-card__info { width: 40px; height: 40px; top: 0; right: 0; } }
+
+/* V2 arena backdrop: provisional 221×192 crop shown at NATIVE size (no upscaling), faded into the CSS atmosphere */
+.b-arena__backdrop { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: auto; height: auto; max-width: none; opacity: .55;
+  -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); pointer-events: none; }
+.arena-preview { margin: 0; display: grid; gap: 4px; justify-items: start; }
+.arena-preview img { width: auto; max-width: min(100%, 221px); height: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); }

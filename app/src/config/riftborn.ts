@@ -32,11 +32,7 @@ export function riftSrcSet(c: RiftCandidate): string | undefined {
 }
 export const riftById = (id: string) => RIFT_CANDIDATES.find((c) => c.id === id);
 
-/**
- * Menu showcase: Ordem do Eclipse characters APPROVED for launch whose individual art is APPROVED.
- * Zed is excluded until his version is validated (art in staging). Editable without code changes elsewhere.
- */
-export const MENU_FEATURED = ['renji', 'kaori', 'mestre-shigure'] as const;
+/** Menu hero composition lives in config/menuComposition.ts (definitive 7-mythic layout + Eclipse fallback). */
 
 /** Provisional rarity label → visual tier (frame). Not the competitive rarity of the ruleset. */
 export const RIFT_RARITY_TIER: Record<string, number> = { 'Comum': 1, 'Incomum': 2, 'Rara': 3, 'Épica': 4, 'Lendária': 5, 'Mítica': 6 };

@@ -1,0 +1,82 @@
+{
+  "_leia": "Registro de conferência de identidade das artes em staging (pacote RIFTBORN v1). Lido por app/scripts/import-riftborn.ts. Uma arte só é promovida a público quando 'decisao' = 'promover' E o sha256 do arquivo do pacote bate com o registrado aqui. Nome de arquivo NUNCA é evidência. Conferência visual feita por Claude em 2026-12-08 após autorização do usuário; o usuário pode reverter mudando 'decisao' e reexecutando o importador.",
+  "versao": 1,
+  "registros": [
+    {
+      "id": "zed",
+      "arquivo": "ordem-do-eclipse/zed.webp",
+      "sha256": "b47c27bfd06ef94fa74820eb475b568b4fe4f7c20e04b1431c34127c7067ffc0",
+      "decisao": "promover",
+      "aprovacao_conceito_usuario": "2026-12-08 — candidato principal; conferir identidade com a referência original aprovada",
+      "referencia": {
+        "arquivo_pacote": "assets/triagem/a_detailed_cinematic_comic_style_character_sheet.webp",
+        "sha256": "9663d1a44795c9b121786f2446de2edfec755da5fd25ff760b5557775093e19f",
+        "motivo": "Prancha de personagem que traz o nome Zed, Ordem do Eclipse, Mítica, 5 estrelas, Poder 9, Dano 6 e as habilidades Nona Sombra / Sentença do Eclipse / Vontade Inquebrável — idênticos aos atributos aprovados pelo usuário. A prancha NÃO é importada para o app (permanece triagem)."
+      },
+      "evidencias": [
+        "máscara com crista central dourada e viseira em fenda (\"Máscara do Eclipse\")",
+        "capuz e echarpe vermelhos sobre armadura escura com detalhes dourados",
+        "cinto de corda vermelha com argola metálica",
+        "lâminas presas ao antebraço (\"Lâminas Sombrias\")",
+        "cabelo branco visível sob o capuz",
+        "olho com brilho violeta-avermelhado",
+        "eclipse carmesim, templo da ilha, cachoeira e torii ao fundo"
+      ],
+      "divergencias": [
+        "as lâminas aparecem curtas, em garra, e não longas como na prancha",
+        "a versão da prancha usada no card é 'O Último Herege'; a arte individual não traz título — tratada como arte base"
+      ],
+      "forca_evidencia": "forte",
+      "riscos": [
+        "ORIGINALIDADE/PI: nome e visual (ninja de sombras com elmo de viseira em fenda) lembram um personagem de franquia existente. Exige revisão jurídica e de direção de arte antes de comercializar (GDD: 'revisar nome e identidade visual para originalidade e direitos'). Ver open-questions R7.",
+        "o arquivo de triagem image(20261208-123605).webp parece ilustração de terceiro (assinatura no canto) e NÃO foi usado como referência nem importado."
+      ]
+    },
+    {
+      "id": "oniro", "arquivo": "ordem-do-eclipse/oniro.webp",
+      "sha256": "45a1533f38228c1153a7622f950730005ae8d4c2d4f4cc2cefec23ed980ba668",
+      "decisao": "promover", "aprovacao_conceito_usuario": "2026-12-08",
+      "evidencias": ["máscara oni vermelha com chifres", "correntes ao redor do corpo e das armas (coerente com 'Fúria Acorrentada')", "paleta e eclipse da Ordem do Eclipse"],
+      "divergencias": [], "forca_evidencia": "forte", "riscos": []
+    },
+    {
+      "id": "karasu", "arquivo": "ordem-do-eclipse/karasu.webp",
+      "sha256": "e9d2217db2de19175b4d59678ce6f881a7209a5815c7bd49dda06aa56805ff2f",
+      "decisao": "promover", "aprovacao_conceito_usuario": "2026-12-08",
+      "evidencias": ["corvo no braço (karasu = corvo)", "capa de penas negras", "porta-pergaminhos no cinto (coerente com 'Mensageiro')", "chapéu de palha, eclipse e estandartes da Ordem"],
+      "divergencias": [], "forca_evidencia": "forte", "riscos": []
+    },
+    {
+      "id": "taro", "arquivo": "ordem-do-eclipse/taro.webp",
+      "sha256": "4b992077e7df6987868421387ce6c0a7b8ceb9ff3d84ac37a02ab6d9d5581538",
+      "decisao": "manter_staging", "aprovacao_conceito_usuario": "2026-12-08 — usar o conceito REFORMULADO posteriormente, não a primeira versão",
+      "evidencias": ["jovem ninja sorridente — corresponde ao personagem, mas é a primeira versão"],
+      "divergencias": ["versão substituída pelo conceito reformulado (ainda não entregue no pacote)"],
+      "forca_evidencia": "n/a", "riscos": ["publicar esta versão contrariaria a instrução do usuário"]
+    },
+    {
+      "id": "morgana-dos-espelhos", "arquivo": "veu/morgana-dos-espelhos.webp",
+      "sha256": "58c392b4432aafcd26008f1a2e3689ddadd69f358f0f02e0b2aadba12427baa3",
+      "decisao": "promover", "aprovacao_conceito_usuario": "2026-12-08",
+      "evidencias": ["feiticeira encapuzada com névoa violeta (paleta do Véu)", "não pode ser confundida com a Cartomante Cega (esta tem venda nos olhos; Morgana não)"],
+      "divergencias": ["nenhum espelho visível na ilustração"],
+      "forca_evidencia": "fraca — apoiada na aprovação explícita do conceito pelo usuário",
+      "riscos": ["se houver outra arte com espelhos prevista para Morgana, esta deve voltar a staging"]
+    },
+    {
+      "id": "homem-da-meia-noite", "arquivo": "veu/homem-da-meia-noite.webp",
+      "sha256": "ffe7e0cab76d6d79011021c5e77a5ee5a3a1862d6914550f9d24cfb611ec2873",
+      "decisao": "promover", "aprovacao_conceito_usuario": "2026-12-08",
+      "evidencias": ["ampulheta flutuando sobre a mão (tempo / meia-noite)", "cavalheiro de fraque e monóculo com magia violeta", "lua ao fundo"],
+      "divergencias": [], "forca_evidencia": "média", "riscos": []
+    },
+    {
+      "id": "cartomante-cega", "arquivo": "veu/cartomante-cega.webp",
+      "sha256": "608b126ae9c4064be6ef2c22fe6a956ab00b8c806b8d132a20208bbc1eda03b6",
+      "decisao": "promover", "aprovacao_conceito_usuario": "2026-12-08",
+      "evidencias": ["venda nos olhos (cega)", "máscaras flutuando ao fundo, paleta do Véu"],
+      "divergencias": ["cartas de tarô não aparecem na ilustração"],
+      "forca_evidencia": "média", "riscos": []
+    }
+  ]
+}

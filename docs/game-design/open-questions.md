@@ -23,12 +23,22 @@ O pacote resolveu Q2 e Q3 em parte (70 candidatos, 7 origens com 10 cada, 10 da 
 
 | # | Pergunta | Situação | O que foi feito |
 |---|---|---|---|
-| R1 | A arte `ordem-do-eclipse/zed.webp` (fonte `zed_sob_o_eclipse_carmesim.png`) **é** a Full Art aprovada de Zed? | Repositório não tinha nenhuma arte anterior de Zed para comparar | Em staging (não pública); Elenco mostra "arte em validação" |
-| R2 | Confirmar correspondência de Oniro, Karasu, Taro, Morgana dos Espelhos, Homem da Meia-Noite e Cartomante Cega | Manifesto: `validar_correspondencia_e_versao` | Em staging |
+| R1 | A arte `ordem-do-eclipse/zed.webp` (fonte `zed_sob_o_eclipse_carmesim.png`) **é** a Full Art aprovada de Zed? | **Resolvida (2026-12-08):** conferida com a prancha de personagem da triagem (mesmos atributos 9/6 e habilidades); 7 evidências, 2 divergências menores | Promovida a pública; registro em `docs/art/validacao-identidade.json` (sha256 ligado) |
+| R2 | Correspondência de Oniro, Karasu, Taro, Morgana dos Espelhos, Homem da Meia-Noite e Cartomante Cega | **Resolvida:** 5 promovidas após conferência visual; Taro fica em staging (usar conceito reformulado) | Morgana com evidência fraca (sem espelho visível) — confirme se havia outra arte prevista |
 | R3 | Os 12 personagens jogáveis do protótipo (Don Capone, Nyx, Vespera…) **não existem** entre os 70 candidatos. Substituir o elenco do protótipo pelo elenco RIFTBORN? | Atributos/habilidades dos novos personagens não existem; não foram inventados | Novas artes aparecem no menu e no Elenco; cartas de combate continuam com o elenco do protótipo |
 | R4 | Atributos, habilidades e bônus de origem dos personagens RIFTBORN (começando pelos 10 da Ordem do Eclipse) | Pendente (GDD §07) | Nenhum número criado |
 | R5 | Escolha dos outros 35 personagens de lançamento | Pendente | Candidatos visíveis só em desenvolvimento |
 | R6 | Origens do protótipo (Sindicato, Império…) → origens RIFTBORN: migrar ou aposentar? | Combate usa as 6 antigas | Sem migração |
+
+## Pacote RIFTBORN V2 e autorização de continuidade (2026-12-08)
+
+| # | Pergunta | Situação | O que foi feito |
+|---|---|---|---|
+| R7 | **Originalidade/PI de Zed.** Nome + visual (ninja das sombras, elmo com viseira em fenda) lembram um personagem de franquia existente; um arquivo da triagem (`image(20261208-123605)`) parece ilustração de terceiro assinada | Exige revisão jurídica e de direção de arte antes de comercializar (o próprio GDD pede) | Arte usada no desenvolvimento; o arquivo de terceiro **não** foi usado nem importado |
+| R8 | Na referência do menu mítico, a figura do Véu é uma mulher coroada com espíritos de caveira; **Nox** (mítico do Véu no catálogo) é uma entidade de sombra. Quem é o mítico do Véu? | Divergência | Mantido Nox (catálogo + arte aprovada); trocar = editar 1 linha em `src/config/menuComposition.ts` |
+| R9 | O logo V2 traz o slogan com erro de digitação ("NASCIJOS DO CAOS") | Recorte provisório | Exibido com o slogan cortado; slogan correto em texto ao lado |
+| R10 | Cores dos emblemas oficiais divergem das paletas provisórias (ex.: Vértice verde × dourado; Instinto azul × verde; Desvio laranja × ciano; Coroa prata × azul) | Paletas eram provisórias | Emblemas usados como estão; paletas não alteradas até sua decisão |
+| R11 | A prancha complementar chama a arena de cristal de "Arena do Vértice"; o LEIA-ME diz que ela não implica origem oficial | Seguido o LEIA-ME | Usada como fundo provisório da Arena Nexus e do evento |
 
 ## Decisões econômicas pendentes (configuráveis até aprovação)
 Probabilidades definitivas, preços de Relicários, taxas, custos de essência, pesos e raridade mínima da transformação, política para skin repetida, valores de descarte, nomes da escala estética, regras de monetização e de moeda premium.

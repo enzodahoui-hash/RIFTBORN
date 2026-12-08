@@ -7,7 +7,10 @@ import { useRef } from 'preact/hooks';
 import { Icon } from '@/art/icons';
 import { RiftGlyph } from '@/art/riftGlyphs';
 import { BRAND } from '@/config/brand';
-import { MENU_FEATURED, RIFT_ORIGINS, RIFT_ORIGIN_ORDER, riftArt, riftById, riftSrcSet } from '@/config/riftborn';
+import { RIFT_ORIGINS, RIFT_ORIGIN_ORDER, riftArt, riftById, riftSrcSet, type RiftOriginId } from '@/config/riftborn';
+import { resolveMenuComposition } from '@/config/menuComposition';
+import { relicArt, sceneArt } from '@/config/assetCatalog';
+import { RIFT_CANDIDATES } from '@/assets/riftborn.generated';
 import { TIMELINE } from '@/demo/world';
 import { useFx } from '@/state/fx';
 import { audio } from '@/audio/engine';
@@ -27,7 +30,10 @@ export function MainMenu() {
   const fx = useFx();
   const root = useRef<HTMLElement>(null);
   const live = TIMELINE.find((t) => t.status === 'atual')!;
-  const heroes = MENU_FEATURED.map(riftById).filter((c) => c && riftArt(c));
+  // Hero composition from config/menuComposition.ts (approved V2 reference: 7 mythics, Zed centre).
+  const { composition: comp, slots } = resolveMenuComposition(RIFT_CANDIDATES);
+  const logo = sceneArt('logo');
+  const relicImg = relicArt('eclipse');
   const relics = Object.values(s.relics).filter((r) => r.owner === ME && !r.opened).length;
   const frags = Object.values(s.cosmetics).filter((c) => c.owner === ME && !c.destroyed && c.kind === 'skinFragment').length;
   const units = Object.values(s.units).filter((u) => u.owner === ME && !u.destroyed).length;
@@ -50,17 +56,27 @@ export function MainMenu() {
       <div class="rmenu__bg" aria-hidden="true"><span class="rmenu__sky" /><span class="rmenu__moon" /><span class="rmenu__city" /><span class="rmenu__mist" /><span class="rmenu__motes" /></div>
 
       <header class="rmenu__brand">
-        <h1 id="rmenu-title" class="rmenu__title" title={BRAND.status}>{BRAND.name}</h1>
+        {logo
+          ? <h1 id="rmenu-title" class="rmenu__title rmenu__title--logo" title={BRAND.status}>
+              {/* provisional crop: shown ≤ native width; the baked slogan line (typo in the crop) is clipped by CSS, the slogan below is text */}
+              <span class="rmenu__logo" style={`--logo-w:${logo.width}px;--logo-ar:${logo.width}/${logo.height}`}><img src={logo.src} width={logo.width} height={logo.height} alt={BRAND.name} decoding="async" draggable={false} /></span>
+            </h1>
+          : <h1 id="rmenu-title" class="rmenu__title" title={BRAND.status}>{BRAND.name}</h1>}
         <p class="rmenu__slogan">{BRAND.slogan} <span aria-hidden="true">·</span> <span lang="pt-BR">{BRAND.sloganPt}</span></p>
       </header>
 
-      <div class="rmenu__heroes" aria-label="Personagens em destaque: Ordem do Eclipse">
-        {heroes.map((c, i) => (
-          <figure key={c!.id} class={`rmenu__hero rmenu__hero--${['l', 'c', 'r'][i]}`}>
-            <img src={riftArt(c!, 960)!} srcSet={riftSrcSet(c!)} sizes={i === 1 ? '(max-width: 700px) 70vw, 34vw' : '(max-width: 700px) 40vw, 26vw'}
-              alt={`${c!.name}, ${RIFT_ORIGINS['ordem-do-eclipse'].name}`} loading="eager" fetchpriority={i === 1 ? 'high' : 'low'} decoding="async" draggable={false} width={c!.art!.width} height={c!.art!.height} />
-            <figcaption>{c!.name}</figcaption>
-          </figure>))}
+      <div class={`rmenu__heroes rmenu__heroes--${slots.length}`} data-composition={comp.id} aria-label={`Personagens em destaque: ${comp.label}`}>
+        {slots.map(({ pos, character: c, artPending }) => {
+          const center = pos === 'center'; const back = pos.startsWith('back'); const o = RIFT_ORIGINS[c.origin as RiftOriginId]; const src = riftArt(c, 960);
+          return (
+            <figure key={c.id} class={`rmenu__hero rmenu__hero--${pos}`} data-hero={c.id} data-pending={artPending ? '1' : undefined} style={o ? `--hero-glow:${o.primary}` : undefined}>
+              {!artPending && src
+                ? <img src={src} srcSet={riftSrcSet(c)} sizes={center ? '(max-width: 700px) 70vw, 34vw' : back ? '(max-width: 700px) 30vw, 18vw' : '(max-width: 700px) 40vw, 24vw'}
+                    alt={`${c.name}, ${o?.name ?? c.origin}`} loading="eager" fetchpriority={center ? 'high' : 'low'} decoding="async" draggable={false} width={c.art!.width} height={c.art!.height} />
+                : <div class="rmenu__hero-pending" role="img" aria-label={`${c.name}: arte pendente`}><RiftGlyph origin={c.origin as RiftOriginId} size={52} /><span>{c.name.split(' — ')[0]}<small>Full Art pendente</small></span></div>}
+              <figcaption>{c.name}</figcaption>
+            </figure>);
+        })}
       </div>
 
       <div class="rmenu__center">
@@ -77,7 +93,7 @@ export function MainMenu() {
       <aside class="rmenu__side" aria-label="Destaques">
         <div class="rmenu__panel is-soon"><span class="rmenu__panel-k">Passe de Temporada</span><b>Em definição</b><small>Trilha gratuita e premium só cosmética (GDD §11). Sem progresso fictício.</small></div>
         <a class="rmenu__panel" href="#/story"><span class="rmenu__panel-k">Evento atual · {live.date}</span><b>{live.title}</b><small>{live.text}</small><span class="tag">demo</span></a>
-        <a class="rmenu__panel" href="#/relics"><span class="rmenu__panel-k">Relicários</span><b>{relics ? `${relics} esperando abertura` : 'Câmara dos Relicários'}</b><small>Chances públicas · sem chaves · economia local de demonstração</small></a>
+        <a class="rmenu__panel rmenu__panel--relic" href="#/relics">{relicImg && <img class="rmenu__panel-art" src={relicImg.src} width={relicImg.width} height={relicImg.height} alt="" aria-hidden="true" loading="lazy" decoding="async" />}<span class="rmenu__panel-k">Relicários</span><b>{relics ? `${relics} esperando abertura` : 'Câmara dos Relicários'}</b><small>Chances públicas · sem chaves · economia local de demonstração</small></a>
       </aside>
 
       <nav class="rmenu__rooms" aria-label="Ambientes da sede">

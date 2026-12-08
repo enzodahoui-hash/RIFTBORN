@@ -1,6 +1,6 @@
 /* GERADO por scripts/import-riftborn.ts — não editar à mão. Fonte: pacote RIFTBORN v1 (personagens.json + assets/manifest.json). */
 /* IDs são sugestões do pacote (chaves de catálogo), NÃO IDs do jogo. Raridade/estrelas são PROVISÓRIAS. */
-export interface RiftArt { file: string; status: 'individual_aprovada' | 'validar_correspondencia_e_versao'; served: boolean; width: number; height: number; sha256: string; source: string }
+export interface RiftArt { file: string; status: 'individual_aprovada' | 'validar_correspondencia_e_versao'; served: boolean; validated?: { decision: 'promover'; strength: string }; width: number; height: number; sha256: string; source: string }
 export interface RiftCandidate { id: string; name: string; origin: string; rarity: string; stars: number | null; release: 'aprovado' | 'selecao_pendente'; artStatus: string; art: RiftArt | null }
 export interface RiftUnimported { file: string; status: string; sha256: string; width: number; height: number }
 export const RIFT_CANDIDATES: RiftCandidate[] = [
@@ -15,7 +15,11 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
   "art": {
    "file": "ordem-do-eclipse/zed.webp",
    "status": "validar_correspondencia_e_versao",
-   "served": false,
+   "served": true,
+   "validated": {
+    "decision": "promover",
+    "strength": "forte"
+   },
    "width": 1122,
    "height": 1402,
    "sha256": "b47c27bfd06ef94fa74820eb475b568b4fe4f7c20e04b1431c34127c7067ffc0",
@@ -87,7 +91,11 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
   "art": {
    "file": "ordem-do-eclipse/oniro.webp",
    "status": "validar_correspondencia_e_versao",
-   "served": false,
+   "served": true,
+   "validated": {
+    "decision": "promover",
+    "strength": "forte"
+   },
    "width": 1122,
    "height": 1402,
    "sha256": "45a1533f38228c1153a7622f950730005ae8d4c2d4f4cc2cefec23ed980ba668",
@@ -159,7 +167,11 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
   "art": {
    "file": "ordem-do-eclipse/karasu.webp",
    "status": "validar_correspondencia_e_versao",
-   "served": false,
+   "served": true,
+   "validated": {
+    "decision": "promover",
+    "strength": "forte"
+   },
    "width": 1122,
    "height": 1402,
    "sha256": "e9d2217db2de19175b4d59678ce6f881a7209a5815c7bd49dda06aa56805ff2f",
@@ -781,7 +793,11 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
   "art": {
    "file": "veu/morgana-dos-espelhos.webp",
    "status": "validar_correspondencia_e_versao",
-   "served": false,
+   "served": true,
+   "validated": {
+    "decision": "promover",
+    "strength": "fraca — apoiada na aprovação explícita do conceito pelo usuário"
+   },
    "width": 1024,
    "height": 1536,
    "sha256": "58c392b4432aafcd26008f1a2e3689ddadd69f358f0f02e0b2aadba12427baa3",
@@ -799,7 +815,11 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
   "art": {
    "file": "veu/homem-da-meia-noite.webp",
    "status": "validar_correspondencia_e_versao",
-   "served": false,
+   "served": true,
+   "validated": {
+    "decision": "promover",
+    "strength": "média"
+   },
    "width": 1024,
    "height": 1536,
    "sha256": "ffe7e0cab76d6d79011021c5e77a5ee5a3a1862d6914550f9d24cfb611ec2873",
@@ -907,7 +927,11 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
   "art": {
    "file": "veu/cartomante-cega.webp",
    "status": "validar_correspondencia_e_versao",
-   "served": false,
+   "served": true,
+   "validated": {
+    "decision": "promover",
+    "strength": "média"
+   },
    "width": 1024,
    "height": 1536,
    "sha256": "608b126ae9c4064be6ef2c22fe6a956ab00b8c806b8d132a20208bbc1eda03b6",

@@ -14,7 +14,8 @@
     "sim:economy": "node scripts/econ-sim.ts",
     "sim": "node scripts/simulate.ts",
     "test:riftborn": "node --test 'tests/riftborn/*.test.ts'",
-    "import:riftborn": "node scripts/import-riftborn.ts"
+    "import:riftborn": "node scripts/import-riftborn.ts",
+    "import:riftborn-v2": "node scripts/import-riftborn-v2.ts"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

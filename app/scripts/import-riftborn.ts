@@ -7,6 +7,8 @@
  *  - every file is checked against manifest SHA-256 and dimensions; any mismatch aborts;
  *  - only `individual_aprovada` goes to public/ (served); `validar_correspondencia_e_versao` goes to
  *    art-staging/ (NOT served, visible only in the dev asset-audit screen);
+ *  - a `validar_correspondencia_e_versao` file is promoted to public/ ONLY when docs/art/validacao-identidade.json
+ *    has decisao='promover' for that id AND the same sha256 (filename is never evidence);
  *  - triagem, pranchas and conceitos are NEVER copied into the app;
  *  - an existing file with a different hash is never overwritten (better/approved art is preserved);
  *  - suggested IDs are catalog keys only; they are not game/database IDs.
@@ -26,6 +28,9 @@ const STAGE = join(APP, 'art-staging/riftborn');
 interface ManifestEntry { id: string; origem: string; arquivo: string; status: string; largura: number; altura: number; fonte: string; sha256: string; integrar_automaticamente: boolean; elegivel_integracao_apos_conferencia_id: boolean }
 interface Candidate { id_sugerido: string; nome: string; origem: string; raridade_provisoria: string; estrelas_provisorias: number | null; lancamento: string; arte: string | null; status_arte: string }
 
+interface Validation { id: string; arquivo: string; sha256: string; decisao: 'promover' | 'manter_staging'; forca_evidencia: string }
+const VALID_FILE = join(APP, '../docs/art/validacao-identidade.json');
+const validations: Validation[] = existsSync(VALID_FILE) ? JSON.parse(readFileSync(VALID_FILE, 'utf8')).registros : [];
 const manifest: ManifestEntry[] = JSON.parse(readFileSync(join(kit, 'assets/manifest.json'), 'utf8'));
 const candidates: Candidate[] = JSON.parse(readFileSync(join(kit, 'personagens.json'), 'utf8'));
 const sha = (f: string) => createHash('sha256').update(readFileSync(f)).digest('hex');
@@ -48,7 +53,10 @@ for (const c of candidates) {
   if (m && m.status !== c.status_arte) { errors.push(`status divergente ${c.id_sugerido}: catálogo ${c.status_arte} ≠ manifesto ${m.status}`); continue; }
   let art: object | null = null;
   if (m && (m.status === 'individual_aprovada' || m.status === 'validar_correspondencia_e_versao')) {
-    const isPublic = m.status === 'individual_aprovada';
+    const v = validations.find((x) => x.id === c.id_sugerido);
+    if (v && (v.arquivo !== m.arquivo || v.sha256 !== m.sha256)) { errors.push(`validação de ${c.id_sugerido} não corresponde ao arquivo/sha256 do pacote — nada promovido`); continue; }
+    const promoted = m.status === 'validar_correspondencia_e_versao' && v?.decisao === 'promover';
+    const isPublic = m.status === 'individual_aprovada' || promoted;
     const root = isPublic ? PUB : STAGE;
     const dest = join(root, m.arquivo);
     mkdirSync(dirname(dest), { recursive: true });
@@ -59,8 +67,8 @@ for (const c of candidates) {
       const v = join(root, `${base}-${w}.webp`);
       if (!existsSync(v)) execFileSync('convert', [dest, '-resize', `${w}x`, '-quality', '80', '-strip', v]);
     }
-    art = { file: m.arquivo, status: m.status, served: isPublic, width: m.largura, height: m.altura, sha256: m.sha256, source: m.fonte };
-    log.push(`${isPublic ? 'público ' : 'staging '} ${m.arquivo}`);
+    art = { file: m.arquivo, status: m.status, served: isPublic, validated: promoted ? { decision: 'promover', strength: v!.forca_evidencia } : undefined, width: m.largura, height: m.altura, sha256: m.sha256, source: m.fonte };
+    log.push(`${isPublic ? 'público ' : 'staging '} ${m.arquivo}${promoted ? ' (promovido após conferência de identidade)' : ''}`);
   }
   out.push({ id: c.id_sugerido, name: c.nome, origin: c.origem, rarity: c.raridade_provisoria, stars: c.estrelas_provisorias, release: c.lancamento, artStatus: c.status_arte, art });
 }
@@ -71,7 +79,7 @@ const notImported = manifest.filter((m) => !['individual_aprovada', 'validar_cor
 
 const ts = `/* GERADO por scripts/import-riftborn.ts — não editar à mão. Fonte: pacote RIFTBORN v1 (personagens.json + assets/manifest.json). */
 /* IDs são sugestões do pacote (chaves de catálogo), NÃO IDs do jogo. Raridade/estrelas são PROVISÓRIAS. */
-export interface RiftArt { file: string; status: 'individual_aprovada' | 'validar_correspondencia_e_versao'; served: boolean; width: number; height: number; sha256: string; source: string }
+export interface RiftArt { file: string; status: 'individual_aprovada' | 'validar_correspondencia_e_versao'; served: boolean; validated?: { decision: 'promover'; strength: string }; width: number; height: number; sha256: string; source: string }
 export interface RiftCandidate { id: string; name: string; origin: string; rarity: string; stars: number | null; release: 'aprovado' | 'selecao_pendente'; artStatus: string; art: RiftArt | null }
 export interface RiftUnimported { file: string; status: string; sha256: string; width: number; height: number }
 export const RIFT_CANDIDATES: RiftCandidate[] = ${JSON.stringify(out, null, 1)};

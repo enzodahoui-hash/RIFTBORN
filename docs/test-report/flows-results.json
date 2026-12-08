@@ -62,7 +62,7 @@
   {
     "name": "pointer move drives tilt variable --ry",
     "pass": true,
-    "evidence": "4.89"
+    "evidence": "6.43"
   },
   {
     "name": "first visit seeds a demo deck",

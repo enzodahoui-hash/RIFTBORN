@@ -11,6 +11,7 @@ import { useStore } from '@/state/store';
 import { decksStore, profileStore } from '@/state/stores';
 import { toast } from '@/ui/toast';
 import { MODE_LIST } from '@/combat/modes.ts';
+import { arenaBg } from '@/config/assetCatalog';
 import { RULESET } from '@/combat/content.ts';
 import { DIFFICULTIES, PERSONALITIES, type Difficulty, type Personality } from '@/combat/ai.ts';
 import { computeRewards, type RewardGrant } from '@/combat/rewards.ts';
@@ -50,6 +51,9 @@ function SetupScreen({ onStart }: { onStart: (c: Setup) => void }) {
           <div class="row row--wrap" role="radiogroup" aria-label="Arena">
             {MODE_LIST.filter(m => m.kind !== 'lab').map(m => <button key={m.id} role="radio" aria-checked={m.id === mode.id} class={`chip chip--btn ${m.id === mode.id ? 'is-on' : ''}`} onClick={() => decksStore.set({ modeId: m.id })}>{m.name} · {m.starLimit}★</button>)}
           </div>
+          {(() => { const bg = arenaBg(mode.id); return bg && (
+            <figure class="arena-preview"><img src={bg.src} width={bg.width} height={bg.height} alt={`Cenário provisório da ${mode.name}`} loading="lazy" decoding="async" />
+              <figcaption class="tiny muted">Cenário provisório (recorte de prancha V2, tamanho nativo) — só fundo, não altera regras.</figcaption></figure>); })()}
           <dl class="kv small">
             <dt>Vida / Energia</dt><dd class="num">{mode.startLife} / {mode.startEnergy}</dd>
             <dt>Rodadas</dt><dd class="num">{mode.rounds} · {mode.decisionSeconds}s por decisão</dd>
@@ -286,7 +290,7 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
 
         {/* center clash */}
         <div ref={arena} class="b-arena">
-          <div class="b-arena__bg" />
+          <div class="b-arena__bg">{(() => { const bg = arenaBg(v.mode.id); return bg && <img class="b-arena__backdrop" src={bg.src} width={bg.width} height={bg.height} alt="" aria-hidden="true" decoding="async" />; })()}</div>
           <div ref={slot.p1} class="b-slot b-slot--me" data-anim={stage.anim.p1}>
             {presenting && stage.mine ? <Card view={fighterView(stage.mine)} variant="arena" interactive={false} /> : selF ? <Card view={fighterView(selF)} variant="arena" interactive={false} selected /> : <div class="b-slot__empty">{selecting ? 'Escolha uma carta' : ''}</div>}
             {stage.atk && <AtkBadge v={stage.atk.p1} base={stage.base?.p1} win={stage.winner === 'p1'} />}
