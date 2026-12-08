@@ -1,0 +1,71 @@
+﻿id_sugerido,nome,origem,raridade_provisoria,estrelas_provisorias,lancamento,arte,status_arte
+zed,Zed,ordem-do-eclipse,Mítica,5,aprovado,ordem-do-eclipse/zed.webp,validar_correspondencia_e_versao
+kaori,Kaori,ordem-do-eclipse,Lendária,5,aprovado,ordem-do-eclipse/kaori.webp,individual_aprovada
+renji,Renji,ordem-do-eclipse,Lendária,5,aprovado,ordem-do-eclipse/renji.webp,individual_aprovada
+mestre-shigure,Mestre Shigure,ordem-do-eclipse,Lendária,5,aprovado,ordem-do-eclipse/mestre-shigure.webp,individual_aprovada
+oniro,Oniro,ordem-do-eclipse,Épica,4,aprovado,ordem-do-eclipse/oniro.webp,validar_correspondencia_e_versao
+kuro-hana,Kuro Hana,ordem-do-eclipse,Épica,4,aprovado,ordem-do-eclipse/kuro-hana.webp,individual_aprovada
+rin,Rin,ordem-do-eclipse,Rara,3,aprovado,ordem-do-eclipse/rin.webp,individual_aprovada
+jin,Jin,ordem-do-eclipse,Rara,3,aprovado,ordem-do-eclipse/jin.webp,individual_aprovada
+karasu,Karasu,ordem-do-eclipse,Incomum,2,aprovado,ordem-do-eclipse/karasu.webp,validar_correspondencia_e_versao
+taro,Taro,ordem-do-eclipse,Comum,2,aprovado,ordem-do-eclipse/taro.webp,validar_correspondencia_e_versao
+don-marfim,Don Marfim,vertice,Mítica,5,selecao_pendente,vertice/don-marfim.webp,individual_aprovada
+madame-vespera,Madame Véspera,vertice,Lendária,5,selecao_pendente,vertice/madame-vespera.webp,individual_aprovada
+salvatore-zero,Salvatore Zero,vertice,Épica,4,selecao_pendente,vertice/salvatore-zero.webp,individual_aprovada
+mimi-navalha,Mimi Navalha,vertice,Épica,4,selecao_pendente,vertice/mimi-navalha.webp,individual_aprovada
+padre-cobre,Padre Cobre,vertice,Rara,3,selecao_pendente,vertice/padre-cobre.webp,individual_aprovada
+nico-dados,Nico Dados,vertice,Rara,3,selecao_pendente,vertice/nico-dados.webp,individual_aprovada
+o-contador,O Contador,vertice,Incomum,2,selecao_pendente,vertice/o-contador.webp,individual_aprovada
+bolota,Bolota,vertice,Comum,2,selecao_pendente,vertice/bolota.webp,individual_aprovada
+rosa-fumaca,Rosa Fumaça,vertice,Incomum,3,selecao_pendente,vertice/rosa-fumaca.webp,individual_aprovada
+senhor-troco,Senhor Troco,vertice,Comum,2,selecao_pendente,vertice/senhor-troco.webp,individual_aprovada
+omega-13,Ômega-13,ferrum,Mítica,5,selecao_pendente,ferrum/omega-13.webp,individual_aprovada
+iris-volt,Dra. Íris Volt,ferrum,Lendária,5,selecao_pendente,ferrum/iris-volt.webp,individual_aprovada
+atlas-de-sucata,Atlas de Sucata,ferrum,Épica,4,selecao_pendente,ferrum/atlas-de-sucata.webp,individual_aprovada
+pixel,Pixel,ferrum,Épica,4,selecao_pendente,ferrum/pixel.webp,individual_aprovada
+capita-ampere,Capitã Ampere,ferrum,Rara,3,selecao_pendente,ferrum/capita-ampere.webp,individual_aprovada
+dr-parafuso,Dr. Parafuso,ferrum,Rara,3,selecao_pendente,ferrum/dr-parafuso.webp,individual_aprovada
+bateria,Bateria,ferrum,Incomum,2,selecao_pendente,,full_art_pendente
+tostex,Tostex,ferrum,Comum,2,selecao_pendente,,full_art_pendente
+n-404,N-404,ferrum,Incomum,3,selecao_pendente,,full_art_pendente
+estagiario-7,Estagiário 7,ferrum,Comum,2,selecao_pendente,,full_art_pendente
+aurel,Aurel — Rei Sem Trono,coroa-partida,Mítica,5,selecao_pendente,,full_art_pendente
+seraphina-de-ferro,Seraphina de Ferro,coroa-partida,Lendária,5,selecao_pendente,,full_art_pendente
+gaspard-carrasco,Gaspard Carrasco,coroa-partida,Épica,4,selecao_pendente,,full_art_pendente
+lotus-carmesim,Lótus Carmesim,coroa-partida,Épica,4,selecao_pendente,,full_art_pendente
+sir-pato,Sir Pato,coroa-partida,Rara,3,selecao_pendente,,full_art_pendente
+valeria-da-ponte,Valéria da Ponte,coroa-partida,Rara,3,selecao_pendente,,full_art_pendente
+bardo-mudo,Bardo Mudo,coroa-partida,Incomum,2,selecao_pendente,,full_art_pendente
+escudeiro-bento,Escudeiro Bento,coroa-partida,Comum,2,selecao_pendente,,full_art_pendente
+duquesa-cinza,Duquesa Cinza,coroa-partida,Incomum,3,selecao_pendente,,full_art_pendente
+aldo-da-guarda,Aldo da Guarda,coroa-partida,Comum,2,selecao_pendente,,full_art_pendente
+mamut-ancestral,Mamut Ancestral,instinto,Mítica,5,selecao_pendente,instinto/mamut-ancestral.webp,individual_aprovada
+akira-presa-branca,Akira Presa Branca,instinto,Lendária,5,selecao_pendente,instinto/akira-presa-branca.webp,individual_aprovada
+capitao-croco,Capitão Croco,instinto,Épica,4,selecao_pendente,instinto/capitao-croco.webp,individual_aprovada
+naja-rubra,Naja Rubra,instinto,Épica,4,selecao_pendente,instinto/naja-rubra.webp,individual_aprovada
+rufus-punho-de-pedra,Rufus Punho de Pedra,instinto,Rara,3,selecao_pendente,,full_art_pendente
+javali-jones,Javali Jones,instinto,Rara,3,selecao_pendente,instinto/javali-jones.webp,individual_aprovada
+sapo-sensei,Sapo Sensei,instinto,Incomum,2,selecao_pendente,,full_art_pendente
+galo-nervoso,Galo Nervoso,instinto,Comum,2,selecao_pendente,,full_art_pendente
+luma-das-flores,Luma das Flores,instinto,Incomum,3,selecao_pendente,,full_art_pendente
+pingo,Pingo,instinto,Comum,2,selecao_pendente,,full_art_pendente
+nox,Nox — Último Eclipse,veu,Mítica,5,selecao_pendente,veu/nox.webp,individual_aprovada
+morgana-dos-espelhos,Morgana dos Espelhos,veu,Lendária,5,selecao_pendente,veu/morgana-dos-espelhos.webp,validar_correspondencia_e_versao
+homem-da-meia-noite,O Homem da Meia-Noite,veu,Épica,4,selecao_pendente,veu/homem-da-meia-noite.webp,validar_correspondencia_e_versao
+incubo-de-vidro,Íncubo de Vidro,veu,Épica,4,selecao_pendente,veu/incubo-de-vidro.webp,individual_aprovada
+dona-calavera,Dona Calavera,veu,Rara,3,selecao_pendente,veu/dona-calavera.webp,individual_aprovada
+oswin-ceifador,Oswin Ceifador,veu,Rara,3,selecao_pendente,veu/oswin-ceifador.webp,individual_aprovada
+sombra-9,Sombra nº 9,veu,Incomum,2,selecao_pendente,veu/sombra-9.webp,individual_aprovada
+fantasminha-bento,Fantasminha Bento,veu,Comum,2,selecao_pendente,veu/fantasminha-bento.webp,individual_aprovada
+cartomante-cega,A Cartomante Cega,veu,Incomum,3,selecao_pendente,veu/cartomante-cega.webp,validar_correspondencia_e_versao
+o-gato-que-volta,O Gato que Volta,veu,Comum,2,selecao_pendente,veu/o-gato-que-volta.webp,individual_aprovada
+zeca-do-trem,Zeca do Trem,desvio,Mítica,,selecao_pendente,,full_art_pendente
+beco,Beco,desvio,Lendária,,selecao_pendente,,full_art_pendente
+dona-gilda,Dona Gilda,desvio,Épica,,selecao_pendente,,full_art_pendente
+doutor-gambito,Doutor Gambito,desvio,Épica,,selecao_pendente,,full_art_pendente
+nina-faisca,Nina Faísca,desvio,Rara,,selecao_pendente,,full_art_pendente
+mano-touro,Mano Touro,desvio,Rara,,selecao_pendente,,full_art_pendente
+rato-branco,Rato Branco,desvio,Incomum,,selecao_pendente,,full_art_pendente
+carioca,Carioca,desvio,Incomum,,selecao_pendente,,full_art_pendente
+velha-da-linha,Velha da Linha,desvio,Comum,,selecao_pendente,,full_art_pendente
+pipa,Pipa,desvio,Comum,,selecao_pendente,,full_art_pendente

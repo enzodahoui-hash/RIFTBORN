@@ -142,7 +142,7 @@
   {
     "name": "keyboard focus reaches interactive element",
     "pass": true,
-    "evidence": "{\"tag\":\"A\",\"outline\":\"solid 2px\",\"shadow\":false}"
+    "evidence": "{\"tag\":\"A\",\"outline\":\"solid 2px\",\"shadow\":true}"
   },
   {
     "name": "zero console errors/warnings during all flows",

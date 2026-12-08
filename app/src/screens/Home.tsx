@@ -10,7 +10,7 @@ import { ORIGINS, RARITIES } from '@/config/universe';
 import { profileStore } from '@/state/stores';
 import { useStore } from '@/state/store';
 import { CHARACTERS } from '@/demo/characters';
-import { Sede } from './Sede';
+import { MainMenu } from './MainMenu';
 
 export default function Home() {
   const p = useStore(profileStore);
@@ -23,7 +23,7 @@ export default function Home() {
   const hot = ORIGINS[hero.origin];
   return (
     <div class="screen screen--bleed home">
-      <Sede />
+      <MainMenu />
 
       <div class="home__grid">
         <section class="panel panel--glass home__camp">

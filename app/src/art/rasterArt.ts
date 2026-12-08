@@ -10,11 +10,14 @@
  *    Entries without verified commercial rights must not ship (CLAUDE.md, ethics/legality rule).
  */
 export interface RasterArt {
-  char: string; bg?: string; fg?: string;
+  char?: string; bg?: string; fg?: string;
+  /** Single full illustration (RIFTBORN Full Art: figure + background, no text/frame). Replaces char/bg/fg. */
+  full?: { src: string; srcSet?: string; focal?: string };
   /** true only for approved final art: hides the "ARTE PLACEHOLDER" mark */
   final: boolean;
   provenance: { author: string; licence: string; date: string; aiAssisted: boolean; notes?: string };
 }
 
-// Empty on purpose: no illustration with verified rights exists yet.
+// Only characters whose GAME ID was verified against an approved Full Art go here (see docs/art/riftborn-integracao.md).
+// Today none of the 12 playable prototype characters exists in the RIFTBORN kit, and Zed's art is in staging.
 export const RASTER_ART: Record<string, RasterArt> = {};

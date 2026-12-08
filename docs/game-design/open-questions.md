@@ -17,5 +17,18 @@ A mensagem das Etapas 05 e 06 menciona decisões de etapas anteriores que **não
 
 **Pedido:** enviar (ou colar em `docs/`) o catálogo dos 70 candidatos com origem e raridade, os 10 da Ordem do Eclipse, a Full Art de Zed e as decisões das Etapas 03–04, para substituir os placeholders.
 
+## Pacote RIFTBORN v1 (2026-12-08) — recebido; o que ainda depende de você
+
+O pacote resolveu Q2 e Q3 em parte (70 candidatos, 7 origens com 10 cada, 10 da Ordem do Eclipse) e trouxe uma versão da arte de Zed (Q1), marcada "validar correspondência e versão". Fontes: `docs/game-design/riftborn/`.
+
+| # | Pergunta | Situação | O que foi feito |
+|---|---|---|---|
+| R1 | A arte `ordem-do-eclipse/zed.webp` (fonte `zed_sob_o_eclipse_carmesim.png`) **é** a Full Art aprovada de Zed? | Repositório não tinha nenhuma arte anterior de Zed para comparar | Em staging (não pública); Elenco mostra "arte em validação" |
+| R2 | Confirmar correspondência de Oniro, Karasu, Taro, Morgana dos Espelhos, Homem da Meia-Noite e Cartomante Cega | Manifesto: `validar_correspondencia_e_versao` | Em staging |
+| R3 | Os 12 personagens jogáveis do protótipo (Don Capone, Nyx, Vespera…) **não existem** entre os 70 candidatos. Substituir o elenco do protótipo pelo elenco RIFTBORN? | Atributos/habilidades dos novos personagens não existem; não foram inventados | Novas artes aparecem no menu e no Elenco; cartas de combate continuam com o elenco do protótipo |
+| R4 | Atributos, habilidades e bônus de origem dos personagens RIFTBORN (começando pelos 10 da Ordem do Eclipse) | Pendente (GDD §07) | Nenhum número criado |
+| R5 | Escolha dos outros 35 personagens de lançamento | Pendente | Candidatos visíveis só em desenvolvimento |
+| R6 | Origens do protótipo (Sindicato, Império…) → origens RIFTBORN: migrar ou aposentar? | Combate usa as 6 antigas | Sem migração |
+
 ## Decisões econômicas pendentes (configuráveis até aprovação)
 Probabilidades definitivas, preços de Relicários, taxas, custos de essência, pesos e raridade mínima da transformação, política para skin repetida, valores de descarte, nomes da escala estética, regras de monetização e de moeda premium.

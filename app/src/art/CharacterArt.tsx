@@ -134,6 +134,9 @@ function CharLayer({ characterId, origin, skin, u, cls }: { characterId: string;
 export function ArtLayer({ characterId, origin, skin, layer, u, class: cls }: ArtLayerProps) {
   const raster = RASTER_ART[characterId];
   if (raster) {
+    if (raster.full) return layer === 'mid'
+      ? <img class={`art-layer art-raster art-full ${cls ?? ''}`} src={raster.full.src} srcSet={raster.full.srcSet} sizes="(max-width: 600px) 60vw, 360px" style={`object-fit:cover;object-position:${raster.full.focal ?? '50% 18%'}`} alt="" loading="lazy" decoding="async" draggable={false} />
+      : null;
     const src = layer === 'char' ? raster.char : layer === 'far' ? raster.bg : layer === 'fg' ? raster.fg : undefined;
     return src ? <img class={`art-layer art-raster art-${layer} ${cls ?? ''}`} src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : null;
   }

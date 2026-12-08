@@ -4,6 +4,7 @@ Pasta reservada para o GDD. Estrutura sugerida e processo: skill `gdd-author`.
 As regras de combate foram aprovadas na Etapa 02 e as regras de relicários/cosméticos/economia/mercado nas Etapas 05–06 (números experimentais). O restante segue em aberto (ver `hipoteses-provisorias.md` e `open-questions.md`).
 
 ## Documentos existentes
+- **RIFTBORN (pacote v1):** [GDD consolidado](riftborn/GDD_CONSOLIDADO.md) · [catálogo de personagens](riftborn/personagens.json) · [catálogo de artes](../art/riftborn-integracao.md) · [relatório de integração](../test-report/riftborn-integracao.md)
 - [Combate — ficha do sistema](systems/combate.md) (regras aprovadas na Etapa 02)
 - [Combate — matemática](systems/combate-matematica.md)
 - [Relicários — ficha do sistema](systems/relicarios.md) (Etapas 05–06)

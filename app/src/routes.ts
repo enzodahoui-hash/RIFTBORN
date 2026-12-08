@@ -5,6 +5,7 @@ export const ROUTES: RouteDef[] = [
   { key: '', label: 'Início', icon: 'home', nav: true, load: () => import('./screens/Home') },
   { key: 'battle', label: 'Batalhar', icon: 'battle', nav: true, load: () => import('./screens/Arena') },
   { key: 'collection', label: 'Coleção', icon: 'collection', nav: true, load: () => import('./screens/Collection') },
+  { key: 'roster', label: 'Elenco', icon: 'gallery', nav: true, load: () => import('./screens/Roster') },
   { key: 'inspect', label: 'Inspeção', icon: 'zoom', load: () => import('./screens/Inspect') },
   { key: 'decks', label: 'Decks', icon: 'decks', nav: true, load: () => import('./screens/Decks') },
   { key: 'relics', label: 'Relicários', icon: 'relic', nav: true, load: () => import('./screens/Relics') },
@@ -20,7 +21,8 @@ export const ROUTES: RouteDef[] = [
   { key: 'settings', label: 'Ajustes', icon: 'settings', nav: true, load: () => import('./screens/Settings') },
   { key: 'found', label: 'Fundação', icon: 'flag', load: () => import('./screens/Found') },
   ...(LAB ? [{ key: 'lab', label: 'Card Lab', icon: 'flask', dev: true, load: () => import('./lab/CardLab') },
-    { key: 'econlab', label: 'Econ Lab', icon: 'flask', dev: true, load: () => import('./lab/EconLab') }] : []),
+    { key: 'econlab', label: 'Econ Lab', icon: 'flask', dev: true, load: () => import('./lab/EconLab') },
+    { key: 'assets', label: 'Assets', icon: 'flask', dev: true, load: () => import('./lab/AssetAudit') }] : []),
 ];
 export const LAB_ENABLED = LAB;
 

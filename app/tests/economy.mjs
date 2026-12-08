@@ -164,7 +164,7 @@ async function run(label, ctxOpts) {
 
   // --- Home (Sede) + lab
   await go(''); await shot('sede');
-  check(`${label}: sede tem objetos interativos`, (await p.locator('.hotspot').count()) >= 7);
+  check(`${label}: menu tem ambientes da sede e modos`, (await p.locator('.rmenu__room').count()) >= 5 && (await p.locator('.rmenu__mode').count()) === 4);
   await go('econlab'); await shot('econlab');
   await p.getByRole('tab', { name: 'Card Lab · escassez' }).click();
   check(`${label}: barreira de produção do lab confirmada`, await p.getByText(/OK — recusado \(NOT_ALLOWED_IN_ENV\)/).isVisible());

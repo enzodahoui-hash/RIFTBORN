@@ -9,6 +9,7 @@ import { ToastLayer } from './ui/toast';
 import { audio } from './audio/engine';
 import { myBalance as econBal } from './econ-client/host';
 import { useEcon } from './econ-client/useEcon';
+import { BRAND } from './config/brand';
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -41,7 +42,7 @@ export function App() {
 
   useEffect(() => { if (!p.founded && def.key !== 'found' && def.key !== 'lab') location.hash = '#/found'; }, [p.founded, def.key]);
   useEffect(() => { setMore(false); audio.music(def.key === 'battle' ? 'combat' : isFound ? null : 'menu'); }, [def.key]);
-  useEffect(() => { document.title = `${def.label} — Conclave (protótipo)`; }, [def.key]);
+  useEffect(() => { document.title = `${def.label} — ${BRAND.name} (protótipo)`; }, [def.key]);
   useEffect(() => { const u = () => audio.unlock(); addEventListener('pointerdown', u, { once: true }); return () => removeEventListener('pointerdown', u); }, []);
 
   const nav = ROUTES.filter(r => r.nav);
@@ -52,7 +53,7 @@ export function App() {
   return (
     <div class="shell" data-route={def.key || 'home'}>
       <header class="hud">
-        <span class="brand">Conclave</span>
+        <span class="brand" title={BRAND.status}>{BRAND.name}</span>
         <a class="hud__org" href="#/profile" aria-label="Perfil da organização" onClick={() => audio.sfx('nav')}>
           <span class="hud__emblem" style={`background:linear-gradient(135deg, ${p.primary}33, ${p.secondary}55)`}><Emblem index={p.emblem} size={30} primary={p.primary} secondary="#0b0912" /></span>
           <span class="who"><span class="hud__name">{p.orgName}</span></span>

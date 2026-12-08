@@ -12,7 +12,9 @@
     "test:combat": "node --test 'tests/combat/*.test.ts'",
     "test:economy": "node --test 'tests/economy/*.test.ts'",
     "sim:economy": "node scripts/econ-sim.ts",
-    "sim": "node scripts/simulate.ts"
+    "sim": "node scripts/simulate.ts",
+    "test:riftborn": "node --test 'tests/riftborn/*.test.ts'",
+    "import:riftborn": "node scripts/import-riftborn.ts"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

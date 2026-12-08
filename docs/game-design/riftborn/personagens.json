@@ -1,0 +1,702 @@
+[
+  {
+    "id_sugerido": "zed",
+    "nome": "Zed",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": 5,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/zed.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "kaori",
+    "nome": "Kaori",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/kaori.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "renji",
+    "nome": "Renji",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/renji.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "mestre-shigure",
+    "nome": "Mestre Shigure",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/mestre-shigure.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "oniro",
+    "nome": "Oniro",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/oniro.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "kuro-hana",
+    "nome": "Kuro Hana",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/kuro-hana.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "rin",
+    "nome": "Rin",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/rin.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "jin",
+    "nome": "Jin",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/jin.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "karasu",
+    "nome": "Karasu",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 2,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/karasu.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "taro",
+    "nome": "Taro",
+    "origem": "ordem-do-eclipse",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "aprovado",
+    "arte": "ordem-do-eclipse/taro.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "don-marfim",
+    "nome": "Don Marfim",
+    "origem": "vertice",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/don-marfim.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "madame-vespera",
+    "nome": "Madame Véspera",
+    "origem": "vertice",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/madame-vespera.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "salvatore-zero",
+    "nome": "Salvatore Zero",
+    "origem": "vertice",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/salvatore-zero.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "mimi-navalha",
+    "nome": "Mimi Navalha",
+    "origem": "vertice",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/mimi-navalha.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "padre-cobre",
+    "nome": "Padre Cobre",
+    "origem": "vertice",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/padre-cobre.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "nico-dados",
+    "nome": "Nico Dados",
+    "origem": "vertice",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/nico-dados.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "o-contador",
+    "nome": "O Contador",
+    "origem": "vertice",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/o-contador.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "bolota",
+    "nome": "Bolota",
+    "origem": "vertice",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/bolota.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "rosa-fumaca",
+    "nome": "Rosa Fumaça",
+    "origem": "vertice",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/rosa-fumaca.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "senhor-troco",
+    "nome": "Senhor Troco",
+    "origem": "vertice",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": "vertice/senhor-troco.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "omega-13",
+    "nome": "Ômega-13",
+    "origem": "ferrum",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "ferrum/omega-13.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "iris-volt",
+    "nome": "Dra. Íris Volt",
+    "origem": "ferrum",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "ferrum/iris-volt.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "atlas-de-sucata",
+    "nome": "Atlas de Sucata",
+    "origem": "ferrum",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "ferrum/atlas-de-sucata.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "pixel",
+    "nome": "Pixel",
+    "origem": "ferrum",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "ferrum/pixel.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "capita-ampere",
+    "nome": "Capitã Ampere",
+    "origem": "ferrum",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "ferrum/capita-ampere.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "dr-parafuso",
+    "nome": "Dr. Parafuso",
+    "origem": "ferrum",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "ferrum/dr-parafuso.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "bateria",
+    "nome": "Bateria",
+    "origem": "ferrum",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "tostex",
+    "nome": "Tostex",
+    "origem": "ferrum",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "n-404",
+    "nome": "N-404",
+    "origem": "ferrum",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "estagiario-7",
+    "nome": "Estagiário 7",
+    "origem": "ferrum",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "aurel",
+    "nome": "Aurel — Rei Sem Trono",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "seraphina-de-ferro",
+    "nome": "Seraphina de Ferro",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "gaspard-carrasco",
+    "nome": "Gaspard Carrasco",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "lotus-carmesim",
+    "nome": "Lótus Carmesim",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "sir-pato",
+    "nome": "Sir Pato",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "valeria-da-ponte",
+    "nome": "Valéria da Ponte",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "bardo-mudo",
+    "nome": "Bardo Mudo",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "escudeiro-bento",
+    "nome": "Escudeiro Bento",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "duquesa-cinza",
+    "nome": "Duquesa Cinza",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "aldo-da-guarda",
+    "nome": "Aldo da Guarda",
+    "origem": "coroa-partida",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "mamut-ancestral",
+    "nome": "Mamut Ancestral",
+    "origem": "instinto",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "instinto/mamut-ancestral.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "akira-presa-branca",
+    "nome": "Akira Presa Branca",
+    "origem": "instinto",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "instinto/akira-presa-branca.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "capitao-croco",
+    "nome": "Capitão Croco",
+    "origem": "instinto",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "instinto/capitao-croco.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "naja-rubra",
+    "nome": "Naja Rubra",
+    "origem": "instinto",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "instinto/naja-rubra.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "rufus-punho-de-pedra",
+    "nome": "Rufus Punho de Pedra",
+    "origem": "instinto",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "javali-jones",
+    "nome": "Javali Jones",
+    "origem": "instinto",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "instinto/javali-jones.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "sapo-sensei",
+    "nome": "Sapo Sensei",
+    "origem": "instinto",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "galo-nervoso",
+    "nome": "Galo Nervoso",
+    "origem": "instinto",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "luma-das-flores",
+    "nome": "Luma das Flores",
+    "origem": "instinto",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "pingo",
+    "nome": "Pingo",
+    "origem": "instinto",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "nox",
+    "nome": "Nox — Último Eclipse",
+    "origem": "veu",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/nox.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "morgana-dos-espelhos",
+    "nome": "Morgana dos Espelhos",
+    "origem": "veu",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": 5,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/morgana-dos-espelhos.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "homem-da-meia-noite",
+    "nome": "O Homem da Meia-Noite",
+    "origem": "veu",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/homem-da-meia-noite.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "incubo-de-vidro",
+    "nome": "Íncubo de Vidro",
+    "origem": "veu",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": 4,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/incubo-de-vidro.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "dona-calavera",
+    "nome": "Dona Calavera",
+    "origem": "veu",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/dona-calavera.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "oswin-ceifador",
+    "nome": "Oswin Ceifador",
+    "origem": "veu",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/oswin-ceifador.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "sombra-9",
+    "nome": "Sombra nº 9",
+    "origem": "veu",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/sombra-9.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "fantasminha-bento",
+    "nome": "Fantasminha Bento",
+    "origem": "veu",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/fantasminha-bento.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "cartomante-cega",
+    "nome": "A Cartomante Cega",
+    "origem": "veu",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": 3,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/cartomante-cega.webp",
+    "status_arte": "validar_correspondencia_e_versao"
+  },
+  {
+    "id_sugerido": "o-gato-que-volta",
+    "nome": "O Gato que Volta",
+    "origem": "veu",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": 2,
+    "lancamento": "selecao_pendente",
+    "arte": "veu/o-gato-que-volta.webp",
+    "status_arte": "individual_aprovada"
+  },
+  {
+    "id_sugerido": "zeca-do-trem",
+    "nome": "Zeca do Trem",
+    "origem": "desvio",
+    "raridade_provisoria": "Mítica",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "beco",
+    "nome": "Beco",
+    "origem": "desvio",
+    "raridade_provisoria": "Lendária",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "dona-gilda",
+    "nome": "Dona Gilda",
+    "origem": "desvio",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "doutor-gambito",
+    "nome": "Doutor Gambito",
+    "origem": "desvio",
+    "raridade_provisoria": "Épica",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "nina-faisca",
+    "nome": "Nina Faísca",
+    "origem": "desvio",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "mano-touro",
+    "nome": "Mano Touro",
+    "origem": "desvio",
+    "raridade_provisoria": "Rara",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "rato-branco",
+    "nome": "Rato Branco",
+    "origem": "desvio",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "carioca",
+    "nome": "Carioca",
+    "origem": "desvio",
+    "raridade_provisoria": "Incomum",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "velha-da-linha",
+    "nome": "Velha da Linha",
+    "origem": "desvio",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  },
+  {
+    "id_sugerido": "pipa",
+    "nome": "Pipa",
+    "origem": "desvio",
+    "raridade_provisoria": "Comum",
+    "estrelas_provisorias": null,
+    "lancamento": "selecao_pendente",
+    "arte": null,
+    "status_arte": "full_art_pendente"
+  }
+]

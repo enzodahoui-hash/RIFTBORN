@@ -1,0 +1,78 @@
+ok   desktop: título visível RIFTBORN em texto
+ok   desktop: document.title usa RIFTBORN
+ok   desktop: nenhum "Conclave" visível
+ok   desktop: 3 Full Arts do menu carregadas — ["Renji, Ordem do Eclipse","Kaori, Ordem do Eclipse","Mestre Shigure, Ordem do Eclipse"]
+ok   desktop: menu não carrega arte de staging/triagem
+ok   desktop: modos indisponíveis não são links
+ok   desktop: sem overflow horizontal no menu
+ok   desktop: JOGAR recebe foco de teclado
+ok   desktop: JOGAR navega para a Arena
+ok   desktop: painel Relicários navega
+ok   desktop: Elenco mostra só os 10 aprovados para lançamento
+ok   desktop: Zed sem arte pública (em validação)
+ok   desktop: cartas não inventam atributos
+ok   desktop: imagens das cartas com lazy loading
+ok   desktop: sem overflow no Elenco
+ok   desktop: fallback neutro quando a arte falha
+ok   desktop: auditoria lista os 70 candidatos
+ok   desktop: auditoria lista 45 arquivos não importados
+ok   desktop: prévias de staging visíveis só na ferramenta dev
+ok   desktop: tela battle abre
+ok   desktop: tela collection abre
+ok   desktop: tela decks abre
+ok   desktop: tela relics abre
+ok   desktop: tela market abre
+ok   desktop: zero erros de console
+ok   mobile: título visível RIFTBORN em texto
+ok   mobile: document.title usa RIFTBORN
+ok   mobile: nenhum "Conclave" visível
+ok   mobile: 3 Full Arts do menu carregadas — ["Renji, Ordem do Eclipse","Kaori, Ordem do Eclipse","Mestre Shigure, Ordem do Eclipse"]
+ok   mobile: menu não carrega arte de staging/triagem
+ok   mobile: modos indisponíveis não são links
+ok   mobile: sem overflow horizontal no menu
+ok   mobile: JOGAR recebe foco de teclado
+ok   mobile: JOGAR navega para a Arena
+ok   mobile: painel Relicários navega
+ok   mobile: Elenco mostra só os 10 aprovados para lançamento
+ok   mobile: Zed sem arte pública (em validação)
+ok   mobile: cartas não inventam atributos
+ok   mobile: imagens das cartas com lazy loading
+ok   mobile: sem overflow no Elenco
+ok   mobile: fallback neutro quando a arte falha
+ok   mobile: auditoria lista os 70 candidatos
+ok   mobile: auditoria lista 45 arquivos não importados
+ok   mobile: prévias de staging visíveis só na ferramenta dev
+ok   mobile: tela battle abre
+ok   mobile: tela collection abre
+ok   mobile: tela decks abre
+ok   mobile: tela relics abre
+ok   mobile: tela market abre
+ok   mobile: zero erros de console
+ok   desktop-reduzido: título visível RIFTBORN em texto
+ok   desktop-reduzido: document.title usa RIFTBORN
+ok   desktop-reduzido: nenhum "Conclave" visível
+ok   desktop-reduzido: 3 Full Arts do menu carregadas — ["Renji, Ordem do Eclipse","Kaori, Ordem do Eclipse","Mestre Shigure, Ordem do Eclipse"]
+ok   desktop-reduzido: menu não carrega arte de staging/triagem
+ok   desktop-reduzido: modos indisponíveis não são links
+ok   desktop-reduzido: sem overflow horizontal no menu
+ok   desktop-reduzido: movimento ambiente desligado com "reduzir movimento" — none
+ok   desktop-reduzido: JOGAR recebe foco de teclado
+ok   desktop-reduzido: JOGAR navega para a Arena
+ok   desktop-reduzido: painel Relicários navega
+ok   desktop-reduzido: Elenco mostra só os 10 aprovados para lançamento
+ok   desktop-reduzido: Zed sem arte pública (em validação)
+ok   desktop-reduzido: cartas não inventam atributos
+ok   desktop-reduzido: imagens das cartas com lazy loading
+ok   desktop-reduzido: sem overflow no Elenco
+ok   desktop-reduzido: fallback neutro quando a arte falha
+ok   desktop-reduzido: auditoria lista os 70 candidatos
+ok   desktop-reduzido: auditoria lista 45 arquivos não importados
+ok   desktop-reduzido: prévias de staging visíveis só na ferramenta dev
+ok   desktop-reduzido: tela battle abre
+ok   desktop-reduzido: tela collection abre
+ok   desktop-reduzido: tela decks abre
+ok   desktop-reduzido: tela relics abre
+ok   desktop-reduzido: tela market abre
+ok   desktop-reduzido: zero erros de console
+
+76 ok, 0 falhas
