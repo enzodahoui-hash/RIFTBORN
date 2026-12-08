@@ -18,6 +18,7 @@ export type Condition =
   | { k: 'lastRound' }
   | { k: 'prevRound'; result: 'win' | 'lose' }
   | { k: 'lifeCmp'; op: 'lt' | 'gt' }                       // own life vs opponent life
+  | { k: 'oppLifeLte'; n: number }                          // opponent life (round snapshot, before damage) ≤ n
   | { k: 'investedGte'; n: number }                          // energy invested this round ≥ n
   | { k: 'investedLte'; n: number }
   | { k: 'energyLeftGte'; n: number }                        // energy remaining after consumption
@@ -43,7 +44,7 @@ export type Effect =
   | { e: 'heal'; amount: number }                            // own life (capped by mode.maxLife)
   | { e: 'gainEnergy'; amount: number }                      // own energy (capped by mode.maxEnergy)
   | { e: 'drainEnergy'; amount: number }                     // opponent loses energy (respects reserve rule)
-  | { e: 'poison'; amount: number; min: number; rounds?: number } // opponent loses `amount` at each later round end, never below `min`
+  | { e: 'poison'; amount: number; min: number; rounds?: number; stack?: boolean } // opponent loses `amount` at each later round end, never below `min`; stack:false ⇒ one active application per ability
   | { e: 'regen'; amount: number; rounds?: number };          // own life at each later round end
 
 /** When the effect resolves. 'reveal' = stat/blocking phase (steps 7–13). Others = after damage (step 16). */
@@ -90,8 +91,12 @@ export interface SynergyDef {
 
 /* ------------------------------------------------------------------ content / balance */
 
+/** 'oficial' = RIFTBORN cast; 'legado' = archived prototype content (kept playable as filler, never deleted). */
+export type ContentStatus = 'oficial' | 'legado';
+
 export interface CharacterCombatDef {
   id: string; name: string; origin: OriginId; rarity: RarityId;
+  status?: ContentStatus;   // undefined = 'legado' for rulesets before r0.3.0
   stars: number;            // strategic cost 2..5 (IVs/skins never change it)
   power: number; damage: number;
   abilities: string[];      // ability ids (limits per rarity enforced by validateRuleset)
@@ -103,7 +108,8 @@ export interface Ruleset {
   date: string;
   characters: Record<string, CharacterCombatDef>;
   abilities: Record<string, AbilityDef>;
-  origins: Record<OriginId, OriginBonusDef>;
+  /** Only origins with an approved/experimental bonus appear (official origins without cast yet have none). */
+  origins: Partial<Record<OriginId, OriginBonusDef>>;
   synergies: SynergyDef[];
   changelog: string[];
 }
@@ -124,6 +130,8 @@ export interface ModeConfig {
   allowedCharacters?: string[];          // undefined = all
   bannedCharacters?: string[];
   bannedAbilities?: string[];
+  /** false ⇒ legacy (prototype) characters are refused by deck validation. Default: allowed (transition). */
+  allowLegacy?: boolean;
   arenaEffects: ArenaEffect[];
   rewardsMultiplier: number;             // demo
   av: { music: 'combat' | 'menu'; theme: string };
@@ -157,7 +165,8 @@ export interface Fighter {
   cosmetic?: { skin?: string; finish?: string };
 }
 
-export interface OriginStatus { origin: OriginId; active: boolean; count: number; characters: string[]; bonus: OriginBonusDef }
+/** `bonus` undefined ⇒ the origin has no bonus in this ruleset (never active). */
+export interface OriginStatus { origin: OriginId; active: boolean; count: number; characters: string[]; bonus?: OriginBonusDef }
 
 export interface PlayerState {
   id: string; name: string; kind: 'human' | 'npc'; emblem?: number; color?: string;
@@ -171,7 +180,7 @@ export interface PlayerState {
   roundsWon: number; damageDealt: number; energySpent: number;
 }
 
-export interface Status { id: string; kind: 'poison' | 'regen'; amount: number; min?: number; remaining: number | null; fromRound: number; source: string }
+export interface Status { id: string; kind: 'poison' | 'regen'; amount: number; min?: number; remaining: number | null; fromRound: number; source: string; abilityId?: string }
 
 /* ------------------------------------------------------------------ actions / rounds */
 

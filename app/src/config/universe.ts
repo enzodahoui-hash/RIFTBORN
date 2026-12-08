@@ -1,15 +1,24 @@
 import type { OriginId, RarityId, FinishId } from '@/domain/types';
 
-export interface OriginMeta { id: OriginId; name: string; tagline: string; primary: string; accent: string; dark: string; glow: string }
+export interface OriginMeta { id: OriginId; name: string; tagline: string; primary: string; accent: string; dark: string; glow: string; legacy: boolean }
 export const ORIGINS: Record<OriginId, OriginMeta> = {
-  'sindicato':    { id: 'sindicato', name: 'Sindicato', tagline: 'Negócios, favores e dívidas.', primary: '#d83a3a', accent: '#e2b25a', dark: '#2a0b10', glow: '#ff5a4a' },
-  'imperio':      { id: 'imperio', name: 'Império', tagline: 'Ordem, honra e coroas rachadas.', primary: '#3a63d8', accent: '#f0c860', dark: '#0b1230', glow: '#6c8cff' },
-  'submundo':     { id: 'submundo', name: 'Submundo', tagline: 'O que a cidade esquece, nós lembramos.', primary: '#1fae96', accent: '#8be8d6', dark: '#04201c', glow: '#35e0c0' },
-  'projeto-zero': { id: 'projeto-zero', name: 'Projeto Zero', tagline: 'Experimento aprovado. Consequências pendentes.', primary: '#37c8e8', accent: '#e8f8ff', dark: '#06222c', glow: '#7ae4ff' },
-  'selvagens':    { id: 'selvagens', name: 'Selvagens', tagline: 'A floresta cobra pedágio.', primary: '#c98a1e', accent: '#7ea04a', dark: '#1d1606', glow: '#f2b23a' },
-  'abismo':       { id: 'abismo', name: 'Abismo', tagline: 'Algo lá embaixo respondeu.', primary: '#7a4ff0', accent: '#4aa0ff', dark: '#10062a', glow: '#a47bff' },
+  'sindicato':    { id: 'sindicato', name: 'Sindicato', tagline: 'Negócios, favores e dívidas.', primary: '#d83a3a', accent: '#e2b25a', dark: '#2a0b10', glow: '#ff5a4a', legacy: true },
+  'imperio':      { id: 'imperio', name: 'Império', tagline: 'Ordem, honra e coroas rachadas.', primary: '#3a63d8', accent: '#f0c860', dark: '#0b1230', glow: '#6c8cff', legacy: true },
+  'submundo':     { id: 'submundo', name: 'Submundo', tagline: 'O que a cidade esquece, nós lembramos.', primary: '#1fae96', accent: '#8be8d6', dark: '#04201c', glow: '#35e0c0', legacy: true },
+  'projeto-zero': { id: 'projeto-zero', name: 'Projeto Zero', tagline: 'Experimento aprovado. Consequências pendentes.', primary: '#37c8e8', accent: '#e8f8ff', dark: '#06222c', glow: '#7ae4ff', legacy: true },
+  'selvagens':    { id: 'selvagens', name: 'Selvagens', tagline: 'A floresta cobra pedágio.', primary: '#c98a1e', accent: '#7ea04a', dark: '#1d1606', glow: '#f2b23a', legacy: true },
+  'abismo':       { id: 'abismo', name: 'Abismo', tagline: 'Algo lá embaixo respondeu.', primary: '#7a4ff0', accent: '#4aa0ff', dark: '#10062a', glow: '#a47bff', legacy: true },
+  // Official RIFTBORN origins (palettes from config/riftborn.ts RIFT_ORIGINS; provisional, see open-questions R10)
+  'ordem-do-eclipse': { id: 'ordem-do-eclipse', name: 'Ordem do Eclipse', tagline: 'Ilha das Sombras.', primary: '#d42a43', accent: '#ff6b78', dark: '#1a0508', glow: '#ff4a5e', legacy: false },
+  'vertice':          { id: 'vertice', name: 'Vértice', tagline: 'Máfia e noir.', primary: '#d8a84c', accent: '#f3d58e', dark: '#1d1306', glow: '#ffd27a', legacy: false },
+  'ferrum':           { id: 'ferrum', name: 'Ferrum', tagline: 'Ciência e indústria.', primary: '#e57b2c', accent: '#ffc27a', dark: '#1e0f04', glow: '#ff9a4a', legacy: false },
+  'coroa-partida':    { id: 'coroa-partida', name: 'Coroa Partida', tagline: 'Reinos medievais.', primary: '#5a86ea', accent: '#b9cdfa', dark: '#08112a', glow: '#7aa2ff', legacy: false },
+  'instinto':         { id: 'instinto', name: 'Instinto', tagline: 'Feras.', primary: '#5fb84b', accent: '#b6ec9b', dark: '#07180a', glow: '#7ee05e', legacy: false },
+  'veu':              { id: 'veu', name: 'Véu', tagline: 'Horror sobrenatural.', primary: '#a065f2', accent: '#d6b9ff', dark: '#140726', glow: '#b98aff', legacy: false },
+  'desvio':           { id: 'desvio', name: 'Desvio', tagline: 'Reino das Ruas.', primary: '#26c7d9', accent: '#9cf2fb', dark: '#032024', glow: '#4ae4f2', legacy: false },
 };
-export const ORIGIN_LIST = Object.values(ORIGINS);
+/** All origins (official first). Legacy origins are archived development content, labelled as such in the UI. */
+export const ORIGIN_LIST = [...Object.values(ORIGINS).filter(o => !o.legacy), ...Object.values(ORIGINS).filter(o => o.legacy)];
 
 export interface RarityMeta { id: RarityId; name: string; tier: number; gems: number; main: string; light: string; dark: string }
 export const RARITIES: Record<RarityId, RarityMeta> = {

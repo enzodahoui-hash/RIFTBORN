@@ -36,7 +36,7 @@ function toView(c: LabCfg): CardView {
     key: 'lab', characterId: ch.id, name: ch.name, title: ch.title, origin: ch.origin, rarity, skin: c.skin, skinName: sk.name, skinRarity: sk.rarity,
     stars: c.stars, power: c.power, damage: c.damage, abilityName: ch.ability.name, abilityText: ch.ability.text, iv: c.iv,
     ivPct: Math.round(((c.iv.a + c.iv.b + c.iv.c) / (PROVISIONAL.ivMax * 3)) * 100), finish: c.finish, variant: c.artVariant, patternSeed: c.patternSeed,
-    serial: c.serial ? { n: 42, of: 250 } : undefined, edition: 'Lab (demo)', season: 'Temporada 0', limited: c.serial, demo: true,
+    serial: c.serial ? { n: 42, of: 250 } : undefined, edition: 'Lab (demo)', season: 'Temporada 0', limited: c.serial, demo: true, legacy: ch.status !== 'oficial',
   };
 }
 function fxFor(c: LabCfg): Partial<FxConfig> {

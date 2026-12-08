@@ -19,7 +19,8 @@ export type DeckIssue =
   | { code: 'BANNED'; characterId: string }
   | { code: 'NOT_ALLOWED'; characterId: string }
   | { code: 'UNAVAILABLE'; unitId: string }
-  | { code: 'UNKNOWN_CHARACTER'; characterId: string };
+  | { code: 'UNKNOWN_CHARACTER'; characterId: string }
+  | { code: 'LEGACY'; characterId: string };
 
 export interface DeckReport { ok: boolean; issues: DeckIssue[]; stars: number; units: OwnedUnit[] }
 
@@ -39,6 +40,7 @@ export function validateDeck(deck: string[], collection: OwnedUnit[], mode: Mode
     if (u.locked) issues.push({ code: 'UNAVAILABLE', unitId: id });
     if (mode.bannedCharacters?.includes(c.id)) issues.push({ code: 'BANNED', characterId: c.id });
     if (mode.allowedCharacters && !mode.allowedCharacters.includes(c.id)) issues.push({ code: 'NOT_ALLOWED', characterId: c.id });
+    if (mode.allowLegacy === false && c.status !== 'oficial') issues.push({ code: 'LEGACY', characterId: c.id });
     byChar.set(c.id, [...(byChar.get(c.id) ?? []), id]);
     stars += c.stars; // IVs, skins and finishes NEVER change the cost
     units.push(u);
@@ -59,6 +61,7 @@ export function describeIssue(i: DeckIssue, names: (id: string) => string = id =
     case 'NOT_ALLOWED': return `${names(i.characterId)} não é permitido nesta modalidade.`;
     case 'UNAVAILABLE': return `Unidade ${i.unitId} está indisponível (ex.: anunciada no mercado).`;
     case 'UNKNOWN_CHARACTER': return `Personagem desconhecido: ${i.characterId}.`;
+    case 'LEGACY': return `${names(i.characterId)} é conteúdo legado do protótipo e não é aceito nesta modalidade.`;
   }
 }
 
@@ -99,7 +102,7 @@ export function buildFighter(u: OwnedUnit, slot: number, ruleset: Ruleset, mode:
 export function computeOrigins(hand: Fighter[], ruleset: Ruleset): OriginStatus[] {
   const by = new Map<OriginId, Set<string>>();
   for (const f of hand) by.set(f.origin, (by.get(f.origin) ?? new Set()).add(f.characterId));
-  return [...by.entries()].map(([origin, chars]) => ({ origin, count: chars.size, active: chars.size >= 2, characters: [...chars], bonus: ruleset.origins[origin] }))
+  return [...by.entries()].map(([origin, chars]) => { const bonus = ruleset.origins[origin]; return { origin, count: chars.size, active: !!bonus && chars.size >= 2, characters: [...chars], bonus }; })
     .sort((a, b) => a.origin.localeCompare(b.origin));
 }
 

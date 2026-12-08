@@ -56,8 +56,11 @@ export function makeUnit(c: CharacterDef, seed: number, index: number, forceFirs
   };
 }
 
-const DISCOVERED = new Set(['don-capone', 'madame-rouge', 'o-exilado', 'kenshi', 'nyx', 'mao-leve', 'dr-glitch', 'brutus', 'frangolino', 'mk-09']);
-const COUNTS: Record<string, number> = { 'don-capone': 4, 'madame-rouge': 3, 'o-exilado': 2, 'kenshi': 5, 'nyx': 3, 'mao-leve': 6, 'dr-glitch': 4, 'brutus': 5, 'frangolino': 4, 'mk-09': 3 };
+// Legacy demo units keep their ids/seeds (append-only). Eclipse units (r0.3.0) are demo data too — not real ownership.
+const DISCOVERED = new Set(['don-capone', 'madame-rouge', 'o-exilado', 'kenshi', 'nyx', 'mao-leve', 'dr-glitch', 'brutus', 'frangolino', 'mk-09',
+  'zed', 'kaori', 'oniro', 'kuro-hana', 'rin', 'jin', 'karasu', 'taro']);
+const COUNTS: Record<string, number> = { 'don-capone': 4, 'madame-rouge': 3, 'o-exilado': 2, 'kenshi': 5, 'nyx': 3, 'mao-leve': 6, 'dr-glitch': 4, 'brutus': 5, 'frangolino': 4, 'mk-09': 3,
+  zed: 1, kaori: 1, oniro: 2, 'kuro-hana': 1, rin: 2, jin: 2, karasu: 3, taro: 3 };
 
 function build(): CardUnit[] {
   const units: CardUnit[] = [];

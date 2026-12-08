@@ -8,7 +8,7 @@ import type { Difficulty, Personality } from '../src/combat/ai.ts';
 
 const args = Object.fromEntries(process.argv.slice(2).map(a => a.split('=')));
 const N = Number(args.n ?? 1500), SEED = Number(args.seed ?? 2027), NL = Number(args.ladder ?? 400);
-const OUT = new URL('../../docs/test-report/sim/', import.meta.url).pathname;
+const OUT = new URL(`../../docs/test-report/sim/${RULESET.id}/`, import.meta.url).pathname; // one folder per ruleset (history kept)
 mkdirSync(OUT, { recursive: true });
 const t0 = performance.now();
 const P = (difficulty: Difficulty, personality: Personality = 'equilibrada') => ({ difficulty, personality });

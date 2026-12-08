@@ -101,7 +101,9 @@ function Abismo({ layer, u }: { layer: SceneLayer; u: string }) {
   return (<g opacity=".4">{stars(9, 18, 0, 420, '#a47bff')}</g>);
 }
 
-const MAP = { sindicato: Sindicato, imperio: Imperio, submundo: Submundo, 'projeto-zero': ProjetoZero, selvagens: Selvagens, abismo: Abismo };
+/** Placeholder scenes. Official origins reuse a legacy backdrop until final scenery exists (clearly a fallback). */
+const MAP: Record<OriginId, typeof Sindicato> = { sindicato: Sindicato, imperio: Imperio, submundo: Submundo, 'projeto-zero': ProjetoZero, selvagens: Selvagens, abismo: Abismo,
+  'ordem-do-eclipse': Submundo, vertice: Sindicato, ferrum: ProjetoZero, 'coroa-partida': Imperio, instinto: Selvagens, veu: Abismo, desvio: Submundo };
 /**
  * Shared atmosphere driven by the origin light rig (splash-art staging, placeholder):
  *  mid — backlight bloom behind the figure + light shafts from the key side (figure/ground separation)

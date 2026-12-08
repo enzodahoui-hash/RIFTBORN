@@ -51,6 +51,7 @@ export function evalCondition(c: Condition, side: Side, inp: RoundInput): boolea
     case 'lastRound': return inp.round === inp.mode.rounds;
     case 'prevRound': return me.prevResult === c.result;
     case 'lifeCmp': return c.op === 'lt' ? me.life < op.life : me.life > op.life;
+    case 'oppLifeLte': return op.life <= c.n;
     case 'investedGte': return me.invested >= c.n;
     case 'investedLte': return me.invested <= c.n;
     case 'energyLeftGte': return me.energyLeft >= c.n;
@@ -76,7 +77,7 @@ function collectSources(inp: RoundInput): Src[] {
     const me = inp.sides[side];
     for (const def of me.fighter.abilities) out.push({ side, source: 'ability', def, active: false });
     const ori = me.origins.find(o => o.origin === me.fighter.origin && o.active);
-    if (ori) out.push({ side, source: 'bonus', def: ori.bonus.ability, active: false });
+    if (ori?.bonus) out.push({ side, source: 'bonus', def: ori.bonus.ability, active: false });
     for (const s of inp.ruleset.synergies) if (synergyApplies(s, side, inp)) out.push({ side, source: 'synergy', def: s.ability, active: false });
     for (const a of inp.mode.arenaEffects) out.push({ side, source: 'arena', def: a.ability, active: false });
   }
@@ -189,7 +190,12 @@ export function resolveRound(inp: RoundInput): RoundOutcome {
     calc[side].damage = Math.max(0, bounded(f.baseDamage, affecting('damage', side)) + f.ivMods.damage);
   }
   const taken: { amount: number; min?: number }[] = [];
-  for (const s of reveal) if (s.side === loser) for (const x of s.def.effects) if (x.e === 'damageTaken') { taken.push({ amount: x.amount, min: x.min }); log({ stat: 'damageTaken', side: loser, amount: x.amount, source: s.source, sourceId: s.def.id, sourceName: s.def.name }); }
+  // protect 'damage' on the WINNER also ignores the loser's damage-taken reductions (r0.3.0: Juramento)
+  const winnerDmgProt = prot(winner, 'damage');
+  for (const s of reveal) if (s.side === loser) for (const x of s.def.effects) if (x.e === 'damageTaken') {
+    if (x.amount < 0 && winnerDmgProt) { log({ stat: 'damageTaken', side: loser, amount: x.amount, source: s.source, sourceId: s.def.id, sourceName: s.def.name, cancelled: 'protegido (damage)' }); continue; }
+    taken.push({ amount: x.amount, min: x.min }); log({ stat: 'damageTaken', side: loser, amount: x.amount, source: s.source, sourceId: s.def.id, sourceName: s.def.name });
+  }
   const damage = Math.max(0, bounded(calc[winner].damage, taken));
 
   /* 14–15 — damage and immediate KO */
@@ -211,8 +217,14 @@ export function resolveRound(inp: RoundInput): RoundOutcome {
     if (x.e === 'heal') heal[s.side] += x.amount;
     else if (x.e === 'gainEnergy') gain[s.side] += x.amount;
     else if (x.e === 'drainEnergy') drain[opp] += x.amount;
-    else if (x.e === 'poison') newStatuses[opp].push({ id: `${s.def.id}@${inp.round}`, kind: 'poison', amount: x.amount, min: x.min, remaining: x.rounds ?? null, fromRound: inp.round, source: s.def.name });
-    else if (x.e === 'regen') newStatuses[s.side].push({ id: `${s.def.id}@${inp.round}`, kind: 'regen', amount: x.amount, remaining: x.rounds ?? null, fromRound: inp.round, source: s.def.name });
+    else if (x.e === 'poison') {
+      // stack:false — at most ONE active application of this ability on the target (no indefinite accumulation)
+      if (x.stack === false && [...statusesAfter[opp], ...newStatuses[opp]].some(st => st.kind === 'poison' && st.abilityId === s.def.id && (st.remaining === null || st.remaining > 0))) {
+        log({ stat: 'status', side: opp, amount: 0, source: s.source, sourceId: s.def.id, sourceName: s.def.name, note: 'veneno já ativo: não acumula' }); continue;
+      }
+      newStatuses[opp].push({ id: `${s.def.id}@${inp.round}`, kind: 'poison', amount: x.amount, min: x.min, remaining: x.rounds ?? null, fromRound: inp.round, source: s.def.name, abilityId: s.def.id });
+    }
+    else if (x.e === 'regen') newStatuses[s.side].push({ id: `${s.def.id}@${inp.round}`, kind: 'regen', amount: x.amount, remaining: x.rounds ?? null, fromRound: inp.round, source: s.def.name, abilityId: s.def.id });
     else continue;
     const tgt = x.e === 'drainEnergy' || x.e === 'poison' ? opp : s.side;
     log({ stat: x.e === 'heal' ? 'life' : x.e === 'poison' || x.e === 'regen' ? 'status' : 'energy', side: tgt, amount: x.e === 'drainEnergy' ? -x.amount : x.amount, source: s.source, sourceId: s.def.id, sourceName: s.def.name, note: x.e });

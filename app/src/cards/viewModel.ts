@@ -22,6 +22,8 @@ export interface CardView {
   abilityName: string; abilityText: string; iv: { a: number; b: number; c: number }; ivPct: number;
   finish: FinishId; variant: 'A' | 'B' | 'C'; patternSeed: number; serial?: { n: number; of: number };
   edition: string; season: string; limited: boolean; demo: boolean;
+  /** archived prototype character (ruleset status 'legado') */
+  legacy: boolean;
 }
 export const IV_LABELS = ['Força', 'Impacto', 'Técnica'] as const;
 
@@ -37,7 +39,7 @@ export function toCardView(u: CardUnit): CardView {
     abilityText: abs.length ? abs.map(a => a.text).join(' ') : c.ability.text, iv: u.iv,
     ivPct: Math.round(((u.iv.a + u.iv.b + u.iv.c) / (max * 3)) * 100),
     finish: u.cosmetic.finish, variant: u.cosmetic.variant, patternSeed: u.cosmetic.patternSeed, serial: u.cosmetic.serial,
-    edition: u.cosmetic.edition, season: u.cosmetic.season, limited: u.cosmetic.limited, demo: u.demo,
+    edition: u.cosmetic.edition, season: u.cosmetic.season, limited: u.cosmetic.limited, demo: u.demo, legacy: d ? d.status !== 'oficial' : c.status !== 'oficial',
   };
 }
 

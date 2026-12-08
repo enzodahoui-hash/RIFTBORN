@@ -25,4 +25,12 @@ export const LIGHT: Record<OriginId, LightRig> = {
   'projeto-zero': { key: '#ffffff', rim: '#7ae4ff', back: '#b8f2ff', shadow: '#0a2a3c', ink: '#061a24', fog: '#7fd8ee', side: 1 },
   selvagens:      { key: '#ffe7a0', rim: '#ffb43a', back: '#ffc95a', shadow: '#2a1404', ink: '#1e0f03', fog: '#5a3a0c', side: -1 },
   abismo:         { key: '#d9c8ff', rim: '#a47bff', back: '#6a4aff', shadow: '#0a0430', ink: '#0b0420', fog: '#2a1470', side: 1 },
+  // official origins — provisional rigs derived from the RIFTBORN palettes (used only by the placeholder scenes)
+  'ordem-do-eclipse': { key: '#ffd0d4', rim: '#ff4a5e', back: '#d42a43', shadow: '#1a0508', ink: '#120306', fog: '#4a0c16', side: 1 },
+  vertice:          { key: '#fff0c4', rim: '#ffd27a', back: '#d8a84c', shadow: '#1d1306', ink: '#140d04', fog: '#4a3410', side: -1 },
+  ferrum:           { key: '#ffe2c4', rim: '#ff9a4a', back: '#e57b2c', shadow: '#1e0f04', ink: '#140a03', fog: '#4e2a0c', side: 1 },
+  'coroa-partida':  { key: '#eef3ff', rim: '#7aa2ff', back: '#5a86ea', shadow: '#08112a', ink: '#060c1e', fog: '#1d2f74', side: -1 },
+  instinto:         { key: '#eaffd8', rim: '#7ee05e', back: '#5fb84b', shadow: '#07180a', ink: '#051006', fog: '#1c4a18', side: -1 },
+  veu:              { key: '#efe2ff', rim: '#b98aff', back: '#a065f2', shadow: '#140726', ink: '#0d0419', fog: '#341664', side: 1 },
+  desvio:           { key: '#dcfcff', rim: '#4ae4f2', back: '#26c7d9', shadow: '#032024', ink: '#021518', fog: '#0a4048', side: -1 },
 };

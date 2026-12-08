@@ -39,6 +39,25 @@ export const CHARACTERS: CharacterDef[] = [
     ability: { name: 'Hora Entre Luzes', text: 'Faz o instante antes da noite durar mais do que deveria. (Texto demonstrativo)' },
     tagline: 'Não é dia. Não é noite.', lore: 'Nasceu no minuto exato em que o sol e a lâmpada da esquina discordaram.' },
 ];
+/* RIFTBORN — Ordem do Eclipse (r0.3.0). Numbers mirror the ruleset (approved table); ability text comes from the
+ * ruleset at render time. Titles/biographies are NOT in the package: shown as pending, never invented. */
+const PENDING_LORE = 'Biografia pendente — o pacote RIFTBORN ainda não traz texto narrativo aprovado para este personagem.';
+const eclipse = (id: string, name: string, rarity: CharacterDef['rarity'], s: number, p: number, d: number, ab: string): CharacterDef =>
+  ({ id, name, title: 'Ordem do Eclipse', origin: 'ordem-do-eclipse', rarity, baseStars: s, basePower: p, baseDamage: d, status: 'oficial',
+    ability: { name: ab, text: 'Ver habilidades do conjunto de regras ativo.' }, tagline: 'Ordem do Eclipse.', lore: PENDING_LORE });
+CHARACTERS.push(
+  eclipse('zed', 'Zed', 'mitico', 5, 9, 6, 'Nona Sombra'),
+  eclipse('kaori', 'Kaori', 'lendario', 5, 8, 5, 'Lâmina Lunar'),
+  eclipse('renji', 'Renji', 'lendario', 5, 8, 6, 'Juramento'),
+  eclipse('mestre-shigure', 'Mestre Shigure', 'lendario', 5, 8, 4, 'Disciplina Ancestral'),
+  eclipse('oniro', 'Oniro', 'epico', 4, 7, 7, 'Fúria Acorrentada'),
+  eclipse('kuro-hana', 'Kuro Hana', 'epico', 4, 7, 4, 'Flor Venenosa'),
+  eclipse('rin', 'Rin', 'raro', 3, 7, 3, 'Névoa Silenciosa'),
+  eclipse('jin', 'Jin', 'raro', 3, 7, 3, 'Cortavento'),
+  eclipse('karasu', 'Karasu', 'incomum', 2, 6, 2, 'Mensageiro'),
+  eclipse('taro', 'Taro', 'comum', 2, 5, 3, 'Sorte de Principiante'),
+);
+for (const c of CHARACTERS) if (!c.status) c.status = 'legado';
 export const CHAR_BY_ID: Record<string, CharacterDef> = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
 export const SKINS: Record<SkinId, SkinDef> = {

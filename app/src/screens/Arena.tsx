@@ -355,8 +355,8 @@ function HandRow({ hand, side, origins, selected, disabled, onPick, onInspect }:
   return (
     <div class={`b-hand b-hand--${side}`}>
       <div class="b-origins" aria-label={side === 'me' ? 'Seus bônus de origem' : 'Bônus de origem do oponente'}>
-        {origins.map(o => <span key={o.origin} class={`b-origin ${o.active ? 'is-on' : ''}`} title={`${o.bonus.name}: ${o.bonus.ability.text} ${o.active ? `Ativo (${o.count} personagens distintos: ${o.characters.map(charName).join(', ')})` : `Inativo: ${o.count} de 2 personagens necessários`}`}>
-          <OriginSymbol origin={o.origin} size={14} color={ORIGINS[o.origin].primary} />{ORIGINS[o.origin].name}<em>{o.active ? `${o.bonus.name} ativo` : `${o.count}/2`}</em></span>)}
+        {origins.map(o => <span key={o.origin} class={`b-origin ${o.active ? 'is-on' : ''}`} title={`${o.bonus ? `${o.bonus.name}: ${o.bonus.ability.text}` : 'Sem bônus de origem neste conjunto de regras.'} ${o.active ? `Ativo (${o.count} personagens distintos: ${o.characters.map(charName).join(', ')})` : `Inativo: ${o.count} de 2 personagens necessários`}`}>
+          <OriginSymbol origin={o.origin} size={14} color={ORIGINS[o.origin].primary} />{ORIGINS[o.origin].name}<em>{o.active ? `${o.bonus?.name} ativo` : o.bonus ? `${o.count}/2` : 'sem bônus'}</em></span>)}
       </div>
       <div class="b-hand__cards">
         {hand.map((f, i) => {
@@ -383,7 +383,7 @@ function AtkBadge({ v, base, win }: { v: number; base?: { p: number; e: number }
 
 function Intro({ v, onStart }: { v: PlayerView; onStart: () => void }) {
   const O = v.players.p2, P = v.players.p1;
-  const act = (os: OriginStatus[]) => os.filter(o => o.active);
+  const act = (os: OriginStatus[]) => os.filter(o => o.active && o.bonus);
   useEffect(() => { const t = setTimeout(onStart, 9000); return () => clearTimeout(t); }, []);
   return (
     <div class="b-intro" role="dialog" aria-label="Apresentação da partida">
@@ -391,8 +391,8 @@ function Intro({ v, onStart }: { v: PlayerView; onStart: () => void }) {
       <b class="display b-intro__name">{O.name}</b>
       <p class="small">Mãos sorteadas: 4 de 8 cartas de cada lado (uniforme, sem reposição, registrado). Ambas são públicas; só a escolha de cada rodada é secreta.</p>
       <div class="b-intro__bonus">
-        <div><span class="label">Seus bônus</span>{act(P.origins).length ? act(P.origins).map(o => <p key={o.origin} class="small"><b>{o.bonus.name}</b> ({ORIGINS[o.origin].name}): {o.bonus.ability.text}</p>) : <p class="small muted">Nenhum bônus ativo.</p>}</div>
-        <div><span class="label">Bônus do oponente</span>{act(O.origins).length ? act(O.origins).map(o => <p key={o.origin} class="small"><b>{o.bonus.name}</b> ({ORIGINS[o.origin].name}): {o.bonus.ability.text}</p>) : <p class="small muted">Nenhum bônus ativo.</p>}</div>
+        <div><span class="label">Seus bônus</span>{act(P.origins).length ? act(P.origins).map(o => <p key={o.origin} class="small"><b>{o.bonus?.name}</b> ({ORIGINS[o.origin].name}): {o.bonus?.ability.text}</p>) : <p class="small muted">Nenhum bônus ativo.</p>}</div>
+        <div><span class="label">Bônus do oponente</span>{act(O.origins).length ? act(O.origins).map(o => <p key={o.origin} class="small"><b>{o.bonus?.name}</b> ({ORIGINS[o.origin].name}): {o.bonus?.ability.text}</p>) : <p class="small muted">Nenhum bônus ativo.</p>}</div>
       </div>
       <Btn class="btn--cta" icon="play" onClick={onStart}>Começar</Btn>
     </div>

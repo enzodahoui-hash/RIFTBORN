@@ -1,7 +1,8 @@
-import type { OriginId } from '@/domain/types';
+import { isLegacyOrigin, type OriginId, type LegacyOriginId } from '@/domain/types';
+import { RiftGlyph } from './riftGlyphs';
 
 /** Origin symbols (100x100 box). Original geometric marks. */
-const ORIGIN_PATHS: Record<OriginId, preact.JSX.Element> = {
+const ORIGIN_PATHS: Record<LegacyOriginId, preact.JSX.Element> = {
   'sindicato': <g><path d="M50 8 L90 50 L50 92 L10 50 Z" /><path d="M34 50 H66 M50 34 V66" class="cut" /><circle cx="50" cy="50" r="7" class="cut-f" /></g>,
   'imperio': <g><path d="M12 78 L18 30 L36 52 L50 18 L64 52 L82 30 L88 78 Z" /><path d="M20 86 H80" class="stroke" /></g>,
   'submundo': <g><path d="M6 50 C26 16 74 16 94 50 C74 84 26 84 6 50 Z" /><ellipse cx="50" cy="50" rx="9" ry="20" class="cut-f" /></g>,
@@ -10,6 +11,8 @@ const ORIGIN_PATHS: Record<OriginId, preact.JSX.Element> = {
   'abismo': <g><path d="M50 50 m0 -8 a8 8 0 1 1 -8 8 a16 16 0 1 1 16 16 a26 26 0 1 1 -26 -26 a36 36 0 1 1 36 36" class="stroke thick" /></g>,
 };
 export function OriginSymbol({ origin, size = 24, color = 'currentColor', cut = '#0b0912' }: { origin: OriginId; size?: number; color?: string; cut?: string }) {
+  // official origins: the provisional RIFTBORN glyph (vector, so it can be tinted like the legacy marks)
+  if (!isLegacyOrigin(origin)) return <RiftGlyph origin={origin} size={size} color={color} vector />;
   return (
     <svg class="origin-symbol" width={size} height={size} viewBox="0 0 100 100" fill={color} aria-hidden="true" style={`--cut:${cut};`}>
       {ORIGIN_PATHS[origin]}

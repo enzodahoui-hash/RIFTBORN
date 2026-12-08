@@ -19,5 +19,25 @@ export interface RasterArt {
 }
 
 // Only characters whose GAME ID was verified against an approved Full Art go here (see docs/art/riftborn-integracao.md).
-// Today none of the 12 playable prototype characters exists in the RIFTBORN kit, and Zed's art is in staging.
-export const RASTER_ART: Record<string, RasterArt> = {};
+// r0.3.0: the 10 Ordem do Eclipse ids ARE the kit ids (ruleset ids verified equal to the catalog keys by
+// tests/riftborn/roster.test.ts). Only SERVED art is used — staging (Taro) keeps the vector placeholder.
+// The 12 legacy prototype characters have no RIFTBORN art.
+import { RIFT_CANDIDATES } from '@/assets/riftborn.generated';
+import { riftArt, riftSrcSet } from '@/config/riftborn';
+import { RULESET } from '@/combat/content.ts';
+
+function fromKit(): Record<string, RasterArt> {
+  const out: Record<string, RasterArt> = {};
+  for (const c of RIFT_CANDIDATES) {
+    const def = RULESET.characters[c.id];
+    if (!def || def.status !== 'oficial' || def.origin !== c.origin || !c.art?.served) continue;
+    out[c.id] = {
+      full: { src: riftArt(c, 960)!, srcSet: riftSrcSet(c), focal: '50% 22%' },
+      final: true,
+      provenance: { author: 'Pacote RIFTBORN v1 (fornecido pelo usuário)', licence: 'a registrar pelo usuário', date: '2026-12-08', aiAssisted: false,
+        notes: `Full Art ${c.art.status === 'individual_aprovada' ? 'aprovada' : 'validada (identidade conferida)'}; sha256 ${c.art.sha256.slice(0, 12)}…; autoria/uso de IA não informados pelo pacote.` },
+    };
+  }
+  return out;
+}
+export const RASTER_ART: Record<string, RasterArt> = fromKit();

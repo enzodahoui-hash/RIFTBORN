@@ -5,7 +5,8 @@
  */
 import { RIFT_CANDIDATES, type RiftCandidate } from '@/assets/riftborn.generated';
 
-export type RiftOriginId = 'ordem-do-eclipse' | 'vertice' | 'ferrum' | 'coroa-partida' | 'instinto' | 'veu' | 'desvio';
+import type { OfficialOriginId } from '@/domain/types';
+export type RiftOriginId = OfficialOriginId;
 export interface RiftOrigin { id: RiftOriginId; name: string; theme: string; primary: string; accent: string; dark: string }
 
 export const RIFT_ORIGINS: Record<RiftOriginId, RiftOrigin> = {

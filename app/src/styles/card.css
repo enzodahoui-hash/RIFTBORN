@@ -172,6 +172,7 @@
 /* placeholder mark: art is procedural SVG, never final (docs/game-design/art/provenance.md) */
 .c-ph { left: 8%; top: 13.2%; font-family: var(--font-ui); font-weight: 800; font-size: 1.9cqw; letter-spacing: .16em; color: rgba(255,255,255,.85); background: rgba(6,5,11,.6); padding: .3cqw 1.2cqw; display: none; }
 .v-inspect .c-ph, .v-cinematic .c-ph, .v-market .c-ph { display: block; }
+.c-legacy { position: absolute; right: 8%; top: 22%; font-family: var(--font-ui); font-weight: 800; font-size: max(8px, 2.8cqw); letter-spacing: .16em; color: #f1e7c8; background: rgba(40,32,18,.82); border: 1px solid rgba(241,231,200,.45); padding: .25cqw 1cqw; z-index: 6; pointer-events: none; }
 
 /* art review fixes: keep name/stats readable on dark finishes; frame-break must not invade rows above in grids */
 .f-obsidiana .fx-tone, .f-cosmica .fx-tone { -webkit-mask-image: linear-gradient(#000 0 58%, transparent 76%); mask-image: linear-gradient(#000 0 58%, transparent 76%); }

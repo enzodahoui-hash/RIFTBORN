@@ -40,7 +40,7 @@ export const ABILITIES: Record<string, AbilityDef> = {
 /** Origin bonuses — active with ≥2 distinct characters of the origin in the drawn hand. NUMBERS PENDING APPROVAL. */
 const OB = (origin: OriginId, name: string, ab: Omit<AbilityDef, 'id' | 'name' | 'priority'> & { priority?: number }): OriginBonusDef =>
   ({ origin, name, provisional: true, ability: { id: `bonus-${origin}`, name, priority: 20, ...ab } });
-export const ORIGIN_BONUSES: Record<OriginId, OriginBonusDef> = {
+export const ORIGIN_BONUSES: Partial<Record<OriginId, OriginBonusDef>> = {
   sindicato: OB('sindicato', 'Juros', { text: 'Cartas do Sindicato: Dano +1.', trigger: 'reveal', conditions: [], effects: [{ e: 'damage', amount: 1, target: 'self' }] }),
   imperio: OB('imperio', 'Disciplina', { text: 'Cartas do Império: Poder +1.', trigger: 'reveal', conditions: [], effects: [{ e: 'power', amount: 1, target: 'self' }] }),
   submundo: OB('submundo', 'Emboscada', { text: 'Cartas do Submundo: Ataque +8.', trigger: 'reveal', conditions: [], effects: [{ e: 'attack', amount: 8, target: 'self' }] }),
@@ -82,7 +82,8 @@ export const CHARACTERS_V: CharacterCombatDef[] = [
   C({ id: 'vespera', name: 'Vespera', origin: 'abismo', rarity: 'mitico', stars: 5, power: 7, damage: 8, abilities: ['hora-entre-luzes', 'crepusculo', 'luz-emprestada'] }),
 ];
 
-export const RULESET: Ruleset = deepFreeze({
+/** ARCHIVED ruleset (prototype cast only). Kept for replays, old tests and audit — never deleted. */
+export const RULESET_R020: Ruleset = deepFreeze({
   id: 'r0.2.0-exp',
   date: '2026-12-08',
   characters: Object.fromEntries(CHARACTERS_V.map(c => [c.id, c])),
@@ -93,6 +94,67 @@ export const RULESET: Ruleset = deepFreeze({
     'r0.2.0-exp (2026-12-08): primeira tabela competitiva experimental do motor (Etapa 02). Não aprovada.',
   ],
 });
+
+/* =========================================================== RIFTBORN — Ordem do Eclipse (r0.3.0-exp)
+ * Stars/Power/Damage/Rarity and ability effects: approved by the user (autorização de continuidade §4–§5).
+ * Exact numeric parameters remain EXPERIMENTAL (configurable here, measured in the Battle Lab / sim).
+ * Lore/biographies are NOT defined by the package — the client shows "biografia pendente".
+ */
+export const ECLIPSE_ABILITIES: Record<string, AbilityDef> = {
+  'nona-sombra': A({ id: 'nona-sombra', name: 'Nona Sombra', text: 'Ataque +6.', trigger: 'reveal', conditions: [], effects: [{ e: 'attack', amount: 6, target: 'self' }], priority: 40 }),
+  'sentenca-do-eclipse': A({ id: 'sentenca-do-eclipse', name: 'Sentença do Eclipse', text: 'Se a vida do adversário for 7 ou menos: Dano +1.', trigger: 'reveal', conditions: [{ k: 'oppLifeLte', n: 7 }], effects: [{ e: 'damage', amount: 1, target: 'self' }], priority: 40 }),
+  'vontade-inquebravel': A({ id: 'vontade-inquebravel', name: 'Vontade Inquebrável', text: 'Proteção: Poder não pode ser reduzido.', trigger: 'reveal', conditions: [], effects: [{ e: 'protect', what: 'power' }], priority: 10 }),
+  'lamina-lunar': A({ id: 'lamina-lunar', name: 'Lâmina Lunar', text: 'Poder +2.', trigger: 'reveal', conditions: [], effects: [{ e: 'power', amount: 2, target: 'self' }], priority: 30 }),
+  'corte-silencioso': A({ id: 'corte-silencioso', name: 'Corte Silencioso', text: 'Bloqueia as habilidades da carta adversária nesta rodada.', trigger: 'reveal', conditions: [], effects: [{ e: 'blockAbility' }], priority: 5 }),
+  'juramento': A({ id: 'juramento', name: 'Juramento', text: 'Proteção: Dano não pode ser reduzido.', trigger: 'reveal', conditions: [], effects: [{ e: 'protect', what: 'damage' }], priority: 10 }),
+  'contra-ataque': A({ id: 'contra-ataque', name: 'Contra-ataque', text: 'Se perdeu a rodada anterior: Dano +2.', trigger: 'reveal', conditions: [{ k: 'prevRound', result: 'lose' }], effects: [{ e: 'damage', amount: 2, target: 'self' }], priority: 40 }),
+  'disciplina-ancestral': A({ id: 'disciplina-ancestral', name: 'Disciplina Ancestral', text: 'Ao vencer: recupera 1 de energia.', trigger: 'win', conditions: [], effects: [{ e: 'gainEnergy', amount: 1 }], priority: 50 }),
+  'sabedoria': A({ id: 'sabedoria', name: 'Sabedoria', text: 'Proteção: o bônus de origem não pode ser bloqueado.', trigger: 'reveal', conditions: [], effects: [{ e: 'protect', what: 'bonus' }], priority: 10 }),
+  'furia-acorrentada': A({ id: 'furia-acorrentada', name: 'Fúria Acorrentada', text: 'Dano +2.', trigger: 'reveal', conditions: [], effects: [{ e: 'damage', amount: 2, target: 'self' }], priority: 40 }),
+  'resistencia-demoniaca': A({ id: 'resistencia-demoniaca', name: 'Resistência Demoníaca', text: 'Dano recebido -2 (mínimo 1).', trigger: 'reveal', conditions: [], effects: [{ e: 'damageTaken', amount: -2, min: 1 }], priority: 40 }),
+  'flor-venenosa': A({ id: 'flor-venenosa', name: 'Flor Venenosa', text: 'Ao vencer: Veneno 1 — o adversário perde 1 de vida ao fim de cada rodada restante (mínimo 2). Não acumula.', trigger: 'win', conditions: [], effects: [{ e: 'poison', amount: 1, min: 2, stack: false }], priority: 50 }),
+  'nevoa-silenciosa': A({ id: 'nevoa-silenciosa', name: 'Névoa Silenciosa', text: 'Poder do adversário -2 (mínimo 3).', trigger: 'reveal', conditions: [], effects: [{ e: 'power', amount: -2, target: 'opp', min: 3 }], priority: 30 }),
+  'cortavento': A({ id: 'cortavento', name: 'Cortavento', text: 'Ataque +5.', trigger: 'reveal', conditions: [], effects: [{ e: 'attack', amount: 5, target: 'self' }], priority: 40 }),
+  'mensageiro': A({ id: 'mensageiro', name: 'Mensageiro', text: 'Ao perder: recupera 1 de energia.', trigger: 'lose', conditions: [], effects: [{ e: 'gainEnergy', amount: 1 }], priority: 50 }),
+  'sorte-de-principiante': A({ id: 'sorte-de-principiante', name: 'Sorte de Principiante', text: 'Ataque +3.', trigger: 'reveal', conditions: [], effects: [{ e: 'attack', amount: 3, target: 'self' }], priority: 40 }),
+};
+
+/** Ordem do Eclipse: ≥2 distinct Eclipse characters among the 4 drawn ⇒ active for the match; applies to Eclipse cards only. */
+export const ECLIPSE_BONUS: OriginBonusDef = OB('ordem-do-eclipse', 'Bônus da Ordem do Eclipse',
+  { text: 'Cartas da Ordem do Eclipse: Ataque adversário -8 (mínimo 5).', trigger: 'reveal', conditions: [], effects: [{ e: 'attack', amount: -8, target: 'opp', min: 5 }] });
+
+const E = (c: Omit<CharacterCombatDef, 'origin' | 'status'>): CharacterCombatDef => ({ ...c, origin: 'ordem-do-eclipse', status: 'oficial' });
+export const ECLIPSE_CHARACTERS: CharacterCombatDef[] = [
+  E({ id: 'zed', name: 'Zed', rarity: 'mitico', stars: 5, power: 9, damage: 6, abilities: ['nona-sombra', 'sentenca-do-eclipse', 'vontade-inquebravel'] }),
+  E({ id: 'kaori', name: 'Kaori', rarity: 'lendario', stars: 5, power: 8, damage: 5, abilities: ['lamina-lunar', 'corte-silencioso'] }),
+  E({ id: 'renji', name: 'Renji', rarity: 'lendario', stars: 5, power: 8, damage: 6, abilities: ['juramento', 'contra-ataque'] }),
+  E({ id: 'mestre-shigure', name: 'Mestre Shigure', rarity: 'lendario', stars: 5, power: 8, damage: 4, abilities: ['disciplina-ancestral', 'sabedoria'] }),
+  E({ id: 'oniro', name: 'Oniro', rarity: 'epico', stars: 4, power: 7, damage: 7, abilities: ['furia-acorrentada', 'resistencia-demoniaca'] }),
+  E({ id: 'kuro-hana', name: 'Kuro Hana', rarity: 'epico', stars: 4, power: 7, damage: 4, abilities: ['flor-venenosa'] }),
+  E({ id: 'rin', name: 'Rin', rarity: 'raro', stars: 3, power: 7, damage: 3, abilities: ['nevoa-silenciosa'] }),
+  E({ id: 'jin', name: 'Jin', rarity: 'raro', stars: 3, power: 7, damage: 3, abilities: ['cortavento'] }),
+  E({ id: 'karasu', name: 'Karasu', rarity: 'incomum', stars: 2, power: 6, damage: 2, abilities: ['mensageiro'] }),
+  E({ id: 'taro', name: 'Taro', rarity: 'comum', stars: 2, power: 5, damage: 3, abilities: ['sorte-de-principiante'] }),
+];
+/** Legacy prototype characters, same ids/stats as r0.2.0 (safe migration: no renames), status 'legado'. */
+export const LEGACY_CHARACTERS: CharacterCombatDef[] = CHARACTERS_V.map(c => ({ ...c, status: 'legado' }));
+
+/** CURRENT ruleset. Official cast + archived legacy cast (kept playable so 25★ mixed decks remain possible). */
+export const RULESET: Ruleset = deepFreeze({
+  id: 'r0.3.0-exp',
+  date: '2026-12-08',
+  characters: Object.fromEntries([...ECLIPSE_CHARACTERS, ...LEGACY_CHARACTERS].map(c => [c.id, c])),
+  abilities: { ...ABILITIES, ...ECLIPSE_ABILITIES },
+  origins: { ...ORIGIN_BONUSES, 'ordem-do-eclipse': ECLIPSE_BONUS },
+  synergies: SYNERGIES,
+  changelog: [
+    'r0.2.0-exp (2026-12-08): primeira tabela competitiva experimental do motor (Etapa 02). Não aprovada.',
+    'r0.3.0-exp (2026-12-08): entra a Ordem do Eclipse (10 personagens oficiais, estatísticas e habilidades aprovadas pelo usuário; parâmetros experimentais) e o bônus da origem (Ataque adversário -8, mín. 5). Os 12 personagens e 6 origens do protótipo passam a "legado" com os mesmos ids e números. Novos recursos do motor: condição oppLifeLte e veneno não acumulável (stack:false).',
+  ],
+});
+
+/** Archived rulesets by id (replays/audit). */
+export const RULESETS: Record<string, Ruleset> = { [RULESET_R020.id]: RULESET_R020, [RULESET.id]: RULESET };
 
 export const MAX_ABILITIES: Record<string, number> = { comum: 1, incomum: 1, raro: 2, epico: 2, lendario: 3, mitico: 3 };
 
@@ -110,6 +172,7 @@ export function validateRuleset(r: Ruleset): string[] {
     if (!a.text) out.push(`${a.id}: sem descrição`);
   }
   for (const s of r.synergies) for (const id of [...s.characters, ...s.appliesTo]) if (!r.characters[id]) out.push(`${s.id}: personagem inexistente ${id}`);
+  for (const [k, b] of Object.entries(r.origins)) if (b && b.origin !== k) out.push(`bônus ${k}: origem divergente ${b.origin}`);
   return out;
 }
 

@@ -27,7 +27,7 @@
   {
     "name": "collection filter by origin narrows list",
     "pass": true,
-    "evidence": "39 -> 7"
+    "evidence": "54 -> 7"
   },
   {
     "name": "empty state on no results",
@@ -62,7 +62,7 @@
   {
     "name": "pointer move drives tilt variable --ry",
     "pass": true,
-    "evidence": "6.43"
+    "evidence": "4.89"
   },
   {
     "name": "first visit seeds a demo deck",

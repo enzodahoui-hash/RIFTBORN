@@ -80,7 +80,7 @@ Implementada exatamente como aprovada; ver `combate-matematica.md §2` (com o ar
 [A] Tabela central versionada e congelada (`RULESET`, id + changelog). A partida guarda a referência da versão na criação e recusa ações com outra versão (`RULESET_MISMATCH`). Identidade da unidade (IV original, série, edição, skin, histórico) não é tocada pelo balanceamento.
 
 ## 16. NPCs
-[A] Partidas ilimitadas; dificuldade escolhida (Fácil, Normal, Difícil, Especialista); personalidades (agressiva, defensiva, econômica, imprevisível, energia, habilidades + equilibrada). A dificuldade vem só da qualidade de decisão; o NPC recebe a própria `PlayerView` (nunca a escolha secreta); sem LLM. Calibração e escada medidas por simulação (relatório em `docs/test-report/sim/`).
+[A] Partidas ilimitadas; dificuldade escolhida (Fácil, Normal, Difícil, Especialista); personalidades (agressiva, defensiva, econômica, imprevisível, energia, habilidades + equilibrada). A dificuldade vem só da qualidade de decisão; o NPC recebe a própria `PlayerView` (nunca a escolha secreta); sem LLM. Calibração e escada medidas por simulação (relatórios por conjunto de regras em `docs/test-report/sim/<ruleset>/`).
 
 ## 17. Ação automática por tempo esgotado
 [P] Carta de menor poder base disponível com energia 1 (sempre válida, respeita a reserva, nunca melhor que jogar ativamente). Registrada (`auto`). Ausência repetida (3 automáticas ou 2 seguidas) reduz só a recompensa (×0,5); nenhuma punição definida.
