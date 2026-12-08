@@ -6,7 +6,7 @@
  * reference only: it is never used as a clickable image and none of its numbers/names/chat lines are copied.
  *
  * Slot identities come from the catalogue's mythic per origin. Checked against the reference (2026-12-08):
- *   Ômega-13, Mamut Ancestral — match; Don Marfim — matches the concept (cigar, mob boss), outfit differs;
+ *   Ômega-13, Mamut Ancestral — match; Dom Marfim — matches the concept (cigar, mob boss), outfit differs;
  *   Nox — DOES NOT match the Véu figure in the reference (crowned woman); kept as the catalogue mythic, open question R8;
  *   Aurel, Zeca do Trem — no individual art yet → clearly labelled placeholder (never staging art).
  */

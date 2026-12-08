@@ -198,7 +198,7 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
  },
  {
   "id": "don-marfim",
-  "name": "Don Marfim",
+  "name": "Dom Marfim",
   "origin": "vertice",
   "rarity": "Mítica",
   "stars": 5,
@@ -526,7 +526,7 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
  },
  {
   "id": "aurel",
-  "name": "Aurel — Rei Sem Trono",
+  "name": "Aurel, Rei Sem Trono",
   "origin": "coroa-partida",
   "rarity": "Mítica",
   "stars": 5,
@@ -766,7 +766,7 @@ export const RIFT_CANDIDATES: RiftCandidate[] = [
  },
  {
   "id": "nox",
-  "name": "Nox — Último Eclipse",
+  "name": "Nox, Último Eclipse",
   "origin": "veu",
   "rarity": "Mítica",
   "stars": 5,

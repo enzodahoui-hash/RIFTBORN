@@ -9,6 +9,7 @@
  *  - Aesthetic tier names, skin names other than Zed's (user-provided), finish names and edition caps are placeholders.
  */
 import type { AestheticTier, CompRarity } from './types.ts';
+import { V4_CHARACTERS } from '../combat/content-v4.ts';
 
 /** 'legado' = archived prototype character: existing units stay valid/tradable, but it is never drawn nor crafted. */
 export type CharStatus = 'lancado' | 'nao-lancado' | 'expansao' | 'legado';
@@ -162,5 +163,8 @@ export const LEGACY_ECON: EconCharacter[] = DEMO_CHARACTERS.filter((c) => c.id !
 export const RIFTBORN_ORIGINS: EconOrigin[] = ECON_ORIGINS.map((o) => o.id === 'ordem-do-eclipse'
   ? { ...o, status: 'oficial', note: 'Ilha das Sombras. 10 personagens lançados (r0.3.0).' }
   : o.status === 'atual-demo' ? { ...o, status: 'legado', note: 'Origem do protótipo arquivada como legado.' }
-  : { ...o, status: 'oficial', note: 'Origem oficial ainda sem personagens lançados.' });
-export const RIFTBORN_CATALOG: Catalog = makeCatalog([...ECLIPSE_ECON, ...LEGACY_ECON], 'cat-riftborn-0.6.0');
+  : { ...o, status: 'oficial', note: '10 personagens de lançamento (V4; números provisórios).' });
+/** V4: the other 60 launch characters (combat numbers are provisional proposals; economy treats them as launched). */
+export const V4_ECON: EconCharacter[] = V4_CHARACTERS.map((c) => ({ id: c.id, name: c.name, origin: c.origin, rarity: c.rarity as CompRarity, status: 'lancado' as const, weight: 1, playable: true,
+  note: 'Atributos e habilidades provisórios (V4).' }));
+export const RIFTBORN_CATALOG: Catalog = makeCatalog([...ECLIPSE_ECON, ...V4_ECON, ...LEGACY_ECON], 'cat-riftborn-0.7.0');

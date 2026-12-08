@@ -66,6 +66,8 @@ export interface AbilityDef {
   perMatch?: number;
   /** false = cannot be cancelled by blockAbility/blockBonus (rare, explicit) */
   blockable?: boolean;
+  /** V4: provisional proposal, not approved */
+  provisional?: boolean;
 }
 
 export interface OriginBonusDef {
@@ -100,6 +102,8 @@ export interface CharacterCombatDef {
   stars: number;            // strategic cost 2..5 (IVs/skins never change it)
   power: number; damage: number;
   abilities: string[];      // ability ids (limits per rarity enforced by validateRuleset)
+  /** V4: numbers/abilities are a PROVISIONAL proposal (not approved) — shown as such in the UI */
+  provisional?: boolean;
 }
 
 /** Versioned, immutable balance table. A match copies what it needs at creation (snapshot). */

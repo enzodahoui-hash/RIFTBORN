@@ -4,7 +4,7 @@ import { createState, fullInvariants } from '../../src/economy/ledger.ts';
 import { registerPlayer, grantRelic, openRelic, craftUnitFromFragments, labGrant, type Ctx } from '../../src/economy/inventory.ts';
 import { createListing } from '../../src/economy/market.ts';
 import { ECON_CONFIG, oddsReport, recruitPool, regionAvailability } from '../../src/economy/tables.ts';
-import { RIFTBORN_CATALOG, DEMO_CATALOG, ECLIPSE_ECON, LEGACY_ECON } from '../../src/economy/catalog.ts';
+import { RIFTBORN_CATALOG, DEMO_CATALOG, ECLIPSE_ECON, V4_ECON, LEGACY_ECON } from '../../src/economy/catalog.ts';
 import { rollRecruitRelic, rollCosmeticRelic, type Draw } from '../../src/economy/generate.ts';
 import { revealFx, openingHighlights, EXCLUSIVE_REVEALS } from '../../src/econ-client/revealFx.ts';
 import { RULESET } from '../../src/combat/content.ts';
@@ -16,7 +16,7 @@ const drawFrom = (seed: number): Draw => { let n = 0; return (range) => { const 
 const fresh = (seed = 5) => { const s = createState({ seed, env: 'dev', configVersion: ECON_CONFIG.version }); registerPlayer(s, 'ana', 'Ana'); registerPlayer(s, 'beto', 'Beto'); return s; };
 const code = (fn: () => unknown) => { try { fn(); } catch (e) { return (e as EconError).code; } return 'OK'; };
 
-test('RIFTBORN catalog: the 10 launched characters = the official ruleset cast; prototype cast is legacy', () => {
+test('RIFTBORN catalog: the 70 launched characters = the official ruleset cast; prototype cast is legacy', () => {
   const launched = RIFTBORN_CATALOG.characters.filter((c) => c.status === 'lancado').map((c) => c.id).sort();
   const official = Object.values(RULESET.characters).filter((c) => c.status === 'oficial').map((c) => c.id).sort();
   assert.deepEqual(launched, official);
@@ -31,10 +31,10 @@ test('relic totals unchanged (3/4/5/7/10) and every launched character is obtain
   for (const tier of RELIC_TIERS) {
     const o = oddsReport(ECON_CONFIG, RIFTBORN_CATALOG, tier);
     assert.ok(Math.abs(o.characters.reduce((a, c) => a + c.perSlot, 0) - 1) < 1e-9, tier);
-    for (const c of ECLIPSE_ECON) assert.ok((o.characters.find((x) => x.characterId === c.id)?.perSlot ?? 0) > 0, `${tier}: ${c.id}`);
+    for (const c of [...ECLIPSE_ECON, ...V4_ECON]) assert.ok((o.characters.find((x) => x.characterId === c.id)?.perSlot ?? 0) > 0, `${tier}: ${c.id}`);
     assert.ok(!o.characters.some((x) => LEGACY_ECON.some((l) => l.id === x.characterId)), `${tier}: legado nas chances`);
   }
-  assert.deepEqual(recruitPool(RIFTBORN_CATALOG).length, 10);
+  assert.deepEqual(recruitPool(RIFTBORN_CATALOG).length, 70, 'V4: 70 personagens de lançamento');
 });
 
 test('legacy characters are never drawn (recruitment, fragments or cosmetic relics), n=2000 per tier, seed 900+', () => {

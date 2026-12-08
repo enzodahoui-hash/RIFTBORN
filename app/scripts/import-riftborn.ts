@@ -18,6 +18,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, mkdirSync, copyFileSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { join, dirname } from 'node:path';
+/** Official display names that differ from the package file (V3 addendum / V4 §3). Ids never change. */
+const NAME_FIX: Record<string, string> = { 'don-marfim': 'Dom Marfim', aurel: 'Aurel, Rei Sem Trono', nox: 'Nox, Último Eclipse' };
 
 const kit = process.argv[2];
 if (!kit || !existsSync(join(kit, 'assets/manifest.json'))) { console.error('uso: node scripts/import-riftborn.ts <pasta RIFTBORN_kit>'); process.exit(2); }
@@ -70,7 +72,7 @@ for (const c of candidates) {
     art = { file: m.arquivo, status: m.status, served: isPublic, validated: promoted ? { decision: 'promover', strength: v!.forca_evidencia } : undefined, width: m.largura, height: m.altura, sha256: m.sha256, source: m.fonte };
     log.push(`${isPublic ? 'público ' : 'staging '} ${m.arquivo}${promoted ? ' (promovido após conferência de identidade)' : ''}`);
   }
-  out.push({ id: c.id_sugerido, name: c.nome, origin: c.origem, rarity: c.raridade_provisoria, stars: c.estrelas_provisorias, release: c.lancamento, artStatus: c.status_arte, art });
+  out.push({ id: c.id_sugerido, name: NAME_FIX[c.id_sugerido] ?? c.nome, origin: c.origem, rarity: c.raridade_provisoria, stars: c.estrelas_provisorias, release: c.lancamento, artStatus: c.status_arte, art });
 }
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 

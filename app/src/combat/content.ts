@@ -1,4 +1,5 @@
 import type { AbilityDef, CharacterCombatDef, OriginBonusDef, Ruleset, SynergyDef, OriginId } from './types.ts';
+import { V4_ABILITIES, V4_CHARACTERS, V4_ORIGIN_BONUSES } from './content-v4.ts';
 
 /**
  * COMBAT CONTENT — data only (no code paths per card).
@@ -139,8 +140,8 @@ export const ECLIPSE_CHARACTERS: CharacterCombatDef[] = [
 /** Legacy prototype characters, same ids/stats as r0.2.0 (safe migration: no renames), status 'legado'. */
 export const LEGACY_CHARACTERS: CharacterCombatDef[] = CHARACTERS_V.map(c => ({ ...c, status: 'legado' }));
 
-/** CURRENT ruleset. Official cast + archived legacy cast (kept playable so 25★ mixed decks remain possible). */
-export const RULESET: Ruleset = deepFreeze({
+/** ARCHIVED r0.3.0 (Eclipse + legacy). Kept for replays/audit. */
+export const RULESET_R030: Ruleset = deepFreeze({
   id: 'r0.3.0-exp',
   date: '2026-12-08',
   characters: Object.fromEntries([...ECLIPSE_CHARACTERS, ...LEGACY_CHARACTERS].map(c => [c.id, c])),
@@ -153,8 +154,22 @@ export const RULESET: Ruleset = deepFreeze({
   ],
 });
 
+/** CURRENT ruleset (V4): the 70 launch characters (Eclipse approved + 60 PROVISIONAL proposals) + archived legacy cast. */
+export const RULESET: Ruleset = deepFreeze({
+  id: 'r0.4.0-exp',
+  date: '2026-12-08',
+  characters: Object.fromEntries([...ECLIPSE_CHARACTERS, ...V4_CHARACTERS, ...LEGACY_CHARACTERS].map(c => [c.id, c])),
+  abilities: { ...ABILITIES, ...ECLIPSE_ABILITIES, ...V4_ABILITIES },
+  origins: { ...ORIGIN_BONUSES, 'ordem-do-eclipse': ECLIPSE_BONUS, ...V4_ORIGIN_BONUSES },
+  synergies: SYNERGIES,
+  changelog: [
+    ...RULESET_R030.changelog,
+    'r0.4.0-exp (2026-12-08): V4 — elenco de lançamento de 70 (10 por origem). Os 60 personagens fora do Eclipse e os bônus das 6 origens restantes entram como PROPOSTAS PROVISÓRIAS geradas por orçamento de estrelas (content-v4.ts); nada aprovado. Desvio sem estrelas no pacote: propostas.',
+  ],
+});
+
 /** Archived rulesets by id (replays/audit). */
-export const RULESETS: Record<string, Ruleset> = { [RULESET_R020.id]: RULESET_R020, [RULESET.id]: RULESET };
+export const RULESETS: Record<string, Ruleset> = { [RULESET_R020.id]: RULESET_R020, [RULESET_R030.id]: RULESET_R030, [RULESET.id]: RULESET };
 
 export const MAX_ABILITIES: Record<string, number> = { comum: 1, incomum: 1, raro: 2, epico: 2, lendario: 3, mitico: 3 };
 

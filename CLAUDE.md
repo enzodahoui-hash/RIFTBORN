@@ -15,14 +15,17 @@
 - **Execução**
   - Tudo roda num **host local de demonstração**: **não é produção**, não há servidor nem multiplayer online.
   - Números **experimentais** (`r0.3.0-exp`, `econ-0.5.0-exp`, `meta-0.1.0-exp`); hipóteses em `docs/game-design/hipoteses-provisorias.md`, perguntas em `open-questions.md`.
+- **V4 (2026-12-08) prevalece sobre o que conflitar** (acompanhamento em `STATUS_DESENVOLVIMENTO.md` e nos demais docs da raiz):
+  - Elenco de lançamento = **70 personagens** (10 por origem); limite de 45 revogado. "Dom Marfim" (id `don-marfim`).
+  - Atributos/habilidades não aprovados: **propostas provisórias em arquivos de configuração**, marcadas como tal; lore segue sem ser inventado.
+  - Liberados por pedido do usuário: progressão de unidades (5 níveis, maestria), servidor/banco/contas, matchmaking e ranking online (ADR 0010+).
 - **Continuam proibidos sem pedido do usuário**
-  - pagamentos reais;
-  - venda de relicários competitivos por dinheiro ou premium;
-  - conversão premium→créditos;
-  - inventar atributos, habilidades ou lore de personagens;
-  - fórmulas de XP, maestria e treinamento de **unidades**;
-  - matchmaking e ranking **online**;
-  - guerras territoriais.
+  - pagamentos reais fora de sandbox;
+  - venda de relicários/personagens/atributos/níveis competitivos por dinheiro ou premium; sorteios pagos; chaves;
+  - conversão premium→créditos ou cash-out;
+  - fabricação ou venda direta de míticos; revenda de míticos (desativada até decisão);
+  - guerras territoriais no lançamento;
+  - ações externas irreversíveis (deploy, push, publicação) sem confirmação.
 - Stack do cliente em ADR 0003 (proposto).
 
 ## Visão

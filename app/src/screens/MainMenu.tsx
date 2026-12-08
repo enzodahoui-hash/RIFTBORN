@@ -99,7 +99,7 @@ export function MainMenu() {
                   : <div class="rmenu__hero-pending" role="img" aria-label={`${c.name}: arte pendente`}>
                       <span class="rmenu__silhouette" aria-hidden="true" />
                       <RiftGlyph origin={c.origin as RiftOriginId} size={44} vector />
-                      <span class="rmenu__pending-name">{c.name.split(' — ')[0]}<small>Full Art pendente</small></span>
+                      <span class="rmenu__pending-name">{c.name.split(/ — |, /)[0]}<small>Full Art pendente</small></span>
                     </div>}
                 <figcaption>{c.name}</figcaption>
               </figure>);

@@ -17,7 +17,7 @@ const TABLE: [string, number, number, number, string][] = [
 ];
 
 test('r0.3.0: the 10 Eclipse characters match the approved table (stars, power, damage, rarity) and are official', () => {
-  assert.equal(R.id, 'r0.3.0-exp');
+  assert.equal(R.id, 'r0.4.0-exp');
   for (const [id, stars, power, damage, rarity] of TABLE) {
     const c = R.characters[id];
     assert.ok(c, id);
@@ -36,11 +36,11 @@ test('migration: legacy cast archived with the SAME ids and numbers; r0.2.0 kept
   }
   assert.equal(Object.keys(RULESET_R020.characters).length, 12);
   assert.equal(RULESET_R020.id, 'r0.2.0-exp');
-  assert.equal(Object.keys(R.characters).length, 22);
+  assert.equal(Object.keys(R.characters).length, 82);
   const eclipseIds = new Set(ECLIPSE_CHARACTERS.map(c => c.id));
   for (const id of Object.keys(RULESET_R020.characters)) assert.ok(!eclipseIds.has(id), `colisão ${id}`);
   for (const id of Object.keys(RULESET_R020.abilities)) assert.deepEqual(R.abilities[id], RULESET_R020.abilities[id], `habilidade legada alterada: ${id}`);
-  assert.deepEqual(Object.keys(RULESETS).sort(), ['r0.2.0-exp', 'r0.3.0-exp']);
+  assert.deepEqual(Object.keys(RULESETS).sort(), ['r0.2.0-exp', 'r0.3.0-exp', 'r0.4.0-exp']);
   assert.ok(Object.isFrozen(R.characters.zed) && Object.isFrozen(RULESET_R020.characters.kenshi));
 });
 
@@ -210,6 +210,6 @@ test('headless matches with the new ruleset: NPC decks valid, deterministic repl
     assert.deepEqual(s1.rounds.map(r => [r.winner, r.damage]), s2.rounds.map(r => [r.winner, r.damage]));
     assert.ok(s1.rounds.length <= 4);
     for (const r of s1.rounds) for (const sd of ['p1', 'p2'] as Side[]) { assert.ok(r.lifeAfter[sd] >= 0); assert.ok(r.energyAfter[sd] >= 0); }
-    assert.equal(s1.rulesetId, 'r0.3.0-exp');
+    assert.equal(s1.rulesetId, 'r0.4.0-exp');
   }
 });

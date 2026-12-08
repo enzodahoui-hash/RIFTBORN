@@ -11,7 +11,9 @@ import { stream } from './rng.ts';
 
 /** NPC collection: one neutral unit per character of the ruleset (NPCs never get IV/training advantages). */
 export function npcCollection(r: Ruleset, prefix = 'npc'): OwnedUnit[] {
-  return Object.keys(r.characters).sort().map(id => ({ unitId: `${prefix}-${id}`, characterId: id }));
+  // V4: NPCs use the launch cast; archived legacy characters only when the ruleset has no full official deck (old rulesets).
+  const all = Object.keys(r.characters).sort(); const official = all.filter(id => r.characters[id].status === 'oficial');
+  return (official.length >= 8 ? official : all).map(id => ({ unitId: `${prefix}-${id}`, characterId: id }));
 }
 
 /** Random legal deck (distinct characters, star limit, bans) — uniform over attempts, deterministic per seed. */

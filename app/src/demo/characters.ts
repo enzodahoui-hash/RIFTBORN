@@ -1,3 +1,4 @@
+import { V4_CHARACTERS } from '@/combat/content-v4.ts';
 import type { CharacterDef, SkinDef, SkinId } from '@/domain/types';
 
 // DEMO DATA — names, origins, attributes and abilities are provisional concepts.
@@ -41,6 +42,7 @@ export const CHARACTERS: CharacterDef[] = [
 ];
 /* RIFTBORN — Ordem do Eclipse (r0.3.0). Numbers mirror the ruleset (approved table); ability text comes from the
  * ruleset at render time. Titles/biographies are NOT in the package: shown as pending, never invented. */
+const ORIGIN_TITLE: Record<string, string> = { vertice: 'Vértice', ferrum: 'Ferrum', 'coroa-partida': 'Coroa Partida', instinto: 'Instinto', veu: 'Véu', desvio: 'Desvio' };
 const PENDING_LORE = 'Biografia pendente — o pacote RIFTBORN ainda não traz texto narrativo aprovado para este personagem.';
 const eclipse = (id: string, name: string, rarity: CharacterDef['rarity'], s: number, p: number, d: number, ab: string): CharacterDef =>
   ({ id, name, title: 'Ordem do Eclipse', origin: 'ordem-do-eclipse', rarity, baseStars: s, basePower: p, baseDamage: d, status: 'oficial',
@@ -57,6 +59,10 @@ CHARACTERS.push(
   eclipse('karasu', 'Karasu', 'incomum', 2, 6, 2, 'Mensageiro'),
   eclipse('taro', 'Taro', 'comum', 2, 5, 3, 'Sorte de Principiante'),
 );
+// V4 — the other 60 launch characters (numbers are PROVISIONAL proposals from combat/content-v4.ts; lore pending).
+for (const v of V4_CHARACTERS) CHARACTERS.push({ id: v.id, name: v.name, title: ORIGIN_TITLE[v.origin] ?? v.origin, origin: v.origin, rarity: v.rarity,
+  baseStars: v.stars, basePower: v.power, baseDamage: v.damage, status: 'oficial',
+  ability: { name: 'Proposta provisória', text: 'Ver habilidades do conjunto de regras ativo.' }, tagline: 'Proposta provisória (V4).', lore: PENDING_LORE });
 for (const c of CHARACTERS) if (!c.status) c.status = 'legado';
 export const CHAR_BY_ID: Record<string, CharacterDef> = Object.fromEntries(CHARACTERS.map(c => [c.id, c]));
 
