@@ -1,0 +1,15 @@
+# Decisões e correções V3
+- Menu: referência 01 é a meta visual; sete míticos oficiais (Zed, Dom Marfim, Ômega-13, Aurel, Mamut Ancestral, Nox, Zeca do Trem), Zed central. Não substituir Nox por Morgana; compor em camadas com artes verificadas. Logo sem retângulo, fundo imersivo, banners ilustrados, painel de eventos/passe/relicários com dados reais.
+- Cartas: seis raridades Comum/Incomum/Rara/Épica/Lendária/Mítica, arte predominante, moldura por raridade, estrelas 2–5, poder/dano, origem, IV, acabamentos Gold/Chrome/Prisma/Obsidiana. Zed em outras raridades na referência é demonstração, não regra.
+- Combate Neo Arena: horizontal, quatro cartas públicas de cada lado, seleção própria ampliada; adversário escolhido só revelado após ambos confirmarem. Quatro rodadas, 15 vida/energia, timer 15s, energia mínima 1 e reserva para rodadas futuras. Ataque = poder efetivo × (energia + 1) + modificadores; não copiar números do mockup.
+- Mapa: Ilha das Sombras separada, sete regiões navegáveis por menus, sem mundo aberto. Nomes secundários da imagem são provisórios.
+- Relicários: Comum/Raro/Épico/Lendário/Eclipse com 3/4/5/7/10 recompensas e ao menos uma carta; Cosmético separado; sem chaves nem abertura paga. Efeitos por recompensa real: branco/verde/azul/violeta/dourado/carmesim; míticos cinematográfica própria, IV100% prisma, IV0% inversão, Zed eclipse e badaladas; permitir pular e reduzir movimento.
+- Míticos: emissão exclusivamente por sorte extremamente rara em Relicários de Recrutamento ou conclusão difícil da campanha. Sem fabricação direcionada, loja ou recompensas rotineiras. Chance exata pendente; tabela V1 não definitiva. Campanha regional com mítico garantido uma vez por conta é proposta, não aprovação final. Revenda de míticos ainda pendente: manter regra configurável, não habilitar aquisição no mercado até decisão.
+- Inventário: duas moedas, créditos gratuitos e premium cosmética; essência cosmética, fragmentos separados. Sem chaves e sem essência para evolução competitiva.
+- Coleção/decks: oito personagens-base distintos, máximo 25 estrelas na arena principal, sem duplicatas no deck; filtros por origem, raridade, IV, nível e edição. Não copiar 40 cartas, mana ou atributos fictícios.
+- Mercado: compra imediata, leilões, ordens, trocas, histórico real, comparação IV; mercado cosmético pago separado.
+- Oficina: três fragmentos quaisquer = skin permanente aleatória SEM essência; um fragmento + essência = skin correspondente.
+- Perfil: nível ilimitado, maestria após nível 5, patrimônio estimado só com dados suficientes. Ranking Escória, Iniciante, Mediano, Avançado, Superior, Mestre, Lenda, Desafiante.
+- Clãs: 50 membros, cargos configuráveis, guerras territoriais pós-lançamento.
+- Passe: 90 dias, premium somente cosméticos determinados, sem Relicários ou recursos competitivos pagos.
+- Não trocar artes aprovadas sem conferir identidade. Zed é nome editorial, revisar direitos e marca antes do lançamento.

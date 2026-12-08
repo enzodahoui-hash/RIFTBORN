@@ -47,7 +47,7 @@ test('identity validation: the 6 user-approved concepts are promoted; Taro (firs
 
 test('public/ holds ONLY approved individual arts: no triagem, pranchas, referências or staging files', () => {
   const allowed = new Set(RIFT_CANDIDATES.filter((c) => c.art?.served).flatMap((c) => { const b = c.art!.file.replace(/\.webp$/, ''); return [`${b}.webp`, `${b}-480.webp`, `${b}-960.webp`]; }));
-  const files = walk(PUB).map((f) => f.slice(PUB.length + 1)).filter((f) => !f.startsWith('v2/')); // V2 crops: tests/riftborn/assets.test.ts
+  const files = walk(PUB).map((f) => f.slice(PUB.length + 1)).filter((f) => !f.startsWith('v2/') && !f.startsWith('v3/')); // V2/V3 assets: tests/riftborn/assets*.test.ts
   assert.deepEqual(files.filter((f) => !allowed.has(f)), []);
   assert.ok(!files.some((f) => /triagem|referencias/.test(f)));
   assert.equal(RIFT_NOT_IMPORTED.length, 45);

@@ -18,6 +18,7 @@ export const ROUTES: RouteDef[] = [
   { key: 'ranking', label: 'Ranking', icon: 'ranking', nav: true, load: () => import('./screens/Ranking') },
   { key: 'pass', label: 'Passe', icon: 'tag', nav: true, load: () => import('./screens/Pass') },
   { key: 'clans', label: 'Clãs', icon: 'flag', nav: true, load: () => import('./screens/Clans') },
+  { key: 'map', label: 'Mapa', icon: 'map', nav: true, load: () => import('./screens/Map') },
   { key: 'story', label: 'História', icon: 'story', nav: true, load: () => import('./screens/Story') },
   { key: 'profile', label: 'Perfil', icon: 'profile', nav: true, load: () => import('./screens/Profile') },
   { key: 'settings', label: 'Ajustes', icon: 'settings', nav: true, load: () => import('./screens/Settings') },

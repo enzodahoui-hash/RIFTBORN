@@ -139,7 +139,7 @@ test('targeted acquisition by fragments: consumes cost, IV not guaranteed perfec
   labGrant(s, 'lg', 'ana', 'charFrag:kenshi', 120);
   craftUnitFromFragments(s, ctx, 'c1', 'ana', 'kenshi');
   assert.equal(balance(s, 'ana', 'charFrag:kenshi'), 70);
-  assert.equal(code(() => craftUnitFromFragments(s, ctx, 'c2', 'ana', 'o-exilado')), 'INSUFFICIENT_FUNDS');
+  assert.equal(code(() => craftUnitFromFragments(s, ctx, 'c2', 'ana', 'o-exilado')), 'MYTHIC_RESTRICTED', 'V3: mythics are never crafted');
 });
 
 test('discard: credits or fragments; protected/rare units need explicit protection removal or acknowledgement', () => {

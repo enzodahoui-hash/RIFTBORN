@@ -1,0 +1,205 @@
+/* RIFTBORN — main menu V3 (reference 01). Layered composition: environment → brand → mythic group → JOGAR →
+   illustrated modes → live panels → origins. All art comes from the central catalogue (provisional crops are never
+   drawn wider than their native size). Motion is decorative only and stops with reduced motion. */
+
+.rmenu {
+  --gold: #e9b54a; --gold-hi: #ffe3a0; --gold-lo: #8a5a14; --violet: #8b3dff; --violet-hi: #c79bff; --ink: #0b0612;
+  position: relative; isolation: isolate; overflow: hidden; min-height: calc(100dvh - 64px);
+  display: grid; gap: 14px 18px; padding: 14px clamp(12px, 2vw, 26px) 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 320px);
+  grid-template-areas: "brand side" "stage side" "modes modes" "rooms factions";
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
+  height: calc(100dvh - 64px); min-height: 660px;
+  color: #f4ecff; background: var(--ink);
+}
+
+/* ------------------------------------------------------------------ layer 0: environment */
+.rmenu__env { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.rmenu__backdrop { position: absolute; inset: -3%; width: 106%; height: 106%; object-fit: cover; object-position: 50% 40%;
+  filter: saturate(1.15) brightness(.55) hue-rotate(-8deg); transform: translate(calc(var(--px, 0) * -14px), calc(var(--py, 0) * -10px)) scale(1.02);
+  transition: transform .6s var(--ease-out, ease-out); }
+.rmenu__storm { position: absolute; inset: 0;
+  background: radial-gradient(60% 45% at 50% 30%, rgba(150, 60, 255, .42), transparent 70%),
+              radial-gradient(35% 30% at 18% 18%, rgba(190, 90, 255, .28), transparent 70%),
+              radial-gradient(35% 30% at 82% 20%, rgba(190, 90, 255, .28), transparent 70%),
+              linear-gradient(180deg, rgba(20, 4, 40, .2), rgba(9, 4, 16, .55) 70%, #07030d 100%);
+  mix-blend-mode: screen; }
+.rmenu__bolt { position: absolute; top: 0; width: 22%; height: 60%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(closest-side, rgba(220, 180, 255, .55), rgba(140, 60, 255, .18) 55%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000, transparent); mask-image: linear-gradient(180deg, #000, transparent); }
+.rmenu__bolt--l { left: 18%; } .rmenu__bolt--r { right: 22%; }
+.rmenu__motes { position: absolute; left: 0; right: 0; top: 0; bottom: calc(-3% - 640px); will-change: transform; opacity: .5;
+  background-image: radial-gradient(circle, rgba(255, 190, 150, .85) 0 1px, transparent 1.5px), radial-gradient(circle, rgba(200, 150, 255, .7) 0 1px, transparent 1.6px);
+  background-size: 140px 160px, 230px 320px; background-position: 0 0, 60px 90px; }
+.rmenu__vignette { position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 40%, transparent 45%, rgba(4, 1, 8, .85) 100%); }
+.rmenu.is-alive .rmenu__motes { animation: rm-drift 38s linear infinite; }
+.rmenu.is-alive .rmenu__bolt--l { animation: rm-flash 7s 1.2s infinite; }
+.rmenu.is-alive .rmenu__bolt--r { animation: rm-flash 9s 4s infinite; }
+.rmenu.is-alive .rmenu__storm { animation: rm-breathe 10s ease-in-out infinite alternate; }
+@keyframes rm-drift { to { transform: translateY(-640px); } }
+@keyframes rm-flash { 0%, 90%, 100% { opacity: 0; } 92% { opacity: .9; } 94% { opacity: .2; } 96% { opacity: .7; } }
+@keyframes rm-breathe { from { opacity: .85; } to { opacity: 1; } }
+
+/* ------------------------------------------------------------------ layer 1: brand */
+.rmenu__brand { grid-area: brand; display: grid; align-self: start; pointer-events: none; justify-items: center; text-align: center; z-index: 5; margin-bottom: -2%; }
+.rmenu__title { margin: 0; font-family: var(--font-display, serif); font-size: clamp(2.4rem, 6vw, 4.6rem); letter-spacing: .06em;
+  background: linear-gradient(180deg, #fff3cf, var(--gold) 55%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.rmenu__title--logo { line-height: 0; }
+/* the crop carries a black rectangle: `screen` drops it on the dark scene, the feathered mask hides its edges,
+   the bottom of the crop (baked slogan with a typo) is clipped — the slogan is real text below */
+.rmenu__logo { display: block; width: min(86vw, 470px, var(--logo-w)); aspect-ratio: var(--logo-ar); overflow: hidden; clip-path: inset(0 0 28% 0); margin-bottom: -18px;
+  mix-blend-mode: screen; filter: drop-shadow(0 0 18px rgba(160, 70, 255, .55));
+  --lm: linear-gradient(180deg, transparent 0, #000 7%, #000 66%, transparent 72%), linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent 100%);
+  -webkit-mask-image: var(--lm); mask-image: var(--lm); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.rmenu__logo img { width: 100%; height: auto; display: block; }
+.rmenu__slogan { margin: 0; font-family: var(--font-display, serif); font-size: clamp(.78rem, 1.3vw, .98rem); letter-spacing: .32em; text-transform: uppercase;
+  color: var(--gold-hi); text-shadow: 0 0 12px rgba(233, 181, 74, .55), 0 2px 2px #000; display: flex; align-items: center; gap: 12px; }
+.rmenu__slogan::before, .rmenu__slogan::after { content: ''; width: 46px; height: 1px; background: linear-gradient(90deg, transparent, var(--gold)); }
+.rmenu__slogan::after { transform: scaleX(-1); }
+
+/* ------------------------------------------------------------------ layer 2: mythic group */
+.rmenu__stage { grid-column: 1; grid-row: 1 / 3; position: relative; min-height: 0; display: grid; }
+.rmenu__brand a, .rmenu__brand h1 { pointer-events: auto; }
+.rmenu__heroes { position: relative; height: 100%; width: 100%; max-width: 1180px; justify-self: center; min-height: 420px; align-self: end;
+  transform: translate(calc(var(--px, 0) * 10px), calc(var(--py, 0) * 6px)); transition: transform .6s var(--ease-out, ease-out); }
+.rmenu__hero { position: absolute; margin: 0; aspect-ratio: 2 / 3; --hero-glow: #8b3dff;
+  /* feathered silhouette: the Full Arts carry their own scenery, faded out into the shared storm */
+  --hm: radial-gradient(ellipse 47% 50% at 50% 44%, #000 46%, transparent 99%), linear-gradient(180deg, transparent 0, #000 12%, #000 70%, transparent 96%);
+  -webkit-mask-image: var(--hm); mask-image: var(--hm); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.rmenu__hero > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; display: block; filter: saturate(1.08) contrast(1.06); }
+/* unified purple grade + rim light so the different Full Arts read as one group */
+.rmenu__hero::after { content: ''; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(60% 40% at 50% 8%, color-mix(in srgb, var(--hero-glow) 45%, transparent), transparent 70%),
+              linear-gradient(180deg, rgba(90, 30, 170, .28), rgba(30, 6, 60, .5)); mix-blend-mode: soft-light; }
+.rmenu__hero figcaption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.rmenu__hero--back-1 { left: 3%;  bottom: 20%; width: 24%; z-index: 1; }
+.rmenu__hero--back-2 { left: 19%; bottom: 26%; width: 23%; z-index: 1; }
+.rmenu__hero--back-3 { left: 55%; bottom: 25%; width: 25%; z-index: 1; }
+.rmenu__hero--back-4 { left: 73%; bottom: 18%; width: 25%; z-index: 1; }
+.rmenu__hero--front-l { left: 6%;  bottom: -4%; width: 30%; z-index: 3; }
+.rmenu__hero--center  { left: 32%; bottom: -2%; width: 36%; z-index: 4; }
+.rmenu__hero--front-r { left: 64%; bottom: -4%; width: 30%; z-index: 3; }
+.rmenu__hero[class*="--back-"] > img { filter: saturate(.9) brightness(.72) contrast(1.05); }
+.rmenu__hero--center > img { filter: saturate(1.12) contrast(1.1) brightness(1.04); }
+.rmenu__hero--center::before { content: ''; position: absolute; inset: 10% 8% 20%; z-index: -1; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(200, 40, 70, .5), rgba(140, 50, 255, .25) 60%, transparent); filter: blur(12px); }
+
+/* pending Full Art: shadow silhouette in the slot, named, never a fake portrait */
+.rmenu__hero-pending { position: absolute; inset: 0; display: grid; place-content: end center; justify-items: center; padding-bottom: 30%; color: var(--hero-glow); text-align: center; }
+.rmenu__silhouette { position: absolute; inset: 14% 18% 8%; opacity: .55;
+  background: radial-gradient(circle at 50% 16%, #120a1e 0 11%, transparent 11.5%), radial-gradient(ellipse 48% 62% at 50% 72%, #120a1e 0 70%, transparent 71%);
+  filter: drop-shadow(0 0 10px color-mix(in srgb, var(--hero-glow) 60%, transparent)); }
+.rmenu__hero-pending .rift-emblem, .rmenu__hero-pending .rift-glyph { position: relative; opacity: .9; width: auto; height: 44px; mix-blend-mode: screen; }
+.rmenu__pending-name { position: relative; margin-top: 6px; padding: 4px 10px; border-radius: 4px; font-size: .82rem; color: #fff; background: rgba(8, 3, 14, .82); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hero-glow) 70%, transparent); }
+.rmenu__pending-name small { display: block; font-size: .62rem; letter-spacing: .1em; text-transform: uppercase; color: var(--hero-glow); }
+
+/* ornate JOGAR, overlapping the group like the reference */
+.rmenu__play { position: absolute; left: 50%; bottom: 4%; translate: -50% 0; z-index: 8; display: flex; align-items: center; gap: 14px;
+  min-width: min(82%, 380px); justify-content: center; padding: 14px 44px; text-decoration: none; color: var(--gold-hi);
+  clip-path: polygon(7% 0, 93% 0, 100% 50%, 93% 100%, 7% 100%, 0 50%);
+  background: linear-gradient(180deg, #5a1e92, #2a0a4c 60%, #1a0530), var(--ink);
+  box-shadow: inset 0 0 0 2px var(--gold), inset 0 0 0 4px #2b1003, inset 0 0 22px rgba(200, 120, 255, .45);
+  filter: drop-shadow(0 0 14px rgba(170, 80, 255, .75)) drop-shadow(0 6px 10px #000); transition: filter .2s, transform .2s; }
+.rmenu__play::before { content: ''; position: absolute; inset: 0; clip-path: inherit; pointer-events: none;
+  background: linear-gradient(90deg, var(--gold-lo), var(--gold-hi) 20%, var(--gold) 50%, var(--gold-hi) 80%, var(--gold-lo));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; padding: 3px; }
+.rmenu__play b { display: block; font-family: var(--font-display, serif); font-size: clamp(1.6rem, 3.2vw, 2.4rem); letter-spacing: .08em; text-transform: uppercase; line-height: 1;
+  background: linear-gradient(180deg, #fff6d8, var(--gold) 60%, #b07a1e); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 2px 0 #3a1500); }
+.rmenu__play small { display: block; font-size: .72rem; color: #e8dcff; opacity: .85; letter-spacing: .04em; }
+.rmenu__gem { width: 12px; height: 12px; rotate: 45deg; background: linear-gradient(135deg, #ffe8a8, #c0841d); box-shadow: 0 0 10px var(--gold); flex: none; }
+.rmenu__play:hover, .rmenu__play:focus-visible { filter: drop-shadow(0 0 22px rgba(200, 120, 255, 1)) drop-shadow(0 6px 10px #000); transform: translateY(-2px); }
+.rmenu__play:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 4px; }
+.rmenu.is-alive .rmenu__play::after { content: ''; position: absolute; inset: 0; clip-path: inherit; pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 240, 200, .3) 50%, transparent 70%); background-size: 260% 100%; animation: rm-sheen 4.5s ease-in-out infinite; }
+@keyframes rm-sheen { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+
+/* ------------------------------------------------------------------ layer 3: illustrated mode banners */
+.rmenu__modes { grid-area: modes; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
+.rmenu__mode { position: relative; overflow: hidden; display: grid; align-content: end; justify-items: center; gap: 2px; min-height: 112px; padding: 10px 8px;
+  text-align: center; text-decoration: none; color: #fff; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(10, 3, 20, .05) 25%, rgba(10, 3, 20, .88) 82%), var(--mode-art, none) center / cover no-repeat, #1b0b2c;
+  box-shadow: inset 0 0 0 1px rgba(255, 220, 150, .55), inset 0 0 0 3px rgba(30, 10, 6, .9), inset 0 0 0 4px rgba(233, 181, 74, .8), 0 8px 18px rgba(0, 0, 0, .6);
+  transition: transform .18s, box-shadow .18s, filter .18s; }
+.rmenu__mode::before { content: ''; position: absolute; inset: 0; background: radial-gradient(80% 60% at 50% 30%, rgba(160, 70, 255, .28), transparent 70%); mix-blend-mode: screen; pointer-events: none; }
+.rmenu__mode b { position: relative; font-family: var(--font-display, serif); font-size: clamp(.86rem, 1.2vw, 1.05rem); letter-spacing: .06em; text-transform: uppercase; line-height: 1.1; text-shadow: 0 2px 3px #000, 0 0 10px rgba(0, 0, 0, .8); }
+.rmenu__mode small { position: relative; font-size: .72rem; color: #e9dcff; text-shadow: 0 1px 2px #000; }
+.rmenu__mode-emblem { position: absolute; top: 8px; left: 50%; translate: -50% 0; width: min(54px, 40%); height: auto; mix-blend-mode: screen; filter: drop-shadow(0 0 8px rgba(255, 200, 120, .5)); }
+a.rmenu__mode:hover, a.rmenu__mode:focus-visible { transform: translateY(-3px); filter: brightness(1.15);
+  box-shadow: inset 0 0 0 1px #ffe3a0, inset 0 0 0 3px rgba(30, 10, 6, .9), inset 0 0 0 4px var(--gold), 0 0 22px rgba(170, 80, 255, .7); }
+a.rmenu__mode:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 2px; }
+.rmenu__mode.is-off { filter: grayscale(.8) brightness(.6); cursor: not-allowed; }
+
+/* ------------------------------------------------------------------ layer 4: side panels (real data) */
+.rmenu__side { grid-area: side; display: grid; align-content: start; gap: 12px; }
+.rmenu__panel { position: relative; overflow: hidden; display: grid; gap: 4px; padding: 12px 14px; border-radius: 8px; text-decoration: none; color: #f2e9ff;
+  background: linear-gradient(135deg, rgba(60, 20, 100, .86), rgba(16, 6, 30, .92)); backdrop-filter: blur(6px);
+  box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .75), inset 0 0 0 3px rgba(20, 6, 4, .9), inset 0 0 18px rgba(150, 70, 255, .3), 0 8px 20px rgba(0, 0, 0, .55); }
+a.rmenu__panel:hover, a.rmenu__panel:focus-visible { box-shadow: inset 0 0 0 1px #ffe3a0, inset 0 0 0 3px rgba(20, 6, 4, .9), inset 0 0 22px rgba(170, 90, 255, .5), 0 0 20px rgba(150, 70, 255, .55); }
+.rmenu__panel-k { font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-hi); }
+.rmenu__panel b { font-family: var(--font-display, serif); font-size: 1.02rem; line-height: 1.2; }
+.rmenu__panel small { font-size: .74rem; color: #d8c8f2; }
+.rmenu__panel .tag { justify-self: start; }
+.rmenu__panel--pass { padding-right: 62px; }
+.rmenu__bar { display: block; height: 7px; border-radius: 99px; background: rgba(0, 0, 0, .55); box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .5); overflow: hidden; }
+.rmenu__bar i { display: block; height: 100%; background: linear-gradient(90deg, #7a2cff, #c58bff); box-shadow: 0 0 8px #a060ff; }
+.rmenu__tier { position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 40px; height: 46px; display: grid; place-items: center;
+  font-family: var(--font-display, serif); font-size: 1.15rem; color: var(--gold-hi);
+  border-radius: 50%; width: 42px; height: 42px; border: 2px solid var(--gold); background: radial-gradient(circle at 50% 30%, #5a2290, #140620); box-shadow: 0 0 12px rgba(233, 181, 74, .45); }
+.rmenu__panel--relic { min-height: 118px; padding-right: 46%; }
+.rmenu__relic-art { position: absolute; right: 4px; bottom: 2px; display: flex; align-items: end; }
+.rmenu__relic-art img { width: 74px; height: auto; mix-blend-mode: screen; margin-left: -18px; filter: drop-shadow(0 0 10px rgba(170, 80, 255, .6)); }
+.rmenu__relic-art img:first-child { margin-left: 0; }
+
+/* ------------------------------------------------------------------ rooms + origins */
+.rmenu__rooms { grid-area: rooms; display: flex; flex-wrap: wrap; gap: 8px; align-content: end; }
+.rmenu__room { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 6px 12px 6px 10px; border-radius: 999px; text-decoration: none; color: #f2e9ff;
+  background: rgba(16, 6, 30, .78); box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .45); }
+.rmenu__room:hover, .rmenu__room:focus-visible { box-shadow: inset 0 0 0 1px var(--gold-hi), 0 0 14px rgba(150, 70, 255, .5); }
+.rmenu__room b { display: block; font-size: .8rem; } .rmenu__room small { display: block; font-size: .68rem; color: #cbb8ea; }
+
+.rmenu__factions { grid-area: factions; display: grid; gap: 4px; justify-items: center; }
+.rmenu__factions-k { font-family: var(--font-display, serif); font-size: .78rem; letter-spacing: .12em; color: var(--gold-hi); display: flex; align-items: center; gap: 8px; }
+.rmenu__factions-k::before, .rmenu__factions-k::after { content: ''; width: 28px; height: 1px; background: var(--gold); opacity: .7; }
+.rmenu__factions ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; width: 100%; }
+.rmenu__factions a { min-width: 40px; display: grid; justify-items: center; gap: 2px; padding: 4px 1px; min-height: 44px; border-radius: 6px; text-decoration: none; color: #efe6ff; text-align: center; }
+.rmenu__factions a span { font-size: .58rem; line-height: 1.1; letter-spacing: .02em; text-transform: uppercase; }
+.rmenu__factions a:hover, .rmenu__factions a:focus-visible { background: color-mix(in srgb, var(--o) 22%, transparent); }
+.rmenu__factions .rift-emblem { filter: drop-shadow(0 0 6px color-mix(in srgb, var(--o) 70%, transparent)); }
+
+/* ------------------------------------------------------------------ responsive */
+@media (max-width: 1100px) {
+  .rmenu { grid-template-columns: minmax(0, 1fr) minmax(220px, 260px); grid-template-areas: "brand side" "stage side" "modes modes" "rooms rooms" "factions factions"; grid-template-rows: auto minmax(0, 1fr) auto auto auto; }
+  .rmenu__factions ul { max-width: 640px; }
+  .rmenu__modes { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+}
+@media (max-width: 860px) {
+  .rmenu { grid-template-columns: minmax(0, 1fr); grid-template-areas: "brand" "stage" "modes" "side" "rooms" "factions"; grid-template-rows: none; height: auto; min-height: 0; }
+  .rmenu__stage { grid-area: stage; grid-row: auto; grid-column: auto; margin-top: -8%; }
+  .rmenu__heroes { height: auto; width: 100%; max-height: none; min-height: 0; aspect-ratio: 16 / 10; }
+  .rmenu__heroes { aspect-ratio: 16 / 10; min-height: 0; }
+  .rmenu__modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rmenu__mode[data-mode="arena"] { grid-column: 1 / -1; }
+  .rmenu__mode { min-height: 96px; }
+  .rmenu__side { grid-template-columns: minmax(0, 1fr); }
+  .rmenu__play { bottom: 2%; padding: 10px 30px; }
+}
+@media (max-width: 520px) {
+  .rmenu__heroes { aspect-ratio: 1 / .82; }
+  .rmenu__hero--back-1 { left: -6%; width: 30%; } .rmenu__hero--back-4 { left: 76%; width: 30%; }
+  .rmenu__hero--back-2 { left: 12%; width: 28%; } .rmenu__hero--back-3 { left: 58%; width: 30%; }
+  .rmenu__hero--front-l { left: -4%; width: 38%; } .rmenu__hero--front-r { left: 66%; width: 38%; }
+  .rmenu__hero--center { left: 22%; width: 56%; }
+  .rmenu__pending-name { font-size: .66rem; }
+  .rmenu__factions ul { grid-template-columns: repeat(4, minmax(0, 1fr)); row-gap: 6px; }
+  .rmenu__play small { display: none; }
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .rmenu *, .rmenu *::before, .rmenu *::after { animation: none !important; transition: none !important; }
+  .rmenu__backdrop, .rmenu__heroes { transform: none !important; }
+}
+:root[data-motion="off"] .rmenu *, :root[data-motion="off"] .rmenu *::before, :root[data-motion="off"] .rmenu *::after { animation: none !important; }
+/* protagonist: lighter grade + red rim so Zed reads first, as in reference 01 */
+.rmenu__hero--center::after { opacity: .45; }
+.rmenu__hero--center > img { filter: saturate(1.15) contrast(1.12) brightness(1.18) drop-shadow(0 0 18px rgba(230, 40, 70, .45)); }

@@ -27,6 +27,7 @@ export interface HistoryEv { at: number; kind: string; text: string; from?: Play
 export interface Unit {
   id: string; characterId: string; owner: PlayerId;
   iv: IVs; serial: number;               // serial per character (emission order)
+  rarity?: CompRarity;                   // copied from the catalogue at emission (market rules, V3)
   patternSeed: number;                   // permanent individual pattern
   finishId: string;
   level: number; training: number; mastery: number; // contracts only (no formulas, §31 Etapa 02)
@@ -120,6 +121,6 @@ export interface EconState {
 export type EconErrorCode =
   | 'IDEMPOTENCY_CONFLICT' | 'UNKNOWN_PLAYER' | 'NOT_OWNER' | 'NOT_FOUND' | 'LOCKED' | 'NOT_TRADABLE' | 'INSUFFICIENT_FUNDS'
   | 'BAD_AMOUNT' | 'ALREADY_OPENED' | 'NOT_ALLOWED_IN_ENV' | 'NOT_PURCHASABLE' | 'BAD_INPUT' | 'EDITION_SOLD_OUT' | 'NO_ELIGIBLE'
-  | 'BOUND_ITEM' | 'EQUIPPED' | 'NEEDS_ACK' | 'PROTECTED' | 'SELF_TRADE' | 'RELATED_ACCOUNT' | 'BID_TOO_LOW' | 'AUCTION_CLOSED'
+  | 'MYTHIC_RESTRICTED' | 'BOUND_ITEM' | 'EQUIPPED' | 'NEEDS_ACK' | 'PROTECTED' | 'SELF_TRADE' | 'RELATED_ACCOUNT' | 'BID_TOO_LOW' | 'AUCTION_CLOSED'
   | 'AUCTION_OPEN' | 'HAS_BIDS' | 'VERSION_MISMATCH' | 'ORDER_MISMATCH' | 'PREMIUM_TAINT' | 'NOT_RELEASED' | 'INVARIANT';
 export class EconError extends Error { code: EconErrorCode; constructor(code: EconErrorCode, msg?: string) { super(msg ?? code); this.code = code; } }

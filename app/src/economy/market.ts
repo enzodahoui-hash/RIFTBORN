@@ -24,9 +24,15 @@ function getItem(s: EconState, ref: ItemRef): Unit | CosmeticItem {
   return it;
 }
 /** Eligibility to leave the owner's inventory (list, auction, order fill, trade). */
+/**
+ * Market rules pending a user decision (V3 addendum): mythic resale stays configurable and DISABLED until approved.
+ * Applies to listings, auctions, order fills and trades (every path goes through assertTransferable).
+ */
+export const MARKET_RULES = { mythicTradable: false };
 export function assertTransferable(s: EconState, ref: ItemRef, owner: PlayerId, ignoreLock?: string) {
   const it = getItem(s, ref);
   if (it.owner !== owner) throw new EconError('NOT_OWNER');
+  if (ref.type === 'unit' && (it as Unit).rarity === 'mitico' && !MARKET_RULES.mythicTradable) throw new EconError('MYTHIC_RESTRICTED', 'revenda de míticos desativada até decisão');
   const locks = it.locks.filter((l) => l !== ignoreLock);
   if (locks.includes('protected')) throw new EconError('PROTECTED', 'unidade protegida');
   if (locks.length) throw new EconError('LOCKED', locks.join(','));

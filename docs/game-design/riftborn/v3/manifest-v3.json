@@ -1,0 +1,233 @@
+[
+  {
+    "path": "referencias/01-menu-miticos.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "menu_principal_de_riftborn_nascidos_do_caos.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/02-cartas.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_highly_detailed_promotional_game_ui_concept_art.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/03-combate-neo-arena.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "interface_de_batalha_riftborn_neo_arena.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/04-arenas.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_detailed_composite_poster_of_seven_cinematic_are.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/05-mapa.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_cinematic_high_detail_game_ui_next_step_mapa.png",
+    "width": 1671,
+    "height": 941
+  },
+  {
+    "path": "referencias/06-relicarios-fechados.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_cinematic_promotional_game_asset_showcase_for_r.png",
+    "width": 1774,
+    "height": 887
+  },
+  {
+    "path": "referencias/07-camara-relicarios.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_highly_detailed_cinematic_game_ui_screen_for.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/08-recursos.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "ícones_de_recursos_fantásticos_em_grade.png",
+    "width": 1448,
+    "height": 1086
+  },
+  {
+    "path": "referencias/09-inventario.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_highly_detailed_cinematic_ui_design_for_riftbo.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/10-colecao.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_detailed_ornate_high_contrast_fantasy_game_ui.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/11-decks.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "a_detailed_cinematic_high_fantasy_game_ui_for_ri.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "referencias/12-mercado-oficina-perfil-clas-passe.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "painel_conceitual_de_riftborn_em_roxo_e_ouro.png",
+    "width": 1491,
+    "height": 1055
+  },
+  {
+    "path": "referencias/13-claude-estado-anterior.webp",
+    "tipo": "referencia_nao_usar_como_interface",
+    "source": "image(20261208-180639).png",
+    "width": 909,
+    "height": 579
+  },
+  {
+    "path": "assets/arenas/eclipse.webp",
+    "tipo": "fundo_individual",
+    "source": "a_cinematic_highly_detailed_fantasy_arena_backgro.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "assets/arenas/ferrum.webp",
+    "tipo": "fundo_individual",
+    "source": "a_detailed_cinematic_sci_fi_industrial_arena_backg.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "assets/arenas/coroa-partida.webp",
+    "tipo": "fundo_individual",
+    "source": "a_dramatic_highly_detailed_digital_fantasy_enviro.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "assets/arenas/veu.webp",
+    "tipo": "fundo_individual",
+    "source": "a_cinematic_highly_detailed_fantasy_gothic_cathed.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "assets/arenas/vertice.webp",
+    "tipo": "fundo_individual",
+    "source": "a_cinematic_highly_detailed_ultra_detailed_fanta.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "assets/arenas/instinto.webp",
+    "tipo": "fundo_individual",
+    "source": "a_highly_detailed_fantasy_nature_ruins_arena_scene.png",
+    "width": 1672,
+    "height": 941
+  },
+  {
+    "path": "assets/recursos/creditos.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/moeda-premium.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/essencia-cosmetica.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/fragmento-personagem.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/fragmento-skin.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/energia.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/vida.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/recursos/fragmento-relicario.webp",
+    "tipo": "recorte_provisorio_fundo_opaco",
+    "source": "08-recursos",
+    "width": 362,
+    "height": 543
+  },
+  {
+    "path": "assets/arenas/desvio-provisorio.webp",
+    "tipo": "recorte_provisorio",
+    "source": "04-arenas",
+    "width": 828,
+    "height": 183
+  },
+  {
+    "path": "referencias/detalhes/mercado.webp",
+    "tipo": "referencia_recortada",
+    "source": "12-painel",
+    "width": 730,
+    "height": 390
+  },
+  {
+    "path": "referencias/detalhes/oficina.webp",
+    "tipo": "referencia_recortada",
+    "source": "12-painel",
+    "width": 761,
+    "height": 390
+  },
+  {
+    "path": "referencias/detalhes/perfil.webp",
+    "tipo": "referencia_recortada",
+    "source": "12-painel",
+    "width": 492,
+    "height": 380
+  },
+  {
+    "path": "referencias/detalhes/clas.webp",
+    "tipo": "referencia_recortada",
+    "source": "12-painel",
+    "width": 506,
+    "height": 380
+  },
+  {
+    "path": "referencias/detalhes/passe.webp",
+    "tipo": "referencia_recortada",
+    "source": "12-painel",
+    "width": 493,
+    "height": 380
+  }
+]

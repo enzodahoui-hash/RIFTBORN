@@ -10,6 +10,8 @@ import './styles/screens.css';
 import './styles/battle.css';
 import './styles/economy.css';
 import './styles/riftborn.css';
+import './styles/menu-v3.css';
+import './styles/map-v3.css';
 import './styles/meta.css';
 import { App } from './app';
 import { applyRootSettings } from './state/fx';

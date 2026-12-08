@@ -21,7 +21,9 @@ export interface EconConfig {
   items: Record<RelicTier, { weights: Record<ItemKind, number>; charFragments: [number, number]; credits: [number, number] }>;
   fragmentsToUnit: Record<CompRarity, number>; // targeted acquisition (§10) — does not guarantee perfect IV
   relicFragmentsToEclipse: number;
-  eclipseBattleChance: number;                 // tiny chance after an eligible battle (hypothesis)
+  eclipseBattleChance: number;
+  /** V3: mythics cannot be crafted from fragments (default false). */
+  mythicCraftable: boolean;                 // tiny chance after an eligible battle (hypothesis)
   cosmeticRelics: Record<CosmeticRelicTier, { total: number; slots: CosmeticSlotCfg; essence: [number, number]; charFragments: [number, number] }>;
   skinTierWeights: Partial<Record<AestheticTier, number>>;   // permanent skin & fragment draws (normal skins only)
   workshop: {
@@ -38,7 +40,7 @@ export interface EconConfig {
 const pct = (a: number[]): Record<CompRarity, number> => Object.fromEntries(COMP_RARITIES.map((r, i) => [r, a[i]])) as Record<CompRarity, number>;
 
 export const ECON_CONFIG: EconConfig = {
-  version: 'econ-0.5.0-exp',
+  version: 'econ-0.6.0-exp',
   relics: {
     comum: { total: 3, characters: 1, items: 2, priceCredits: 150, label: 'Relicário Comum' },
     raro: { total: 4, characters: 2, items: 2, priceCredits: 400, label: 'Relicário Raro' },
@@ -65,6 +67,7 @@ export const ECON_CONFIG: EconConfig = {
   fragmentsToUnit: pct([20, 30, 50, 80, 120, 200]),
   relicFragmentsToEclipse: 10,
   eclipseBattleChance: 0.002,
+  mythicCraftable: false,
   cosmeticRelics: {
     comum: { total: 3, slots: { skinFragment: 40, skin: 1, essence: 35, charFragments: 14, character: 2, finish: 2, frame: 3, emblem: 3, effect: 0 }, essence: [5, 15], charFragments: [2, 4] },
     raro: { total: 4, slots: { skinFragment: 42, skin: 2, essence: 30, charFragments: 12, character: 4, finish: 3, frame: 3, emblem: 2, effect: 2 }, essence: [10, 25], charFragments: [3, 6] },

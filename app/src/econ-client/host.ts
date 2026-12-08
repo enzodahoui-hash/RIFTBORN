@@ -97,7 +97,7 @@ const MSG: Record<string, string> = {
   SELF_TRADE: 'Não é possível negociar consigo mesmo.', VERSION_MISMATCH: 'A oferta mudou. Revise antes de confirmar.', PREMIUM_TAINT: 'Item de origem premium não é transferível.',
   EQUIPPED: 'Desequipe o item antes.', EDITION_SOLD_OUT: 'Edição esgotada (teto atingido).', NO_ELIGIBLE: 'Nenhum personagem elegível.', NOT_FOUND: 'Item indisponível.',
   ORDER_MISMATCH: 'A unidade não atende aos critérios da ordem.', HAS_BIDS: 'Leilão com lances não pode ser cancelado.', BAD_INPUT: 'Entrada inválida.', BOUND_ITEM: 'Unidade com edição vinculada.',
-  IDEMPOTENCY_CONFLICT: 'Requisição duplicada com dados diferentes.', NOT_ALLOWED_IN_ENV: 'Não permitido neste ambiente.',
+  IDEMPOTENCY_CONFLICT: 'Requisição duplicada com dados diferentes.', MYTHIC_RESTRICTED: 'Míticos não podem ser fabricados nem negociados no mercado (regra pendente de decisão).', NOT_ALLOWED_IN_ENV: 'Não permitido neste ambiente.',
 };
 /** Run a core command. Updates the clock, catches domain errors into a pt-BR message, persists and notifies. */
 export function run<T>(fn: (s: EconState) => T): Outcome<T> {

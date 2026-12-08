@@ -173,7 +173,10 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [],
+    "small": [
+      "a. 35x70",
+      "a. 35x60"
+    ],
     "unlabeled": [],
     "shot": "laptop-home.png"
   },
@@ -842,7 +845,7 @@
   {
     "perf": {
       "arenaIdleFps": 60,
-      "arenaRevealFps": 27,
+      "arenaRevealFps": 32,
       "note": "headless Chromium, software GL, sandbox CPU; reveal of round 1 vs NPC"
     }
   }

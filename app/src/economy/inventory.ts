@@ -28,7 +28,7 @@ export function createUnit(s: EconState, ctx: Ctx, owner: PlayerId, spec: Extrac
   if (c.status !== 'lancado') throw new EconError('NOT_RELEASED', c.id);
   const serial = (s.serials[c.id] = (s.serials[c.id] ?? 0) + 1);
   const u: Unit = {
-    id: newId(s, 'u'), characterId: c.id, owner, iv: spec.iv, serial, patternSeed: spec.patternSeed, finishId: spec.finishId,
+    id: newId(s, 'u'), characterId: c.id, rarity: c.rarity, owner, iv: spec.iv, serial, patternSeed: spec.patternSeed, finishId: spec.finishId,
     level: 1, training: 0, mastery: 0, createdAt: s.now, source, tableVersion: ref.tableVersion, relicId: ref.relicId, locks: [],
     history: [hist(s, 'emissao', `Emitida (#${serial}) via ${source}`, { to: owner, ref: ref.relicId })], owners: [{ player: owner, from: s.now }],
   };
@@ -181,6 +181,8 @@ export function craftUnitFromFragments(s: EconState, ctx: Ctx, opKey: string, pl
   return op(s, opKey, fp('craftUnit', player, characterId), 'unit.craft', player, (d) => {
     const c = charDef(ctx, characterId);
     if (c.status !== 'lancado') throw new EconError('NOT_RELEASED');
+    // V3 addendum: mythics are never obtained by targeted crafting (only extremely rare relic luck or a hard campaign)
+    if (c.rarity === 'mitico' && !ctx.cfg.mythicCraftable) throw new EconError('MYTHIC_RESTRICTED', 'míticos não são fabricados');
     burn(d, opKey, player, `charFrag:${c.id}`, ctx.cfg.fragmentsToUnit[c.rarity], 'fragmentos → personagem');
     const iv = rollIVs(D(d), 'craft');
     const isNew = !everHeld(d, player, c.id);

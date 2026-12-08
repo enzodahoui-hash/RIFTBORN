@@ -1,0 +1,79 @@
+/* World map V3 (reference 05): regions composed from the individual arena backgrounds, cut as islands over a sea. */
+.wmap { --gold: #e9b54a; --gold-hi: #ffe3a0; position: relative; display: grid; gap: 12px; padding: 12px clamp(10px, 2vw, 22px) 16px; color: #f3eaff;
+  grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs tabs" "board panel" "bar bar"; grid-template-rows: auto minmax(0, 1fr) auto; align-content: start; min-height: calc(100dvh - 64px);
+  background: radial-gradient(80% 60% at 50% 20%, #2a0f4a, #0a0514 70%); }
+.wmap__tabs { grid-area: tabs; justify-self: center; display: flex; gap: 4px; padding: 4px 18px; border-radius: 6px;
+  background: linear-gradient(180deg, rgba(40, 14, 70, .9), rgba(12, 5, 22, .95)); box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .6); }
+.wmap__tabs a { padding: 10px 18px; min-height: 44px; display: grid; place-items: center; text-decoration: none; color: #d9c9f5; font-family: var(--font-display, serif); letter-spacing: .06em; text-transform: uppercase; font-size: .86rem; }
+.wmap__tabs a[aria-current] { color: var(--gold-hi); box-shadow: inset 0 -2px 0 var(--gold); }
+
+.wmap__board { grid-area: board; position: relative; aspect-ratio: 16 / 9.4; width: 100%; max-height: calc(100dvh - 230px); min-height: 360px; border-radius: 10px; overflow: hidden;
+  box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .45), 0 10px 30px rgba(0, 0, 0, .6); }
+.wmap__sea { position: absolute; inset: 0;
+  background: radial-gradient(40% 30% at 30% 40%, rgba(120, 60, 220, .35), transparent 70%), radial-gradient(40% 30% at 70% 70%, rgba(40, 160, 200, .22), transparent 70%),
+    repeating-radial-gradient(circle at 40% 50%, rgba(140, 100, 255, .06) 0 2px, transparent 2px 22px), linear-gradient(180deg, #120626, #071024 60%, #050a14); }
+.wmap__compass { position: absolute; right: 2.5%; top: 4%; width: 74px; height: 74px; border-radius: 50%; z-index: 2;
+  background: conic-gradient(from 45deg, transparent 0 20deg, rgba(233, 181, 74, .8) 20deg 25deg, transparent 25deg 110deg, rgba(233, 181, 74, .8) 110deg 115deg, transparent 115deg 200deg, rgba(233, 181, 74, .8) 200deg 205deg, transparent 205deg 290deg, rgba(233, 181, 74, .8) 290deg 295deg, transparent 295deg);
+  box-shadow: inset 0 0 0 2px rgba(233, 181, 74, .7); }
+.wmap__compass b { position: absolute; font: 700 .7rem var(--font-display, serif); color: var(--gold-hi); }
+.wmap__compass b:nth-child(1) { top: 3px; left: 50%; translate: -50% 0; } .wmap__compass b:nth-child(2) { right: 5px; top: 50%; translate: 0 -50%; }
+.wmap__compass b:nth-child(3) { bottom: 3px; left: 50%; translate: -50% 0; } .wmap__compass b:nth-child(4) { left: 5px; top: 50%; translate: 0 -50%; }
+
+.wmap__region { position: absolute; aspect-ratio: 16 / 9.5; display: block; text-decoration: none; color: #fff; z-index: 1; outline: none; }
+.wmap__land { position: absolute; inset: 0; display: block; filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .7)) drop-shadow(0 0 0 transparent); transition: filter .2s, transform .2s; }
+.wmap__land img { width: 100%; height: 100%; object-fit: cover; display: block; filter: saturate(1.1) brightness(.82);
+  --im: radial-gradient(ellipse 50% 48% at 50% 50%, #000 58%, transparent 100%);
+  -webkit-mask-image: var(--im); mask-image: var(--im); }
+.wmap__region.is-island .wmap__land img { --im: radial-gradient(ellipse 46% 44% at 50% 50%, #000 62%, transparent 98%); }
+.wmap__region.is-island::before { content: ''; position: absolute; inset: 6% 4%; border-radius: 50%; box-shadow: 0 0 0 2px rgba(212, 42, 67, .35), 0 0 40px rgba(212, 42, 67, .35); pointer-events: none; }
+.wmap__region:hover .wmap__land, .wmap__region:focus-visible .wmap__land, .wmap__region.is-on .wmap__land { transform: scale(1.03); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--o) 80%, transparent)); }
+.wmap__region:hover .wmap__land img, .wmap__region.is-on .wmap__land img { filter: saturate(1.2) brightness(1); }
+.wmap__plaque { position: absolute; left: 50%; bottom: 14%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 4px 16px 4px 4px; white-space: nowrap;
+  clip-path: polygon(0 0, 94% 0, 100% 50%, 94% 100%, 0 100%); background: linear-gradient(90deg, rgba(6, 2, 12, .95), rgba(20, 8, 34, .9)); box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .55); }
+.wmap__seal { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle, #1b0a2c, #07030c); box-shadow: inset 0 0 0 2px var(--gold), 0 0 12px color-mix(in srgb, var(--o) 70%, transparent); }
+.wmap__seal .rift-emblem { mix-blend-mode: screen; }
+.wmap__plaque b { display: block; font: 700 clamp(.78rem, 1.1vw, 1rem) var(--font-display, serif); letter-spacing: .06em; text-transform: uppercase; }
+.wmap__plaque small { display: block; font-size: .7rem; color: #dacbf4; }
+.wmap__plaque em { display: block; font-style: normal; font-size: .66rem; color: var(--oa, #ffd); }
+.wmap__region:focus-visible .wmap__plaque { box-shadow: inset 0 0 0 2px var(--gold-hi); }
+
+.wmap__panel { grid-area: panel; position: relative; width: min(320px, 30vw); overflow: hidden; border-radius: 10px; align-self: stretch;
+  box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .7), 0 10px 24px rgba(0, 0, 0, .6); background: #0d0618; }
+.wmap__panel-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .45; -webkit-mask-image: linear-gradient(180deg, #000 20%, transparent 85%); mask-image: linear-gradient(180deg, #000 20%, transparent 85%); }
+.wmap__panel-body { position: relative; display: grid; gap: 8px; padding: 18px; justify-items: start; }
+.wmap__panel h2 { margin: 0; font: 700 1.5rem var(--font-display, serif); letter-spacing: .05em; color: var(--gold-hi); text-transform: uppercase; }
+.wmap__panel p { margin: 0; color: #e2d6f7; }
+.wmap__panel dl { margin: 6px 0; display: grid; gap: 6px; width: 100%; }
+.wmap__panel dl div { display: flex; justify-content: space-between; padding: 6px 10px; border-radius: 6px; background: rgba(8, 3, 14, .7); }
+.wmap__panel dt { color: #c7b6e6; font-size: .82rem; } .wmap__panel dd { margin: 0; font-weight: 700; }
+.wmap__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.wmap__bar { grid-area: bar; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: 12px; align-items: stretch; }
+.wmap__bar > * { border-radius: 8px; padding: 10px 14px; background: linear-gradient(135deg, rgba(50, 18, 86, .9), rgba(12, 5, 22, .95)); box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .6); color: #f3eaff; text-decoration: none; }
+.wmap__season span, .wmap__k { display: flex; align-items: center; gap: 6px; font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--gold-hi); }
+.wmap__season b { font: 700 1rem var(--font-display, serif); }
+.wmap__progress { display: grid; gap: 6px; align-content: center; }
+.wmap__bar-track { display: block; height: 8px; border-radius: 99px; background: rgba(0, 0, 0, .6); overflow: hidden; box-shadow: inset 0 0 0 1px rgba(233, 181, 74, .5); }
+.wmap__bar-track i { display: block; height: 100%; background: linear-gradient(90deg, #c07a1a, #ffd77a); }
+.wmap__progress small, .wmap__count small { font-size: .76rem; color: #d6c6f0; }
+.wmap__count { display: grid; align-content: center; } .wmap__count b { font: 700 1.05rem var(--font-display, serif); color: var(--gold-hi); }
+.wmap__explore { display: flex !important; align-items: center; gap: 10px; padding: 10px 30px !important; font: 700 1.3rem var(--font-display, serif); letter-spacing: .08em; text-transform: uppercase; color: var(--gold-hi) !important;
+  background: linear-gradient(180deg, #5a1e92, #22083e) !important; box-shadow: inset 0 0 0 2px var(--gold), 0 0 18px rgba(170, 80, 255, .55) !important; clip-path: polygon(8% 0, 92% 0, 100% 50%, 92% 100%, 8% 100%, 0 50%); }
+.wmap__explore:focus-visible { outline: 3px solid var(--gold-hi); outline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .wmap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "tabs" "board" "panel" "bar"; grid-template-rows: none; min-height: 0; }
+  .wmap__panel { width: auto; }
+  .wmap__tabs { padding: 4px; } .wmap__tabs a { padding: 8px 10px; font-size: .74rem; }
+  .wmap__bar { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .wmap__progress { grid-column: 1 / -1; order: -1; }
+}
+@media (max-width: 600px) {
+  /* the composed board becomes a navigable list of regions (menus, not a world to pan) */
+  .wmap__board { aspect-ratio: auto; max-height: none; display: grid; gap: 10px; padding: 10px; min-height: 0; }
+  .wmap__compass { display: none; }
+  .wmap__region { position: relative; left: auto !important; top: auto !important; width: 100% !important; aspect-ratio: 16 / 7; }
+  .wmap__plaque { bottom: 8%; }
+  .wmap__explore { grid-column: 1 / -1; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .wmap * { transition: none !important; } }
