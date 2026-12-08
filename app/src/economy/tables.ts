@@ -21,9 +21,17 @@ export interface EconConfig {
   items: Record<RelicTier, { weights: Record<ItemKind, number>; charFragments: [number, number]; credits: [number, number] }>;
   fragmentsToUnit: Record<CompRarity, number>; // targeted acquisition (§10) — does not guarantee perfect IV
   relicFragmentsToEclipse: number;
-  eclipseBattleChance: number;
+  eclipseBattleChance: number;                 // tiny chance after an eligible battle (hypothesis)
   /** V3: mythics cannot be crafted from fragments (default false). */
-  mythicCraftable: boolean;                 // tiny chance after an eligible battle (hypothesis)
+  mythicCraftable: boolean;
+  /** V4 §22 Alpha: characters granted once on account creation (must form a legal 25★ deck; never mythic). */
+  starterCharacters: string[];
+  /** V4 PROPOSTA PROVISÓRIA: server-settled match rewards. Ranked losses never COST credits (they only earn less). */
+  matchRewards: Record<'npc' | 'casual' | 'ranqueada', { win: number; draw: number; loss: number }>;
+  /** Anti-farm: NPC matches pay credits only up to this many per UTC day (XP continues). Forfeits pay nothing (see server/match.ts). */
+  npcDailyCreditMatches: number;
+  /** V4 §6 PROPOSTA PROVISÓRIA: unit XP per match for the 4 drawn characters; 5 competitive levels; mastery unlimited & cosmetic. */
+  unitProgress: { xpWin: number; xpDraw: number; xpLoss: number; levelXp: number[]; masteryXp: number; maxLevel: number };
   cosmeticRelics: Record<CosmeticRelicTier, { total: number; slots: CosmeticSlotCfg; essence: [number, number]; charFragments: [number, number] }>;
   skinTierWeights: Partial<Record<AestheticTier, number>>;   // permanent skin & fragment draws (normal skins only)
   workshop: {
@@ -40,7 +48,7 @@ export interface EconConfig {
 const pct = (a: number[]): Record<CompRarity, number> => Object.fromEntries(COMP_RARITIES.map((r, i) => [r, a[i]])) as Record<CompRarity, number>;
 
 export const ECON_CONFIG: EconConfig = {
-  version: 'econ-0.6.0-exp',
+  version: 'econ-0.7.0-exp',
   relics: {
     comum: { total: 3, characters: 1, items: 2, priceCredits: 150, label: 'Relicário Comum' },
     raro: { total: 4, characters: 2, items: 2, priceCredits: 400, label: 'Relicário Raro' },
@@ -68,6 +76,10 @@ export const ECON_CONFIG: EconConfig = {
   relicFragmentsToEclipse: 10,
   eclipseBattleChance: 0.002,
   mythicCraftable: false,
+  starterCharacters: ['taro', 'karasu', 'rin', 'jin', 'bolota', 'tostex', 'escudeiro-bento', 'pingo', 'fantasminha-bento', 'pipa'],
+  npcDailyCreditMatches: 20,
+  matchRewards: { npc: { win: 30, draw: 15, loss: 8 }, casual: { win: 40, draw: 20, loss: 10 }, ranqueada: { win: 50, draw: 25, loss: 12 } },
+  unitProgress: { xpWin: 40, xpDraw: 25, xpLoss: 15, levelXp: [0, 100, 300, 700, 1500], masteryXp: 500, maxLevel: 5 },
   cosmeticRelics: {
     comum: { total: 3, slots: { skinFragment: 40, skin: 1, essence: 35, charFragments: 14, character: 2, finish: 2, frame: 3, emblem: 3, effect: 0 }, essence: [5, 15], charFragments: [2, 4] },
     raro: { total: 4, slots: { skinFragment: 42, skin: 2, essence: 30, charFragments: 12, character: 4, finish: 3, frame: 3, emblem: 2, effect: 2 }, essence: [10, 25], charFragments: [3, 6] },

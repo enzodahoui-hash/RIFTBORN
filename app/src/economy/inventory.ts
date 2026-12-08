@@ -191,6 +191,53 @@ export function craftUnitFromFragments(s: EconState, ctx: Ctx, opKey: string, pl
   });
 }
 
+/**
+ * V4: server-settled match reward (credits + unit XP for the drawn characters). Called ONLY by the authoritative match
+ * runtime with the result it computed itself; amounts come from config, never from the caller. Key per (match, player)
+ * ⇒ at most once (reconnect, retry, replay). Losses never cost anything. Mastery is cosmetic and never changes combat.
+ */
+export type MatchKind = 'npc' | 'casual' | 'ranqueada';
+export function grantMatchReward(s: EconState, ctx: Ctx, player: PlayerId, matchId: string, kind: MatchKind, result: 'win' | 'draw' | 'loss', unitIds: string[], payCredits = true) {
+  const key = `match:${matchId}:${player}`;
+  return op(s, key, fp('matchReward', player, matchId, kind, result, [...unitIds].sort(), payCredits), 'match.reward', player, (d) => {
+    requirePlayer(d, player);
+    const table = ctx.cfg.matchRewards[kind];
+    if (!table || !(result in table)) throw new EconError('BAD_INPUT', 'resultado');
+    if (unitIds.length > 4 || new Set(unitIds).size !== unitIds.length) throw new EconError('BAD_INPUT', 'unidades');
+    const credits = payCredits ? table[result] : 0;
+    if (credits > 0) mint(d, key, player, 'credits', credits, `partida ${kind} (${result})`);
+    const UP = ctx.cfg.unitProgress;
+    const gain = result === 'win' ? UP.xpWin : result === 'draw' ? UP.xpDraw : UP.xpLoss;
+    const units = unitIds.map((id) => {
+      const u = d.units[id];
+      if (!u || u.owner !== player || u.destroyed) throw new EconError('NOT_OWNER', id);
+      const before = u.level;
+      u.xp = (u.xp ?? 0) + gain;
+      let lv = 1; UP.levelXp.forEach((t, i) => { if (u.xp! >= t) lv = i + 1; });
+      u.level = Math.min(UP.maxLevel, lv);
+      const top = UP.levelXp[UP.maxLevel - 1];
+      u.mastery = u.xp >= top ? Math.floor((u.xp - top) / UP.masteryXp) : 0;
+      if (u.level !== before) u.history.push({ at: d.now, kind: 'nivel', text: `Nível ${before} → ${u.level}`, ref: matchId });
+      return { unitId: id, xp: u.xp, level: u.level, mastery: u.mastery, leveledUp: u.level > before };
+    });
+    return { matchId, kind, result, credits, units };
+  });
+}
+
+/** V4 §22: starter characters, once per player (fixed opKey ⇒ idempotent; IVs rolled by the authoritative RNG). */
+export function grantStarterPack(s: EconState, ctx: Ctx, player: PlayerId): Reward[] {
+  return op(s, `starter:${player}`, fp('starter', player), 'unit.starter', player, (d) => {
+    requirePlayer(d, player);
+    return ctx.cfg.starterCharacters.map((id) => {
+      const c = charDef(ctx, id);
+      if (c.rarity === 'mitico') throw new EconError('MYTHIC_RESTRICTED', 'mítico não pode ser inicial');
+      const iv = rollIVs(D(d), 'starter');
+      const u = createUnit(d, ctx, player, { t: 'unit', characterId: c.id, rarity: c.rarity, iv, finishId: 'original', patternSeed: draw(d, 0x7fffffff, 'starter:pattern') }, 'inicial', { tableVersion: ctx.cfg.version });
+      return { t: 'unit', unitId: u.id, characterId: c.id, rarity: c.rarity, perfect: isPerfect(iv), zero: isZero(iv), ivPct: ivPct(iv), isNew: true } as Reward;
+    });
+  });
+}
+
 /* ------------------------------------------------------------------ cosmetics / Oficina */
 function ownedCosmetic(d: EconState, player: PlayerId, id: string, kind?: CosmeticKind): CosmeticItem {
   const it = d.cosmetics[id];

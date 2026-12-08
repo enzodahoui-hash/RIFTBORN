@@ -34,3 +34,36 @@ Atualizado em 2026-12-08. Configuração: `app/src/economy/tables.ts` (**econ-0.
 - Gráficos e volume de preço: só com histórico real de transações, nunca dados fictícios.
 - Proteção contra contas alternativas e manipulação de preço: exige servidor e contas (V4-2).
 - Pagamentos reais: permanecem em sandbox até aprovação do fluxo financeiro.
+
+## econ-0.7.0-exp — faucets liquidados pelo servidor (V4-2)
+Todos os valores são **propostas provisórias** em `app/src/economy/tables.ts`; nenhum foi simulado ainda.
+
+**Pacote inicial (`starterCharacters`)**
+- 10 personagens, nenhum mítico, uma vez por conta (chave `starter:<conta>`).
+- IVs sorteados pelo RNG do servidor.
+- Formam um deck legal de 25★ (teste).
+
+**Recompensa de partida (`matchRewards`)**
+
+| Modo | Vitória | Empate | Derrota |
+|---|---|---|---|
+| NPC | 30 | 15 | 8 |
+| Casual | 40 | 20 | 10 |
+| Ranqueada | 50 | 25 | 12 |
+
+- Paga uma vez por (partida, conta).
+- **Derrota nunca custa créditos.**
+
+**Anti-farm**
+- Quem desiste não recebe nada.
+- Desistência antes de 2 rodadas não paga ninguém e não mexe no rating.
+- Partidas NPC pagam créditos só nas primeiras **20 por dia UTC** (`npcDailyCreditMatches`); o XP continua.
+
+**XP de unidade (`unitProgress`)**
+- 40, 25 ou 15 XP (vitória, empate, derrota) para as 4 cartas sorteadas.
+- Níveis 1–5 em 0/100/300/700/1500 XP; maestria a cada 500 XP acima disso.
+- **Sem efeito em combate** até aprovação.
+
+**Nível da organização:** calculado com o XP guardado no servidor, e o próprio servidor concede as recompensas (fecha o achado D-S2 nesse caminho).
+
+**Pendente:** simular o fluxo de créditos por jogador/dia com esses valores (Monte Carlo com semente) antes de qualquer ajuste. Hoje o veredito é **INCONCLUSIVO**.

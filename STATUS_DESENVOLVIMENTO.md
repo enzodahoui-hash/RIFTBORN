@@ -1,6 +1,8 @@
 # RIFTBORN — Status de desenvolvimento (V4)
 
-Atualizado em 2026-12-08. Checkpoint anterior à V4: commit `3ae51c2`, tag `backup/pre-v4`.
+Atualizado em 2026-12-08 (após V4-2: servidor). Checkpoint anterior à V4: commit `3ae51c2`, tag `backup/pre-v4`.
+
+> **Mudança desde a auditoria:** agora existe um **servidor local autoritativo** (`app/server/`, ADR 0010) com SQLite, contas, comandos econômicos idempotentes, partidas NPC e PvP e ranking, coberto por 13 testes. **O cliente ainda não usa esse servidor:** as telas continuam nos hosts locais. Isso é a V4-3, a unificação do inventário.
 
 **Classificação usada:**
 - **Não iniciada**
@@ -43,8 +45,8 @@ Uma interface existir não conta como funcionalidade concluída.
 | Sistema modular de habilidades (gatilhos, condições, efeitos, prioridade) | **Testada** | `combat/resolve.ts`, pipeline com 15 etapas determinísticas |
 | Limites de habilidades por raridade (1/1/2/2/3/3) | **Testada** | `validateRuleset` (`MAX_ABILITIES`) |
 | IA de NPC com dificuldades | **Implementada** | `combat/ai.ts`, perfis de NPC |
-| Jogada automática ao expirar o tempo | **Implementada** | Timer no host local |
-| Servidor autoritativo e reconexão online | **Não iniciada** | V4-2 |
+| Jogada automática ao expirar o tempo | **Testada (servidor)** | Cronômetro do servidor (`advance`/`tick`), teste "cronômetro…"; também no host local |
+| Servidor autoritativo e reconexão online | **Testada (servidor)** | `app/server/match.ts`: visão redigida por lado, reconexão por `GET /api/match/:id`, estado persistido a cada passo. Testes "partida NPC", "PvP" e "cronômetro". O cliente ainda não está ligado (V4-3). |
 | Registro completo das partidas | **Implementada** | Log de eventos no host local e replays em `meta/ranked.ts` |
 | Tela Neo Arena (ref 03) | **Em desenvolvimento** | Visual antigo; reformulação na ordem visual |
 
@@ -53,8 +55,8 @@ Uma interface existir não conta como funcionalidade concluída.
 |---|---|---|
 | IV 0–15 em 3 componentes, %, perfeito e zero | **Testada** | Economia: `createUnit`, testes de relicário |
 | Proveniência, data e histórico de unidade | **Implementada** | Ledger e histórico da economia local |
-| 5 níveis competitivos e XP por unidade | **Não iniciada** | Contrato `level/training/mastery` existe sem fórmula; a V4 libera a criação |
-| Maestria cosmética ilimitada | **Não iniciada** | |
+| 5 níveis competitivos e XP por unidade | **Provisória (testada)** | `grantMatchReward` dá XP às 4 cartas sorteadas; limiares em `ECON_CONFIG.unitProgress` (proposta). O **efeito do nível em combate não foi definido** (neutro). `tests/economy/v4-faucets.test.ts` |
+| Maestria cosmética ilimitada | **Provisória (testada)** | Conta acima do nível 5, sem efeito em combate. Mesmo teste |
 
 ### Relicários, míticos, oficina e economia
 | Funcionalidade | Estado | Evidência / bloqueio |
@@ -67,14 +69,14 @@ Uma interface existir não conta como funcionalidade concluída.
 | Oficina: 3 fragmentos quaisquer viram skin aleatória; 1 fragmento + essência vira a skin específica | **Testada** | `tests/economy/cosmetics.test.ts` |
 | Mercado: compra imediata, anúncios, leilões, ordens | **Testada** | `tests/economy/market.test.ts` (local) |
 | Trocas diretas, gráficos e volume, taxas | **Implementada / parcial** | Trocas no núcleo; gráfico depende de histórico real, nunca fictício |
-| Proteção contra contas alternativas e manipulação de preços | **Não iniciada** | Precisa de servidor e contas |
+| Proteção contra contas alternativas e manipulação de preços | **Em desenvolvimento** | Já existe: contas reais no servidor, `related()` e preços de referência no núcleo, anti-farm por desistência e teto NPC. Falta: detecção de contas ligadas por dispositivo/IP |
 
 ### Meta (módulos 08–12)
 | Funcionalidade | Estado | Evidência / bloqueio |
 |---|---|---|
 | Temporadas de 90 dias, eventos, votações, arquivo | **Testada (local)** | `tests/meta/meta.test.ts` |
 | Nível ilimitado da organização e missões acumuláveis | **Testada (local)** | idem |
-| 8 rankings e escada | **Testada (local vs NPC)** | Matchmaking online **não iniciado** |
+| 8 rankings e escada | **Em desenvolvimento** | Servidor: fila por habilidade (janela de MMR que cresce), Elo e ranking `/api/ranking`, testados. Só **1 escada** (ranqueada imperial) é online; as outras 7 seguem locais |
 | Torneio, replays, espectador com redação | **Testada (local)** | idem |
 | Passe gratuito e premium só cosmético, loja | **Provisória** | Pagamentos desativados (`PAYMENTS_DISABLED`) |
 | Clãs (50 membros, cargos) | **Testada (local)** | Convites, chat e multiusuário dependem do servidor |
@@ -84,10 +86,10 @@ Uma interface existir não conta como funcionalidade concluída.
 ### Infraestrutura
 | Funcionalidade | Estado | Evidência / bloqueio |
 |---|---|---|
-| Banco de dados e migrações | **Não iniciada** | V4-2 (ADR 0010) |
-| Autenticação e sessões | **Não iniciada** | V4-2 |
-| Rate limit, logs, backups | **Não iniciada** | V4-2 |
-| Painel administrativo com auditoria | **Não iniciada** | Existem só os laboratórios de dev (Card, Econ, Combat Lab), que não alteram a economia de produção |
+| Banco de dados e migrações | **Testada** | `node:sqlite`, `server/db.ts` com 3 migrações versionadas só para frente. Teste "migrações…" |
+| Autenticação e sessões | **Testada** | scrypt, token com hash, expiração. Teste "cadastro…". Cliente sem tela de login (V4-3) |
+| Rate limit, logs, backups | **Parcial** | Rate limit testado; `audit_log` e `ledger_journal` no banco. **Backup e restauração não implementados nem ensaiados** |
+| Painel administrativo com auditoria | **Em desenvolvimento** | Só `GET /api/admin/audit` (papel admin, leitura auditada). Falta a interface e as concessões com regra de duas pessoas |
 | Pagamentos reais | **Bloqueada por regra** | Só sandbox até aprovação do fluxo financeiro |
 
 ### Visual (ordem da V4 §17)
@@ -114,6 +116,7 @@ Uma interface existir não conta como funcionalidade concluída.
 ## 3. Próximos passos (ordem de execução)
 
 1. **V4-1:** elenco de 70 oficial com propostas provisórias configuráveis, ruleset r0.4.0-exp e simulação.
-2. **V4-2:** servidor autoritativo com SQLite, contas, migrações, idempotência e rate limit; unificação do inventário.
+2. ~~**V4-2:** servidor autoritativo com SQLite, contas, migrações, idempotência e rate limit~~ (feito, ver `docs/reviews/security-review-v4-2.md`).
+2b. **V4-3:** cliente ligado ao servidor (login, inventário único da economia em Coleção, Decks e Arena, partidas pela API); backup e restauração.
 3. **Visual 2–14** na ordem da §17, com screenshots e comparação lado a lado.
 4. Simuladores (§20), painel administrativo e critérios do Alpha (§22).

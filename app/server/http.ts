@@ -1,0 +1,158 @@
+/**
+ * HTTP API (node:http, JSON). Same-origin behind the Vite proxy in dev. Not production (ADR 0010).
+ * Every route: body size cap, rate limit, auth by Bearer token (except register/login/health), per-object ownership checks
+ * in the domain modules, generic error bodies (no stack traces), security headers.
+ */
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
+import { type Db, auditLog, tx } from './db.ts';
+import { AuthError, authenticate, login, logout, register, purgeExpiredSessions, type Account } from './auth.ts';
+import { RateLimiter } from './ratelimit.ts';
+import { World, CommandError } from './econ.ts';
+import { Matches, MatchError } from './match.ts';
+import { getDoc, putDoc, type Deck } from './players.ts';
+import { levelFromXp } from '../src/meta/progression.ts';
+import { RULESET } from '../src/combat/content.ts';
+import { MODES } from '../src/combat/modes.ts';
+import { validateDeck } from '../src/combat/rules.ts';
+import { EconError } from '../src/economy/types.ts';
+
+const MAX_BODY = 32 * 1024;
+class HttpError extends Error { status: number; code: string; constructor(status: number, code: string, msg?: string) { super(msg ?? code); this.status = status; this.code = code; } }
+
+export interface AppOpts { clock?: () => number; tickMs?: number }
+export function createApp(db: Db, opts: AppOpts = {}) {
+  const clock = opts.clock ?? Date.now;
+  const world = new World(db, clock);
+  const matches = new Matches(db, world, clock);
+  const authLimiter = new RateLimiter(10, 10 / 60, clock);     // 10 burst, 10/min per IP
+  const apiLimiter = new RateLimiter(40, 8, clock);             // per account
+  const cmdLimiter = new RateLimiter(20, 4, clock);             // value-changing commands per account
+
+  const readBody = (req: IncomingMessage) => new Promise<unknown>((resolve, reject) => {
+    let size = 0; let over = false; const chunks: Buffer[] = [];
+    // oversized bodies are drained (not buffered) and answered with 413; the connection is closed afterwards
+    req.on('data', (c: Buffer) => { size += c.length; if (size > MAX_BODY) { over = true; chunks.length = 0; } else if (!over) chunks.push(c); });
+    req.on('end', () => { if (over) return reject(new HttpError(413, 'TOO_LARGE', 'Requisição grande demais.')); if (!chunks.length) return resolve({}); try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { reject(new HttpError(400, 'BAD_JSON')); } });
+    req.on('error', reject);
+  });
+  const ipOf = (req: IncomingMessage) => (req.socket.remoteAddress ?? 'unknown');
+  const bearer = (req: IncomingMessage) => { const h = req.headers.authorization; return typeof h === 'string' && h.startsWith('Bearer ') ? h.slice(7) : ''; };
+  const needAuth = (req: IncomingMessage): Account => {
+    const acc = authenticate(db, bearer(req));
+    if (!apiLimiter.take(acc.id)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas requisições. Aguarde um instante.');
+    return acc;
+  };
+  const body = (b: unknown) => (b && typeof b === 'object' && !Array.isArray(b) ? (b as Record<string, unknown>) : {});
+
+  function deckReport(acc: string, unitIds: unknown, modeId = 'imperial') {
+    if (!Array.isArray(unitIds) || unitIds.length > 8 || unitIds.some((x) => typeof x !== 'string')) throw new HttpError(400, 'BAD_DECK');
+    return validateDeck(unitIds as string[], matches.collectionOf(acc), MODES[modeId] ?? MODES.imperial, RULESET);
+  }
+
+  async function route(req: IncomingMessage, res: ServerResponse): Promise<unknown> {
+    const url = new URL(req.url ?? '/', 'http://local');
+    const path = url.pathname; const method = req.method ?? 'GET';
+    if (path === '/api/health') return { ok: true, configVersion: world.state.configVersion, ruleset: RULESET.id, production: false };
+
+    if (path === '/api/auth/register' && method === 'POST') {
+      if (!authLimiter.take(`reg:${ipOf(req)}`, 2)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas tentativas. Aguarde.');
+      const b = body(await readBody(req));
+      const acc = register(db, b.username, b.password, b.displayName);
+      const starter = world.onboard(acc.id, acc.displayName);
+      auditLog(db, acc.id, 'account.onboard', { starter: starter.length });
+      const s = login(db, b.username, b.password, ipOf(req));
+      res.statusCode = 201;
+      return { ...s, starter };
+    }
+    if (path === '/api/auth/login' && method === 'POST') {
+      if (!authLimiter.take(`login:${ipOf(req)}`)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas tentativas. Aguarde.');
+      const b = body(await readBody(req));
+      return login(db, b.username, b.password, ipOf(req));
+    }
+    if (path === '/api/auth/logout' && method === 'POST') { const t = bearer(req); needAuth(req); logout(db, t); return { ok: true }; }
+
+    const acc = needAuth(req);
+    if (path === '/api/me' && method === 'GET') {
+      const prog = getDoc(db, acc.id, 'progress');
+      return { account: acc, inventory: world.myInventory(acc.id), progress: { ...prog, level: levelFromXp(prog.orgXp) }, rating: getDoc(db, acc.id, 'rating'), activeMatch: matches.activeFor(acc.id)?.id ?? null };
+    }
+    if (path === '/api/market' && method === 'GET') return world.marketView();
+    if (path === '/api/cmd' && method === 'POST') {
+      if (!cmdLimiter.take(acc.id)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas operações. Aguarde.');
+      const b = body(await readBody(req));
+      const r = world.command(acc.id, b.name, b.idemKey, b.input);
+      if (!r.ok) res.statusCode = r.code === 'UNEXPECTED' ? 500 : 409;
+      return r;
+    }
+    if (path === '/api/decks' && method === 'GET') {
+      const d = getDoc(db, acc.id, 'decks');
+      return { decks: d.decks.map((x) => ({ ...x, report: deckReport(acc.id, x.unitIds) })) };
+    }
+    if (path === '/api/decks' && method === 'PUT') {
+      const b = body(await readBody(req));
+      if (!Array.isArray(b.decks) || b.decks.length > 20) throw new HttpError(400, 'BAD_INPUT', 'Até 20 decks.');
+      const decks: Deck[] = b.decks.map((x: unknown, i: number) => {
+        const o = body(x);
+        const name = typeof o.name === 'string' && o.name.trim() ? o.name.trim().slice(0, 40) : `Deck ${i + 1}`;
+        const id = typeof o.id === 'string' && /^[a-z0-9-]{1,40}$/.test(o.id) ? o.id : `deck-${i + 1}`;
+        deckReport(acc.id, o.unitIds);   // type/shape validation
+        // only owned units are stored; legality is reported, not enforced, so drafts can be saved
+        const owned = new Set(matches.collectionOf(acc.id).map((u) => u.unitId));
+        return { id, name, unitIds: (o.unitIds as string[]).filter((u) => owned.has(u)), updatedAt: clock() };
+      });
+      tx(db, () => putDoc(db, acc.id, 'decks', { decks }));
+      return { decks: decks.map((x) => ({ ...x, report: deckReport(acc.id, x.unitIds) })) };
+    }
+    if (path === '/api/match/npc' && method === 'POST') { const b = body(await readBody(req)); return matches.startNpc(acc.id, b.deck, b.difficulty, b.mode); }
+    if (path === '/api/match/queue') {
+      if (method === 'POST') { const b = body(await readBody(req)); return matches.enqueue(acc.id, b.deck, b.kind, b.mode); }
+      if (method === 'DELETE') { matches.leaveQueue(acc.id); return { ok: true }; }
+      return matches.queueStatus(acc.id);
+    }
+    if (path === '/api/matches' && method === 'GET') return { matches: matches.history(acc.id) };
+    if (path === '/api/ranking' && method === 'GET') {
+      const rows = db.prepare("SELECT a.display_name AS name, d.doc FROM player_docs d JOIN accounts a ON a.id = d.account_id WHERE d.kind = 'rating'").all() as { name: string; doc: string }[];
+      return { ladder: 'ranqueada-imperial', entries: rows.map((r) => ({ name: r.name, ...JSON.parse(r.doc) })).filter((r) => r.games > 0).sort((a, b) => b.mmr - a.mmr).slice(0, 100) };
+    }
+    const mm = /^\/api\/match\/(m_[0-9a-f-]{36})(\/(action|forfeit|spectate))?$/.exec(path);
+    if (mm) {
+      const [, id, , sub] = mm;
+      if (!sub && method === 'GET') return matches.view(acc.id, id);
+      if (sub === 'action' && method === 'POST') return matches.act(acc.id, id, await readBody(req));
+      if (sub === 'forfeit' && method === 'POST') return matches.forfeit(acc.id, id);
+      if (sub === 'spectate' && method === 'GET') return matches.spectate(id);
+    }
+    if (path === '/api/admin/audit' && method === 'GET') {
+      if (acc.role !== 'admin') throw new HttpError(403, 'FORBIDDEN');
+      auditLog(db, acc.id, 'admin.read_audit', {});
+      return { entries: db.prepare('SELECT * FROM audit_log ORDER BY seq DESC LIMIT 200').all() };
+    }
+    throw new HttpError(404, 'NOT_FOUND');
+  }
+
+  const server = createServer(async (req, res) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('X-Frame-Options', 'DENY');
+    try {
+      const out = await route(req, res);
+      res.end(JSON.stringify(out));
+    } catch (e) {
+      let status = 500, code = 'UNEXPECTED', message = 'Erro inesperado.';
+      if (e instanceof HttpError) { status = e.status; code = e.code; message = e.message; }
+      else if (e instanceof AuthError) { status = e.code === 'TAKEN' ? 409 : e.code === 'BAD_INPUT' ? 400 : 401; code = e.code; message = e.message; }
+      else if (e instanceof MatchError || e instanceof CommandError || e instanceof EconError) { status = 409; code = e.code; message = e.message; }
+      else console.error('[http]', e);
+      res.statusCode = status;
+      if (status === 413) res.setHeader('Connection', 'close');
+      res.end(JSON.stringify({ ok: false, code, message }));
+    }
+  });
+
+  let timer: NodeJS.Timeout | undefined;
+  const start = () => { timer = setInterval(() => { try { world.tick(); matches.tick(); purgeExpiredSessions(db); authLimiter.sweep(); apiLimiter.sweep(); cmdLimiter.sweep(); } catch (e) { console.error('[tick]', e); } }, opts.tickMs ?? 1000); timer.unref(); };
+  const stop = () => { if (timer) clearInterval(timer); };
+  return { server, world, matches, start, stop };
+}

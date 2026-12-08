@@ -59,7 +59,7 @@ async function run(label, ctxOpts) {
 
   // --- Odds modal
   await p.getByRole('button', { name: 'Chances' }).click();
-  check(`${label}: modal de chances com tabela versionada`, await p.getByText(/econ-0\.6\.0-exp/).first().isVisible());
+  check(`${label}: modal de chances com tabela versionada`, await p.getByText(/econ-0\.7\.0-exp/).first().isVisible());
   await shot('chances'); await p.keyboard.press('Escape');
 
   // --- Cosmetic relics → fragments → workshop transform

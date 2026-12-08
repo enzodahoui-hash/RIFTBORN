@@ -16,10 +16,14 @@
     "test:riftborn": "node --test 'tests/riftborn/*.test.ts'",
     "import:riftborn": "node scripts/import-riftborn.ts",
     "import:riftborn-v2": "node scripts/import-riftborn-v2.ts",
-    "test:meta": "node --test 'tests/meta/*.test.ts'"
+    "test:meta": "node --test 'tests/meta/*.test.ts'",
+    "test:server": "node --test 'tests/server/*.test.ts'",
+    "server": "node server/main.ts",
+    "typecheck:server": "tsc --noEmit -p tsconfig.server.json"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
+    "@types/node": "^22.20.7",
     "typescript": "^7.0.2",
     "vite": "^8.4.1"
   },

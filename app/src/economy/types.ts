@@ -16,7 +16,7 @@ export const AESTHETIC_TIERS: AestheticTier[] = ['E1', 'E2', 'E3', 'E4', 'E5'];
 
 /** Where value came from. "premium" taints everything derived from it (no conversion into credits). */
 export type Provenance = 'free' | 'premium';
-export type AcqSource = 'pve' | 'pvp' | 'missao' | 'evento' | 'conquista' | 'campanha' | 'chefao' | 'progressao' | 'compra-creditos'
+export type AcqSource = 'inicial' | 'pve' | 'pvp' | 'missao' | 'evento' | 'conquista' | 'campanha' | 'chefao' | 'progressao' | 'compra-creditos'
   | 'relicario' | 'oficina' | 'fragmentos' | 'mercado' | 'troca' | 'leilao' | 'ordem' | 'loja-premium' | 'lab' | 'inicial';
 
 export interface IVs { forca: number; impacto: number; tecnica: number }
@@ -30,7 +30,8 @@ export interface Unit {
   rarity?: CompRarity;                   // copied from the catalogue at emission (market rules, V3)
   patternSeed: number;                   // permanent individual pattern
   finishId: string;
-  level: number; training: number; mastery: number; // contracts only (no formulas, §31 Etapa 02)
+  level: number; training: number; mastery: number; // V4 §6: level 1–5 (competitive), mastery unlimited (cosmetic only)
+  xp?: number;                           // total unit XP (server-settled matches only)
   bound?: { skinDefId: string; editionId?: string; serial?: number }; // special edition bound forever to this unit
   equippedSkin?: string;                 // CosmeticItem id (normal skin) — never transfers with the unit
   createdAt: number; source: AcqSource; tableVersion?: string; relicId?: string;
