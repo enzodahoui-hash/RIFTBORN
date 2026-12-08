@@ -8,6 +8,7 @@ import './styles/ui.css';
 import './styles/card.css';
 import './styles/screens.css';
 import './styles/battle.css';
+import './styles/economy.css';
 import { App } from './app';
 import { applyRootSettings } from './state/fx';
 

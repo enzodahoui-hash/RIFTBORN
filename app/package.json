@@ -10,6 +10,8 @@
     "preview": "vite preview --host 0.0.0.0",
     "typecheck": "tsc --noEmit",
     "test:combat": "node --test 'tests/combat/*.test.ts'",
+    "test:economy": "node --test 'tests/economy/*.test.ts'",
+    "sim:economy": "node scripts/econ-sim.ts",
     "sim": "node scripts/simulate.ts"
   },
   "devDependencies": {

@@ -1,0 +1,21 @@
+# Perguntas abertas ao usuário
+
+## Etapas 05–06 (2026-12-08) — material citado como "aprovado" que não existe neste repositório
+
+A mensagem das Etapas 05 e 06 menciona decisões de etapas anteriores que **não constam do repositório** (o histórico git vai até a Etapa 02). Nada disso foi inventado; o código ficou orientado a dados para receber o material quando ele for adicionado.
+
+| # | Item citado | Situação no repositório | O que foi feito |
+|---|---|---|---|
+| Q1 | Full Art aprovada de **Zed** | Nenhum arquivo de imagem de Zed | Entrada no catálogo de assets com estado "aprovada — arquivo ausente" e placeholder rotulado |
+| Q2 | **Sete origens**: Vértice, Ferrum, Coroa Partida, Instinto, Véu, Desvio, Ordem do Eclipse | O jogo usa 6 origens provisórias (Sindicato, Império, Submundo, Projeto Zero, Selvagens, Abismo) | As 7 foram cadastradas como origens de catálogo e Relicários regionais; nenhuma conversão entre as listas foi presumida |
+| Q3 | **Catálogo de 70 candidatos** e os **10 da Ordem do Eclipse** (aprovados) | Existem 12 personagens jogáveis e uma lista de ideias de 90 nomes (sem Zed) | Só Zed foi cadastrado, sem dados de combate. Simulações de oferta usam um cenário hipotético de 45 personagens |
+| Q4 | IVs **Força / Impacto / Técnica** 0–15, perfeito = 1/4.096 | Os IVs existentes são 3 componentes 0–15 com rótulos Potência/Impacto/Foco | Rótulos alterados para Força/Impacto/Técnica; recrutamento usa distribuição uniforme independente (1/16³ = 1/4.096) |
+| Q5 | Meta de **5 a 10 personagens por dia ativo**; descarte com escolha entre créditos ou fragmentos | Não registrado antes | Adotado como meta/regra informada nesta mensagem |
+| Q6 | Treinamento individual e maestria "aprovados" | Só contratos neutros (Etapa 02) | Campos mantidos; nenhuma fórmula |
+| Q7 | **Meta de escassez** de lendários/míticos (ex.: "um jogador Ativo obtém N míticos por ano") | Simulação: Ativo ≈ 9,6 míticos/ano com a tabela §7 e ≈ 5,1 com a alternativa B | Sem meta, o veredito sobre "excesso" é INCONCLUSIVO; as duas tabelas ficam configuráveis |
+| Q8 | Perfil **Competitivo** recebe 11,4 personagens/dia ativo (acima da meta 5–10) | Simulação com 20 partidas/dia e 1 relicário a cada 3 vitórias | Aceitar, limitar relicários por vitória por dia, ou reduzir a frequência — decisão do usuário |
+
+**Pedido:** enviar (ou colar em `docs/`) o catálogo dos 70 candidatos com origem e raridade, os 10 da Ordem do Eclipse, a Full Art de Zed e as decisões das Etapas 03–04, para substituir os placeholders.
+
+## Decisões econômicas pendentes (configuráveis até aprovação)
+Probabilidades definitivas, preços de Relicários, taxas, custos de essência, pesos e raridade mínima da transformação, política para skin repetida, valores de descarte, nomes da escala estética, regras de monetização e de moeda premium.

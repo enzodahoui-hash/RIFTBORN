@@ -44,7 +44,7 @@ await p.getByRole('button', { name: 'Completar' }).click(); ok('autofill reaches
 ok('validity message present', await p.locator('.validity').isVisible(), await p.locator('.validity').textContent());
 await p.reload(); await p.waitForTimeout(700); ok('deck persists after reload', (await p.locator('.slot.has').count()) === 8);
 // 7. market modal
-await p.goto(BASE + '/#/market'); await p.waitForTimeout(700); await p.locator('.mitem__card').first().click(); ok('market modal opens', await p.locator('.modal').isVisible()); await p.getByRole('button', { name: /Comprar|Dar lance/ }).click(); ok('purchase requires explicit confirmation step', await p.getByText('Confirmar operação simulada').first().isVisible());
+await p.goto(BASE + '/#/market'); await p.waitForTimeout(700); await p.getByRole('button', { name: 'Comprar…' }).first().click(); ok('market modal opens', await p.locator('.modal').isVisible()); ok('purchase requires explicit confirmation step', await p.getByRole('button', { name: 'Confirmar compra' }).isVisible());
 await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok('Escape closes modal', (await p.locator('.modal').count()) === 0);
 // 8. recruit
 await p.goto(BASE + '/#/recruit'); await p.waitForTimeout(600); await p.locator('.region').first().click(); await p.getByRole('button', { name: 'Explorar região' }).click(); await p.waitForTimeout(500); ok('recruit shows a card result', await p.locator('.recruit__result .card').isVisible());

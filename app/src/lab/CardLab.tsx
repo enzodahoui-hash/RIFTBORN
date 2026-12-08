@@ -115,9 +115,9 @@ export default function CardLab() {
               <Range label="Poder" min={1} max={10} step={1} value={cur.power} fmt={String} onChange={v => patch({ power: v })} />
               <Range label="Dano" min={1} max={10} step={1} value={cur.damage} fmt={String} onChange={v => patch({ damage: v })} />
               <Range label="Estrelas" min={1} max={5} step={1} value={cur.stars} fmt={String} onChange={v => patch({ stars: v })} />
-              <Range label="IV · Potência" min={0} max={15} step={1} value={cur.iv.a} fmt={String} onChange={v => patch({ iv: { ...cur.iv, a: v } })} />
+              <Range label="IV · Força" min={0} max={15} step={1} value={cur.iv.a} fmt={String} onChange={v => patch({ iv: { ...cur.iv, a: v } })} />
               <Range label="IV · Impacto" min={0} max={15} step={1} value={cur.iv.b} fmt={String} onChange={v => patch({ iv: { ...cur.iv, b: v } })} />
-              <Range label="IV · Foco" min={0} max={15} step={1} value={cur.iv.c} fmt={String} onChange={v => patch({ iv: { ...cur.iv, c: v } })} />
+              <Range label="IV · Técnica" min={0} max={15} step={1} value={cur.iv.c} fmt={String} onChange={v => patch({ iv: { ...cur.iv, c: v } })} />
               <div class="row small"><span class="label">IV geral</span><span class="num">{Math.round(((cur.iv.a + cur.iv.b + cur.iv.c) / 45) * 100)}%</span><Btn size="sm" variant="ghost" onClick={() => patch({ iv: { a: 15, b: 15, c: 15 } })}>Perfeito</Btn></div>
             </Sec>
             <Sec title="Variante de carta e qualidade">

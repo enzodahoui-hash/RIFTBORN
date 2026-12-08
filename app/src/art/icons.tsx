@@ -62,6 +62,10 @@ const P: Record<string, JSX.Element> = {
   flag: <><path d="M5 21V4M5 4h13l-3 4 3 4H5" /></>,
   skull: <><path d="M12 3a8 8 0 0 0-8 8c0 3 1.5 4.5 3 5.5V21h10v-4.5c1.500-1 3-2.500 3-5.500a8 8 0 0 0-8-8z" /><circle cx="9" cy="11" r="1.600" /><circle cx="15" cy="11" r="1.600" /></>,
   bag: <><path d="M5 8h14l1 13H4z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></>,
+  relic: <><path d="M6 10h12v10H6z" /><path d="M5 10l2-5h10l2 5" /><path d="M12 13v4M10 15h4" /></>,
+  forge: <><path d="M4 14h16l-2 6H6z" /><path d="M8 14V9h8v5" /><path d="M12 9V4M9.5 6l2.5-2 2.5 2" /></>,
+  gallery: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 16l5-5 4 4 3-3 6 6" /><circle cx="16" cy="9" r="1.5" /></>,
+  order: <><path d="M5 4h14v16l-3-2-2 2-2-2-2 2-2-2-3 2z" /><path d="M9 9h6M9 13h4" /></>,
   user: <><circle cx="12" cy="8" r="4" /><path d="M5 21c0-4 3-7 7-7s7 3 7 7" /></>,
 };
 

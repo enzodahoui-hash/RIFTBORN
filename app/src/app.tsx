@@ -7,6 +7,8 @@ import { profileStore, settingsStore } from './state/stores';
 import { Currency, Meter } from './ui/common';
 import { ToastLayer } from './ui/toast';
 import { audio } from './audio/engine';
+import { myBalance as econBal } from './econ-client/host';
+import { useEcon } from './econ-client/useEcon';
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -32,6 +34,7 @@ const TAB_MAIN = ['', 'collection', 'battle', 'decks'];
 export function App() {
   const { key, params } = useRoute();
   const p = useStore(profileStore);
+  useEcon();
   const [more, setMore] = useState(false);
   const def = ROUTES.find(r => r.key === key) ?? ROUTES[0];
   const isFound = def.key === 'found';
@@ -56,7 +59,7 @@ export function App() {
         </a>
         <div class="hud__lvl"><div class="row"><span>NÍVEL {p.level}</span><span>{p.xp}/{p.xpNext}</span></div><Meter v={(p.xp / p.xpNext) * 100} thin /></div>
         <span class="hud__spacer" />
-        <div class="hud__currencies"><Currency icon="coin" value={p.coins} label="Moedas (demo)" /><Currency icon="gem" value={p.gems} label="Gemas (demo)" /><Currency icon="energy" value={p.energyTokens} label="Fichas (demo)" minor /></div>
+        <div class="hud__currencies"><Currency icon="coin" value={econBal('credits')} label="Créditos — moeda gratuita (economia local de demonstração)" /><Currency icon="sparkle" value={econBal('essence')} label="Essência cosmética (economia local de demonstração)" minor /><Currency icon="gem" value={p.gems} label="Moeda premium (simulada: sem pagamentos; apenas cosméticos)" minor /></div>
         <button class="iconbtn" aria-label={settingsStore.get().muted ? 'Ativar som' : 'Silenciar'} onClick={() => settingsStore.set(s => ({ ...s, muted: !s.muted }))}><Icon name={settingsStore.get().muted ? 'mute' : 'sound'} /></button>
       </header>
       <nav class="rail" aria-label="Navegação principal">

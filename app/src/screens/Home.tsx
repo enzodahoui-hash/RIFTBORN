@@ -10,6 +10,7 @@ import { ORIGINS, RARITIES } from '@/config/universe';
 import { profileStore } from '@/state/stores';
 import { useStore } from '@/state/store';
 import { CHARACTERS } from '@/demo/characters';
+import { Sede } from './Sede';
 
 export default function Home() {
   const p = useStore(profileStore);
@@ -22,20 +23,7 @@ export default function Home() {
   const hot = ORIGINS[hero.origin];
   return (
     <div class="screen screen--bleed home">
-      <section class="hero" style={`--o1:${hot.primary};--o2:${hot.glow};--odark:${hot.dark}`}>
-        <div class="hero__bg" aria-hidden="true"><span class="hero__sun" /><span class="hero__grid" /></div>
-        <div class="hero__copy">
-          <div class="eyebrow">Cinzaluz · {live.date}</div>
-          <h1 class="display hero__title">{live.title}</h1>
-          <p class="hero__text">{live.text}</p>
-          <div class="row row--wrap">
-            <Btn size="lg" class="btn--cta" icon="battle" href="#/battle">Ir para a arena</Btn>
-            <Btn size="lg" variant="secondary" icon="campaign" href="#/campaign">Continuar campanha</Btn>
-          </div>
-          <div class="hero__org"><span class="hero__emb"><Emblem index={p.emblem} size={44} primary={p.primary} secondary="#0b0912" /></span><div><b>{p.orgName}</b><span class="small muted">Líder {p.leaderName} · Nível {p.level}</span></div></div>
-        </div>
-        <div class="hero__card"><Card view={hero} variant="cinematic" /><span class="hero__cap eyebrow">Destaque da vitrine <DemoTag /></span></div>
-      </section>
+      <Sede />
 
       <div class="home__grid">
         <section class="panel panel--glass home__camp">

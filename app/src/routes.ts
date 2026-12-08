@@ -7,6 +7,9 @@ export const ROUTES: RouteDef[] = [
   { key: 'collection', label: 'Coleção', icon: 'collection', nav: true, load: () => import('./screens/Collection') },
   { key: 'inspect', label: 'Inspeção', icon: 'zoom', load: () => import('./screens/Inspect') },
   { key: 'decks', label: 'Decks', icon: 'decks', nav: true, load: () => import('./screens/Decks') },
+  { key: 'relics', label: 'Relicários', icon: 'relic', nav: true, load: () => import('./screens/Relics') },
+  { key: 'workshop', label: 'Oficina', icon: 'forge', nav: true, load: () => import('./screens/Workshop') },
+  { key: 'gallery', label: 'Galeria', icon: 'gallery', nav: true, load: () => import('./screens/Gallery') },
   { key: 'market', label: 'Mercado', icon: 'market', nav: true, load: () => import('./screens/Market') },
   { key: 'recruit', label: 'Recrutar', icon: 'recruit', nav: true, load: () => import('./screens/Recruit') },
   { key: 'campaign', label: 'Campanha', icon: 'campaign', nav: true, load: () => import('./screens/Campaign') },
@@ -16,7 +19,8 @@ export const ROUTES: RouteDef[] = [
   { key: 'profile', label: 'Perfil', icon: 'profile', nav: true, load: () => import('./screens/Profile') },
   { key: 'settings', label: 'Ajustes', icon: 'settings', nav: true, load: () => import('./screens/Settings') },
   { key: 'found', label: 'Fundação', icon: 'flag', load: () => import('./screens/Found') },
-  ...(LAB ? [{ key: 'lab', label: 'Card Lab', icon: 'flask', dev: true, load: () => import('./lab/CardLab') }] : []),
+  ...(LAB ? [{ key: 'lab', label: 'Card Lab', icon: 'flask', dev: true, load: () => import('./lab/CardLab') },
+    { key: 'econlab', label: 'Econ Lab', icon: 'flask', dev: true, load: () => import('./lab/EconLab') }] : []),
 ];
 export const LAB_ENABLED = LAB;
 

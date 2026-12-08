@@ -1,0 +1,56 @@
+ok   desktop: câmara sem overflow horizontal
+ok   desktop: relicário comum mostra 3 recompensas — tiles=3
+ok   desktop: ≥1 personagem completo
+ok   desktop: relicário consumido uma vez
+ok   desktop: abertura persistida antes da animação (reconexão) — units +3
+ok   desktop: modal de chances com tabela versionada
+ok   desktop: transformação consome 3 fragmentos
+ok   desktop: transformação sem custo de essência
+ok   desktop: resultado é skin permanente
+ok   desktop: galeria lista unidades
+ok   desktop: galeria sem overflow
+ok   desktop: inspeção mostra escassez rotulada como demo
+ok   desktop: unidade protegida bloqueia descarte
+ok   desktop: descarte remove uma unidade
+ok   desktop: compra direta debita créditos
+ok   desktop: venda registrada no histórico
+ok   desktop: lance reserva créditos (ou é superado e liberado)
+ok   desktop: ordem reserva créditos
+ok   desktop: cancelar ordem libera reserva
+ok   desktop: anúncio trava a unidade
+ok   desktop: modificação reinicia confirmações
+ok   desktop: troca concluída ou recusada sem créditos movidos
+ok   desktop: preço de referência diz "sem dados confiáveis" com amostra pequena
+ok   desktop: sede tem objetos interativos
+ok   desktop: barreira de produção do lab confirmada
+ok   desktop: saldos nunca negativos
+ok   desktop: zero erros de console
+ok   mobile: câmara sem overflow horizontal
+ok   mobile: relicário comum mostra 3 recompensas — tiles=3
+ok   mobile: ≥1 personagem completo
+ok   mobile: relicário consumido uma vez
+ok   mobile: abertura persistida antes da animação (reconexão) — units +3
+ok   mobile: modal de chances com tabela versionada
+ok   mobile: transformação consome 3 fragmentos
+ok   mobile: transformação sem custo de essência
+ok   mobile: resultado é skin permanente
+ok   mobile: galeria lista unidades
+ok   mobile: galeria sem overflow
+ok   mobile: inspeção mostra escassez rotulada como demo
+ok   mobile: unidade protegida bloqueia descarte
+ok   mobile: descarte remove uma unidade
+ok   mobile: compra direta debita créditos
+ok   mobile: venda registrada no histórico
+ok   mobile: lance reserva créditos (ou é superado e liberado)
+ok   mobile: ordem reserva créditos
+ok   mobile: cancelar ordem libera reserva
+ok   mobile: anúncio trava a unidade
+ok   mobile: modificação reinicia confirmações
+ok   mobile: troca concluída ou recusada sem créditos movidos
+ok   mobile: preço de referência diz "sem dados confiáveis" com amostra pequena
+ok   mobile: sede tem objetos interativos
+ok   mobile: barreira de produção do lab confirmada
+ok   mobile: saldos nunca negativos
+ok   mobile: zero erros de console
+
+54 ok, 0 falhas

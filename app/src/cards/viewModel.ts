@@ -23,7 +23,7 @@ export interface CardView {
   finish: FinishId; variant: 'A' | 'B' | 'C'; patternSeed: number; serial?: { n: number; of: number };
   edition: string; season: string; limited: boolean; demo: boolean;
 }
-export const IV_LABELS = ['Potência', 'Impacto', 'Foco'] as const;
+export const IV_LABELS = ['Força', 'Impacto', 'Técnica'] as const;
 
 /** Base stats come from the versioned ruleset. IVs are shown but have NO combat effect yet (neutral contract, §20). */
 export function toCardView(u: CardUnit): CardView {
