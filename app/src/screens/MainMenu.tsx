@@ -21,8 +21,8 @@ interface Mode { key: string; label: string; sub: string; href?: string; icon: s
 const MODES: Mode[] = [
   { key: 'arena', label: 'Arena', sub: 'Duelo contra NPC', href: '#/battle', icon: 'battle' },
   { key: 'campaign', label: 'Campanha', sub: 'Capítulos e chefões', href: '#/campaign', icon: 'campaign' },
-  { key: 'ranked', label: 'Duelo Ranqueado', sub: 'Indisponível', icon: 'ranking', off: 'Requer multiplayer online, ainda não implementado.' },
-  { key: 'clans', label: 'Clãs', sub: 'Em breve', icon: 'flag', off: 'Clãs básicos previstos para o lançamento; guerras territoriais só em expansão.' },
+  { key: 'ranked', label: 'Escada Ranqueada', sub: 'Treino local vs NPC', href: '#/ranking', icon: 'ranking' },
+  { key: 'clans', label: 'Clãs', sub: 'Local · demo', href: '#/clans', icon: 'flag' },
 ];
 
 export function MainMenu() {

@@ -125,6 +125,26 @@
   },
   {
     "viewport": "desktop",
+    "route": "/pass",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-pass.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/clans",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-clans.png"
+  },
+  {
+    "viewport": "desktop",
     "route": "/settings",
     "consoleErrors": [],
     "overflowX": false,
@@ -270,6 +290,26 @@
     "small": [],
     "unlabeled": [],
     "shot": "laptop-profile.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/pass",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-pass.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/clans",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-clans.png"
   },
   {
     "viewport": "laptop",
@@ -421,6 +461,26 @@
   },
   {
     "viewport": "tablet",
+    "route": "/pass",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-pass.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/clans",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-clans.png"
+  },
+  {
+    "viewport": "tablet",
     "route": "/settings",
     "consoleErrors": [],
     "overflowX": false,
@@ -566,6 +626,26 @@
     "small": [],
     "unlabeled": [],
     "shot": "mobile-profile.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/pass",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-pass.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/clans",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-clans.png"
   },
   {
     "viewport": "mobile",
@@ -717,6 +797,26 @@
   },
   {
     "viewport": "mobile-small",
+    "route": "/pass",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-pass.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/clans",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-clans.png"
+  },
+  {
+    "viewport": "mobile-small",
     "route": "/settings",
     "consoleErrors": [],
     "overflowX": false,
@@ -742,7 +842,7 @@
   {
     "perf": {
       "arenaIdleFps": 60,
-      "arenaRevealFps": 30,
+      "arenaRevealFps": 27,
       "note": "headless Chromium, software GL, sandbox CPU; reveal of round 1 vs NPC"
     }
   }

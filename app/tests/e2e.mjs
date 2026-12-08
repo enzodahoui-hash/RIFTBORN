@@ -8,7 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5173';
 const OUT = new URL('../../docs/test-report/', import.meta.url).pathname; const SHOTS = OUT + 'screenshots/';
 mkdirSync(SHOTS, { recursive: true });
-const ROUTES = ['', 'battle', 'collection', 'inspect/u-don-capone-0', 'decks', 'market', 'recruit', 'campaign', 'missions', 'ranking', 'story', 'profile', 'settings', 'lab'];
+const ROUTES = ['', 'battle', 'collection', 'inspect/u-don-capone-0', 'decks', 'market', 'recruit', 'campaign', 'missions', 'ranking', 'story', 'profile', 'pass', 'clans', 'settings', 'lab'];
 const VIEWPORTS = {
   desktop: { viewport: { width: 1440, height: 900 } },
   laptop: { viewport: { width: 1024, height: 700 } },

@@ -10,6 +10,8 @@ import { audio } from './audio/engine';
 import { myBalance as econBal } from './econ-client/host';
 import { useEcon } from './econ-client/useEcon';
 import { BRAND } from './config/brand';
+import { rewardsStore } from './battle/present';
+import { levelFromXp } from './meta/progression.ts';
 
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -35,6 +37,7 @@ const TAB_MAIN = ['', 'collection', 'battle', 'decks'];
 export function App() {
   const { key, params } = useRoute();
   const p = useStore(profileStore);
+  const lv = levelFromXp(useStore(rewardsStore).orgXp);
   useEcon();
   const [more, setMore] = useState(false);
   const def = ROUTES.find(r => r.key === key) ?? ROUTES[0];
@@ -58,7 +61,7 @@ export function App() {
           <span class="hud__emblem" style={`background:linear-gradient(135deg, ${p.primary}33, ${p.secondary}55)`}><Emblem index={p.emblem} size={30} primary={p.primary} secondary="#0b0912" /></span>
           <span class="who"><span class="hud__name">{p.orgName}</span></span>
         </a>
-        <div class="hud__lvl"><div class="row"><span>NÍVEL {p.level}</span><span>{p.xp}/{p.xpNext}</span></div><Meter v={(p.xp / p.xpNext) * 100} thin /></div>
+        <div class="hud__lvl"><div class="row"><span>NÍVEL {lv.level}</span><span>{lv.xpInLevel}/{lv.xpForNext}</span></div><Meter v={lv.progress * 100} thin /></div>
         <span class="hud__spacer" />
         <div class="hud__currencies"><Currency icon="coin" value={econBal('credits')} label="Créditos — moeda gratuita (economia local de demonstração)" /><Currency icon="sparkle" value={econBal('essence')} label="Essência cosmética (economia local de demonstração)" minor /><Currency icon="gem" value={p.gems} label="Moeda premium (simulada: sem pagamentos; apenas cosméticos)" minor /></div>
         <button class="iconbtn" aria-label={settingsStore.get().muted ? 'Ativar som' : 'Silenciar'} onClick={() => settingsStore.set(s => ({ ...s, muted: !s.muted }))}><Icon name={settingsStore.get().muted ? 'mute' : 'sound'} /></button>

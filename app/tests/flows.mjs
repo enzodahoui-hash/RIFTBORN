@@ -50,7 +50,16 @@ await p.keyboard.press('Escape'); await p.waitForTimeout(200); ok('Escape closes
 await p.goto(BASE + '/#/recruit'); await p.waitForTimeout(600); await p.locator('.region').first().click(); await p.getByRole('button', { name: 'Explorar região' }).click(); await p.waitForTimeout(500); ok('recruit shows a card result', await p.locator('.recruit__result .card').isVisible());
 await p.keyboard.press('Escape');
 // 9. vote persistence
-await p.goto(BASE + '/#/story'); await p.waitForTimeout(600); await p.locator('.vote').first().click(); ok('vote shows percentages', (await p.locator('.vote b.num').count()) >= 3); await p.reload(); await p.waitForTimeout(600); ok('vote persists after reload', (await p.locator('.vote.is-on').count()) === 1);
+await p.goto(BASE + '/#/story'); await p.waitForTimeout(600); await p.getByRole('tab', { name: 'Votações' }).click(); await p.waitForTimeout(200);
+await p.evaluate(() => { const k = 'conclave.v0.rewards-demo'; const r = JSON.parse(localStorage.getItem(k) || '{}'); localStorage.setItem('__xpBackup', String(r.orgXp ?? 0)); });
+await p.locator('.vote').first().click(); await p.waitForTimeout(200);
+const lowLevel = await p.evaluate(() => JSON.parse(localStorage.getItem('conclave.v0.rewards-demo') || '{"orgXp":0}').orgXp < 300);
+if (lowLevel) ok('vote refused below the minimum level', (await p.locator('.vote.is-on').count()) === 0);
+await p.evaluate(() => { const k = 'conclave.v0.rewards-demo'; const r = JSON.parse(localStorage.getItem(k) || '{"granted":[],"orgXp":0,"coins":0,"fragments":0,"charXp":{}}'); r.orgXp = Math.max(r.orgXp, 1000); localStorage.setItem(k, JSON.stringify(r)); });
+await p.reload(); await p.waitForTimeout(600); await p.getByRole('tab', { name: 'Votações' }).click(); await p.waitForTimeout(200);
+if ((await p.locator('.vote.is-on').count()) === 0) await p.locator('.vote').first().click();
+ok('vote shows local tally only', (await p.locator('.vote b.num').count()) >= 3);
+await p.reload(); await p.waitForTimeout(600); await p.getByRole('tab', { name: 'Votações' }).click(); await p.waitForTimeout(200); ok('vote persists after reload (one vote)', (await p.locator('.vote.is-on').count()) === 1);
 // 10. settings: reduce motion + quality applied to <html>
 await p.goto(BASE + '/#/settings'); await p.waitForTimeout(500); await p.getByLabel('Reduzir movimento').selectOption('on'); await p.getByLabel('Qualidade').selectOption('low');
 const attrs = await p.evaluate(() => ({ r: document.documentElement.dataset.reduced, q: document.documentElement.dataset.quality, m: document.documentElement.dataset.motion })); ok('settings reflect on <html> data attributes', attrs.q === 'low', JSON.stringify(attrs));

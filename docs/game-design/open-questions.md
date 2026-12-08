@@ -43,6 +43,9 @@ O pacote resolveu Q2 e Q3 em parte (70 candidatos, 7 origens com 10 cada, 10 da 
 | R13 | "Juramento (proteção de dano)": interpretado como "o dano de Renji não pode ser reduzido", incluindo a redução de dano recebido do adversário | Interpretação documentada | Implementado e testado; reverter = 1 condição em `resolve.ts` |
 | R14 | Títulos e biografias dos 10 personagens do Eclipse não vêm no pacote | Pendente | Cartas mostram "biografia pendente" |
 | R15 | Com só 10 personagens lançados, cada raridade tem 1–3 nomes: Zed (único mítico) sai em 46,86% dos Relicários Eclipse e 0,10% do Comum. Reduzir o peso de Zed ou a fatia mítica do Eclipse? | Experimental | Mantida a tabela `econ-0.5.0-exp`; chances exibidas por personagem. ADR 0008 |
+| R16 | **Escada ranqueada infla por volume.** Simulação sintética (1000 bots × 20 réplicas, semente 2027): com +20/−15 os pontos médios crescem a cada partida (193 após 60 partidas, 546 após 200). Ninguém chega a Mestre em 200 partidas. Rank × habilidade: Spearman 0,946 [0,944–0,948]. Quer pontos simétricos (ex.: ±18) ou faixas mais baixas para Mestre e Lenda? | Experimental | Parâmetros mantidos; relatório em `docs/test-report/meta/ladder-sim.md` (ADR 0009) |
+| R17 | Valores de recompensa de nível (créditos e relicários a cada 5/10/25 níveis), curva de XP (120·L^0,75), passe (30 × 400 XP) e duração da temporada a partir de 2027-01-04 são hipóteses | Experimental | Configuráveis em `META_CONFIG`; nenhum impacto em economia real |
+| R18 | Benefícios e preço da assinatura opcional e da trilha premium do passe | Pendente | Telas mostram "pagamentos desativados"; nada é vendível |
 
 ## Decisões econômicas pendentes (configuráveis até aprovação)
 Probabilidades definitivas, preços de Relicários, taxas, custos de essência, pesos e raridade mínima da transformação, política para skin repetida, valores de descarte, nomes da escala estética, regras de monetização e de moeda premium.

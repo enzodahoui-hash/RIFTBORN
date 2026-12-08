@@ -5,6 +5,8 @@
 import type { AcqSource, Asset, CosmeticItem, CosmeticKind, CosmeticRelicTier, EconState, PlayerId, Provenance, RelicItem, RelicTier, Reward, Unit } from './types.ts';
 import { EconError } from './types.ts';
 import type { Catalog } from './catalog.ts';
+import { rewardForLevel } from '../meta/progression.ts';
+import { passTiers } from '../meta/pass.ts';
 import { burn, draw, mint, newId, op, P, requirePlayer, balance, transfer, BURN } from './ledger.ts';
 import { regionAvailability, rarityIndex, type EconConfig } from './tables.ts';
 import { isPerfect, isZero, ivPct, rollCosmeticRelic, rollIVs, rollRecruitRelic, rollTransform, type Draw, type RewardSpec } from './generate.ts';
@@ -81,6 +83,38 @@ export function grantRelic(s: EconState, ctx: Ctx, opKey: string, player: Player
     const r: RelicItem = { id: newId(d, 'r'), kind, tier, region, owner: player, source, provenance: 'free', createdAt: d.now };
     d.relics[r.id] = r;
     return r;
+  });
+}
+
+/**
+ * Organization level reward (GDD §09). Faucet with source `progressao`. The AMOUNTS are recomputed here from the pure
+ * progression table (never taken from the caller) and the idempotency key is derived from (player, level), so a level
+ * pays out at most once and cannot be inflated. In production the LEVEL itself must come from the server's own XP
+ * record; in this demo it comes from the local rewards store (not secure — see riftborn-bloco-d.md, finding D-S2).
+ */
+export function grantLevelReward(s: EconState, ctx: Ctx, player: PlayerId, level: number) {
+  const key = `prog:level:${level}:${player}`;
+  return op(s, key, fp('levelReward', player, level), 'progression.level', player, (d) => {
+    requirePlayer(d, player);
+    if (!Number.isInteger(level) || level < 2 || level > 100_000) throw new EconError('BAD_INPUT', 'nível');
+    const { credits, relics } = rewardForLevel(level);
+    if (relics.some((t) => !Object.hasOwn(ctx.cfg.relics, t))) throw new EconError('BAD_INPUT', 'tier');
+    if (credits) mint(d, key, player, 'credits', credits, `nível ${level} da organização`);
+    const items = relics.map((tier) => { const r: RelicItem = { id: newId(d, 'r'), kind: 'recrutamento', tier, owner: player, source: 'progressao', provenance: 'free', createdAt: d.now }; d.relics[r.id] = r; return r.id; });
+    return { level, credits, relicIds: items };
+  });
+}
+
+/** Season-pass FREE-track credits (GDD §11). Amount read from the pass table; derived key per (player, season, tier). Premium never pays credits. */
+export function grantPassCredits(s: EconState, player: PlayerId, season: number, tier: number) {
+  const key = `pass:s${season}:free:${tier}:${player}`;
+  return op(s, key, fp('passCredits', player, season, tier), 'pass.free', player, (d) => {
+    requirePlayer(d, player);
+    if (![season, tier].every(Number.isInteger) || season < 1 || season > 1000) throw new EconError('BAD_INPUT', 'temporada');
+    const rw = passTiers(season)[tier - 1]?.free;
+    if (!rw || rw.kind !== 'credits' || !rw.amount) throw new EconError('BAD_INPUT', 'nível do passe sem créditos');
+    mint(d, key, player, 'credits', rw.amount, `passe T${season} nível ${tier}`);
+    return { season, tier, amount: rw.amount };
   });
 }
 

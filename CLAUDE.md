@@ -1,8 +1,29 @@
 # Projeto: RIFTBORN — jogo de cartas colecionáveis multiplayer
 
 ## Fase atual
-**Nome oficial: RIFTBORN** ("Born from Chaos / Nascidos do Caos"; ADR 0006; marca ainda não verificada). Integrado o pacote RIFTBORN v1 (fontes em `docs/game-design/riftborn/`, catálogo de artes em `docs/art/riftborn-integracao.md`): 70 candidatos em 7 origens, só os 10 da Ordem do Eclipse aprovados para lançamento; 34 Full Arts aprovadas servidas, 7 em staging (inclui Zed — não publicar sem conferir a versão), triagem/pranchas nunca importadas. O combate ainda usa os 12 personagens e 6 origens do protótipo (nenhum corresponde aos candidatos; decisão R3 em `open-questions.md`).
-Sistemas implementados: motor de combate (`app/src/combat/`, ADR 0004) e economia/relicários/mercado (`app/src/economy/`, ADR 0005) executados por um **host local de demonstração** — **não é economia de produção**, não há servidor nem multiplayer online. Números **experimentais** (`r0.2.0-exp`, `econ-0.5.0-exp`; hipóteses em `docs/game-design/hipoteses-provisorias.md`). Continuam **proibidos** sem pedido do usuário: pagamentos reais, venda de relicários competitivos por dinheiro/premium, conversão premium→créditos, inventar atributos/habilidades de personagens, fórmulas de evolução/XP/treinamento, ranking e matchmaking, guerras territoriais em produção. Stack do cliente em ADR 0003 (proposto).
+**Nome oficial: RIFTBORN** ("Born from Chaos / Nascidos do Caos"; ADR 0006; marca ainda não verificada).
+- **Arte**
+  - Pacote v1 em `docs/game-design/riftborn/` e catálogo em `docs/art/riftborn-integracao.md`.
+  - Recortes **V2 provisórios** no catálogo central `app/src/config/assetCatalog.ts`: nunca ampliados nem apresentados como finais.
+  - Triagem e pranchas nunca importadas; Zed só depois de conferir a versão (R7).
+- **Combate r0.3.0-exp** (ADR 0007)
+  - Os 10 da **Ordem do Eclipse** são o elenco oficial jogável, com o bônus do Eclipse.
+  - Os 12 personagens e 6 origens do protótipo foram arquivados como **legado**, com os mesmos IDs, sem apagar histórico.
+  - Há 7 origens oficiais; só o Eclipse tem elenco.
+- **Relicários e efeitos de abertura** (ADR 0008): `RIFTBORN_CATALOG`, efeitos por raridade e apresentação exclusiva de Zed; o resultado é decidido antes da animação.
+- **Módulos meta 08–12** (ADR 0009, `app/src/meta/`, `meta-0.1.0-exp`): temporadas/eventos/votações/arquivo, progressão ilimitada e missões acumuláveis, escada ranqueada **de treino local vs NPC**, torneio, replays/espectador, passe e loja **só cosméticos com pagamentos desativados**, clãs (50 membros, cargos personalizados; territórios, guerras e alianças desligados).
+- **Execução**
+  - Tudo roda num **host local de demonstração**: **não é produção**, não há servidor nem multiplayer online.
+  - Números **experimentais** (`r0.3.0-exp`, `econ-0.5.0-exp`, `meta-0.1.0-exp`); hipóteses em `docs/game-design/hipoteses-provisorias.md`, perguntas em `open-questions.md`.
+- **Continuam proibidos sem pedido do usuário**
+  - pagamentos reais;
+  - venda de relicários competitivos por dinheiro ou premium;
+  - conversão premium→créditos;
+  - inventar atributos, habilidades ou lore de personagens;
+  - fórmulas de XP, maestria e treinamento de **unidades**;
+  - matchmaking e ranking **online**;
+  - guerras territoriais.
+- Stack do cliente em ADR 0003 (proposto).
 
 ## Visão
 Jogo de cartas colecionáveis multiplayer, interface em menus (sem mundo aberto), arquitetura modular.

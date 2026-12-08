@@ -62,7 +62,7 @@
   {
     "name": "pointer move drives tilt variable --ry",
     "pass": true,
-    "evidence": "5.72"
+    "evidence": "4.89"
   },
   {
     "name": "first visit seeds a demo deck",
@@ -115,12 +115,17 @@
     "evidence": ""
   },
   {
-    "name": "vote shows percentages",
+    "name": "vote refused below the minimum level",
     "pass": true,
     "evidence": ""
   },
   {
-    "name": "vote persists after reload",
+    "name": "vote shows local tally only",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "vote persists after reload (one vote)",
     "pass": true,
     "evidence": ""
   },

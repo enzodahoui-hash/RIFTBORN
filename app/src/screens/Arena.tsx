@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { recordFinishedMatch, type RankedEntry } from '@/meta-client/store';
 import { Btn, PageHead } from '@/ui/common';
 import { Card } from '@/cards/Card';
 import { ParticleCanvas, type ParticleHandle } from '@/cards/Particles';
@@ -116,7 +117,7 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
   const [banner, setBanner] = useState<{ text: string; side?: Side; tone?: string } | null>(null);
   const [finisher, setFinisher] = useState<{ origin: string; color: string } | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [reward, setReward] = useState<{ g: RewardGrant; fresh: boolean } | null>(null);
+  const [reward, setReward] = useState<{ g: RewardGrant; fresh: boolean; ranked?: RankedEntry | null } | null>(null);
   const [inspect, setInspect] = useState<Fighter | null>(null);
   const [histOpen, setHistOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
@@ -247,7 +248,8 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
     if (audit) {
       const g = computeRewards(audit, me, cfg.difficulty, false);
       const fresh = applyGrant(g);
-      setReward({ g, fresh });
+      const ranked = recordFinishedMatch(audit, me);
+      setReward({ g, fresh, ranked });
     }
     const r = resultText(after.result!, me);
     audio.sfx(r.tone === 'win' ? 'victory' : r.tone === 'loss' ? 'defeat' : 'reveal-3');
@@ -441,7 +443,7 @@ function InspectFighter({ f, onClose }: { f: Fighter; onClose: () => void }) {
   );
 }
 
-function ResultPanel({ v, reward, onExit, onAgain, onReplay }: { v: PlayerView; reward: { g: RewardGrant; fresh: boolean } | null; onExit: () => void; onAgain: () => void; onReplay: () => void }) {
+function ResultPanel({ v, reward, onExit, onAgain, onReplay }: { v: PlayerView; reward: { g: RewardGrant; fresh: boolean; ranked?: RankedEntry | null } | null; onExit: () => void; onAgain: () => void; onReplay: () => void }) {
   const r = resultText(v.result!, 'p1');
   const led = useStore(rewardsStore);
   return (
@@ -460,6 +462,7 @@ function ResultPanel({ v, reward, onExit, onAgain, onReplay }: { v: PlayerView; 
           <span class="label">Recompensas (valores demonstrativos)</span>
           <div class="row row--wrap"><span class="chip">+{reward.g.orgXp} XP da organização</span><span class="chip">+{reward.g.coins} moedas</span>{reward.g.fragments ? <span class="chip">+{reward.g.fragments} fragmento</span> : null}<span class="chip">XP por personagem usado: {Object.values(reward.g.charXp)[0] ?? 0}</span></div>
           <p class="small muted">{reward.fresh ? 'Creditado uma única vez neste dispositivo.' : 'Já creditado antes: nada foi duplicado.'} Total demo acumulado: {led.orgXp} XP · {led.coins} moedas. Não altera a economia real (inexistente).</p>
+          {reward.ranked && <p class="small" data-testid="ranked-delta">Escada de treino local: {reward.ranked.delta >= 0 ? '+' : ''}{reward.ranked.delta} pontos vs {reward.ranked.opp} → {reward.ranked.points}. <a href="#/ranking">Ver ranking</a> <span class="muted">(sem valor competitivo)</span></p>}
         </div>}
         <div class="row row--wrap">
           <Btn icon="refresh" onClick={onAgain}>Revanche</Btn>

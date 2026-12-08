@@ -16,6 +16,8 @@ export const ROUTES: RouteDef[] = [
   { key: 'campaign', label: 'Campanha', icon: 'campaign', nav: true, load: () => import('./screens/Campaign') },
   { key: 'missions', label: 'Missões', icon: 'missions', nav: true, load: () => import('./screens/Missions') },
   { key: 'ranking', label: 'Ranking', icon: 'ranking', nav: true, load: () => import('./screens/Ranking') },
+  { key: 'pass', label: 'Passe', icon: 'tag', nav: true, load: () => import('./screens/Pass') },
+  { key: 'clans', label: 'Clãs', icon: 'flag', nav: true, load: () => import('./screens/Clans') },
   { key: 'story', label: 'História', icon: 'story', nav: true, load: () => import('./screens/Story') },
   { key: 'profile', label: 'Perfil', icon: 'profile', nav: true, load: () => import('./screens/Profile') },
   { key: 'settings', label: 'Ajustes', icon: 'settings', nav: true, load: () => import('./screens/Settings') },
@@ -31,7 +33,6 @@ export const LAB_ENABLED = LAB;
  * feature flag later without touching the shell. See docs/game-design/architecture/frontend.md
  */
 export const RESERVED_MODULES = [
-  { key: 'clans', label: 'Clãs', note: 'Organizações coletivas, hierarquia e atividades.' },
   { key: 'alliances', label: 'Alianças', note: 'Pactos entre organizações.' },
   { key: 'territories', label: 'Territórios', note: 'Disputa e controle de regiões do mapa.' },
   { key: 'equipment', label: 'Equipamentos', note: 'Itens equipáveis em personagens.' },

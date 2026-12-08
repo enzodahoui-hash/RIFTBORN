@@ -15,7 +15,8 @@
     "sim": "node scripts/simulate.ts",
     "test:riftborn": "node --test 'tests/riftborn/*.test.ts'",
     "import:riftborn": "node scripts/import-riftborn.ts",
-    "import:riftborn-v2": "node scripts/import-riftborn-v2.ts"
+    "import:riftborn-v2": "node scripts/import-riftborn-v2.ts",
+    "test:meta": "node --test 'tests/meta/*.test.ts'"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
