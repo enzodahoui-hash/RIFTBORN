@@ -1,0 +1,152 @@
+[
+  {
+    "name": "first visit redirects to #/found",
+    "pass": true,
+    "evidence": "http://127.0.0.1:5173/#/found"
+  },
+  {
+    "name": "name <3 chars disables Continuar",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "intro shows chosen org name",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "founding persists profile (HUD name)",
+    "pass": true,
+    "evidence": "Casa Prisma"
+  },
+  {
+    "name": "12 navigation items reachable (desktop rail)",
+    "pass": true,
+    "evidence": "all"
+  },
+  {
+    "name": "collection filter by origin narrows list",
+    "pass": true,
+    "evidence": "36 -> 7"
+  },
+  {
+    "name": "empty state on no results",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "compare panel shows 2 copies",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "favorites filter shows 1",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "click card opens inspect",
+    "pass": true,
+    "evidence": "http://127.0.0.1:5173/#/inspect/u-o-exilado-0"
+  },
+  {
+    "name": "IV tab shows 3 bars",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "history tab lists owners",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "pointer move drives tilt variable --ry",
+    "pass": true,
+    "evidence": "5.72"
+  },
+  {
+    "name": "first visit seeds a demo deck",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "remove 2 cards from seeded deck",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "add card from pool",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "autofill reaches deck size 8",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "validity message present",
+    "pass": true,
+    "evidence": "Deck válido para a demonstração."
+  },
+  {
+    "name": "deck persists after reload",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "market modal opens",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "purchase requires explicit confirmation step",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "Escape closes modal",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "recruit shows a card result",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "vote shows percentages",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "vote persists after reload",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "settings reflect on <html> data attributes",
+    "pass": true,
+    "evidence": "{\"r\":\"true\",\"q\":\"low\",\"m\":\"off\"}"
+  },
+  {
+    "name": "high contrast attribute",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "combat lab events ran",
+    "pass": true,
+    "evidence": ""
+  },
+  {
+    "name": "keyboard focus reaches interactive element",
+    "pass": true,
+    "evidence": "{\"tag\":\"A\",\"outline\":\"solid 3px\",\"shadow\":false}"
+  },
+  {
+    "name": "zero console errors/warnings during all flows",
+    "pass": true,
+    "evidence": ""
+  }
+]

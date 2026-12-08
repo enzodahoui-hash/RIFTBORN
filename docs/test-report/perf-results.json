@@ -1,0 +1,322 @@
+[
+  {
+    "device": "desktop",
+    "quality": "low",
+    "route": "/",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 180
+  },
+  {
+    "device": "desktop",
+    "quality": "low",
+    "route": "/collection",
+    "fps": 58.7,
+    "p95ms": 16.7,
+    "frames": 176
+  },
+  {
+    "device": "desktop",
+    "quality": "low",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 181
+  },
+  {
+    "device": "desktop",
+    "quality": "low",
+    "route": "/battle",
+    "fps": 60,
+    "p95ms": 16.7,
+    "frames": 180
+  },
+  {
+    "device": "desktop",
+    "quality": "low",
+    "route": "/market",
+    "fps": 60,
+    "p95ms": 16.7,
+    "frames": 180
+  },
+  {
+    "device": "desktop",
+    "quality": "medium",
+    "route": "/",
+    "fps": 16.6,
+    "p95ms": 83.4,
+    "frames": 50
+  },
+  {
+    "device": "desktop",
+    "quality": "medium",
+    "route": "/collection",
+    "fps": 21.1,
+    "p95ms": 100.1,
+    "frames": 64
+  },
+  {
+    "device": "desktop",
+    "quality": "medium",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 17.5,
+    "p95ms": 83.4,
+    "frames": 53
+  },
+  {
+    "device": "desktop",
+    "quality": "medium",
+    "route": "/battle",
+    "fps": 14.2,
+    "p95ms": 116.6,
+    "frames": 43
+  },
+  {
+    "device": "desktop",
+    "quality": "medium",
+    "route": "/market",
+    "fps": 52.4,
+    "p95ms": 33.4,
+    "frames": 158
+  },
+  {
+    "device": "desktop",
+    "quality": "high",
+    "route": "/",
+    "fps": 15.3,
+    "p95ms": 100.1,
+    "frames": 46
+  },
+  {
+    "device": "desktop",
+    "quality": "high",
+    "route": "/collection",
+    "fps": 26.1,
+    "p95ms": 83.3,
+    "frames": 76
+  },
+  {
+    "device": "desktop",
+    "quality": "high",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 18,
+    "p95ms": 100,
+    "frames": 54
+  },
+  {
+    "device": "desktop",
+    "quality": "high",
+    "route": "/battle",
+    "fps": 13.9,
+    "p95ms": 99.9,
+    "frames": 42
+  },
+  {
+    "device": "desktop",
+    "quality": "high",
+    "route": "/market",
+    "fps": 56,
+    "p95ms": 33.3,
+    "frames": 167
+  },
+  {
+    "device": "desktop",
+    "quality": "ultra",
+    "route": "/",
+    "fps": 17,
+    "p95ms": 100,
+    "frames": 52
+  },
+  {
+    "device": "desktop",
+    "quality": "ultra",
+    "route": "/collection",
+    "fps": 15.5,
+    "p95ms": 100,
+    "frames": 46
+  },
+  {
+    "device": "desktop",
+    "quality": "ultra",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 22.1,
+    "p95ms": 83.4,
+    "frames": 67
+  },
+  {
+    "device": "desktop",
+    "quality": "ultra",
+    "route": "/battle",
+    "fps": 12.5,
+    "p95ms": 133.3,
+    "frames": 38
+  },
+  {
+    "device": "desktop",
+    "quality": "ultra",
+    "route": "/market",
+    "fps": 34.3,
+    "p95ms": 50,
+    "frames": 104
+  },
+  {
+    "device": "mobile",
+    "quality": "low",
+    "route": "/",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 180
+  },
+  {
+    "device": "mobile",
+    "quality": "low",
+    "route": "/collection",
+    "fps": 59.3,
+    "p95ms": 16.7,
+    "frames": 178
+  },
+  {
+    "device": "mobile",
+    "quality": "low",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 181
+  },
+  {
+    "device": "mobile",
+    "quality": "low",
+    "route": "/battle",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 180
+  },
+  {
+    "device": "mobile",
+    "quality": "low",
+    "route": "/market",
+    "fps": 60,
+    "p95ms": 16.7,
+    "frames": 180
+  },
+  {
+    "device": "mobile",
+    "quality": "medium",
+    "route": "/",
+    "fps": 31,
+    "p95ms": 50,
+    "frames": 93
+  },
+  {
+    "device": "mobile",
+    "quality": "medium",
+    "route": "/collection",
+    "fps": 59.7,
+    "p95ms": 16.8,
+    "frames": 179
+  },
+  {
+    "device": "mobile",
+    "quality": "medium",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 54,
+    "p95ms": 33.3,
+    "frames": 162
+  },
+  {
+    "device": "mobile",
+    "quality": "medium",
+    "route": "/battle",
+    "fps": 51,
+    "p95ms": 33.4,
+    "frames": 153
+  },
+  {
+    "device": "mobile",
+    "quality": "medium",
+    "route": "/market",
+    "fps": 60,
+    "p95ms": 16.7,
+    "frames": 180
+  },
+  {
+    "device": "mobile",
+    "quality": "high",
+    "route": "/",
+    "fps": 30.7,
+    "p95ms": 50,
+    "frames": 93
+  },
+  {
+    "device": "mobile",
+    "quality": "high",
+    "route": "/collection",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 180
+  },
+  {
+    "device": "mobile",
+    "quality": "high",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 57.3,
+    "p95ms": 16.8,
+    "frames": 172
+  },
+  {
+    "device": "mobile",
+    "quality": "high",
+    "route": "/battle",
+    "fps": 51.4,
+    "p95ms": 33.4,
+    "frames": 155
+  },
+  {
+    "device": "mobile",
+    "quality": "high",
+    "route": "/market",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 181
+  },
+  {
+    "device": "mobile",
+    "quality": "ultra",
+    "route": "/",
+    "fps": 25.7,
+    "p95ms": 66.7,
+    "frames": 77
+  },
+  {
+    "device": "mobile",
+    "quality": "ultra",
+    "route": "/collection",
+    "fps": 59.3,
+    "p95ms": 16.8,
+    "frames": 178
+  },
+  {
+    "device": "mobile",
+    "quality": "ultra",
+    "route": "/inspect/u-don-capone-0",
+    "fps": 54,
+    "p95ms": 33.3,
+    "frames": 162
+  },
+  {
+    "device": "mobile",
+    "quality": "ultra",
+    "route": "/battle",
+    "fps": 39.4,
+    "p95ms": 49.9,
+    "frames": 119
+  },
+  {
+    "device": "mobile",
+    "quality": "ultra",
+    "route": "/market",
+    "fps": 60,
+    "p95ms": 16.8,
+    "frames": 180
+  }
+]

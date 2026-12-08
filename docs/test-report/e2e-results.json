@@ -1,0 +1,749 @@
+[
+  {
+    "viewport": "desktop",
+    "route": "/",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-home.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/battle",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-battle.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/collection",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-collection.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/inspect/u-don-capone-0",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "input. 22x22"
+    ],
+    "unlabeled": [],
+    "shot": "desktop-inspect_u-don-capone-0.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/decks",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.slot__x 32x32"
+    ],
+    "unlabeled": [],
+    "shot": "desktop-decks.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/market",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-market.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/recruit",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-recruit.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/campaign",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-campaign.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/missions",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-missions.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/ranking",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-ranking.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/story",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-story.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/profile",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "desktop-profile.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/settings",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "desktop-settings.png"
+  },
+  {
+    "viewport": "desktop",
+    "route": "/lab",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "desktop-lab.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-home.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/battle",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-battle.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/collection",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-collection.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/inspect/u-don-capone-0",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "input. 22x22"
+    ],
+    "unlabeled": [],
+    "shot": "laptop-inspect_u-don-capone-0.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/decks",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.slot__x 32x32"
+    ],
+    "unlabeled": [],
+    "shot": "laptop-decks.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/market",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-market.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/recruit",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-recruit.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/campaign",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-campaign.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/missions",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-missions.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/ranking",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-ranking.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/story",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-story.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/profile",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "laptop-profile.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/settings",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "laptop-settings.png"
+  },
+  {
+    "viewport": "laptop",
+    "route": "/lab",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "laptop-lab.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-home.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/battle",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-battle.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/collection",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-collection.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/inspect/u-don-capone-0",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "input. 22x22"
+    ],
+    "unlabeled": [],
+    "shot": "tablet-inspect_u-don-capone-0.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/decks",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.slot__x 32x32"
+    ],
+    "unlabeled": [],
+    "shot": "tablet-decks.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/market",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-market.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/recruit",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-recruit.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/campaign",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-campaign.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/missions",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-missions.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/ranking",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-ranking.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/story",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-story.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/profile",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "tablet-profile.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/settings",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "tablet-settings.png"
+  },
+  {
+    "viewport": "tablet",
+    "route": "/lab",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "tablet-lab.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-home.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/battle",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-battle.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/collection",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-collection.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/inspect/u-don-capone-0",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "input. 22x22"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-inspect_u-don-capone-0.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/decks",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.slot__x 32x32"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-decks.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/market",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-market.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/recruit",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-recruit.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/campaign",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-campaign.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/missions",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-missions.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/ranking",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-ranking.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/story",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-story.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/profile",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-profile.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/settings",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-settings.png"
+  },
+  {
+    "viewport": "mobile",
+    "route": "/lab",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-lab.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-home.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/battle",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-battle.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/collection",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-collection.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/inspect/u-don-capone-0",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "input. 22x22"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-small-inspect_u-don-capone-0.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/decks",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.slot__x 32x32"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-small-decks.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/market",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-market.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/recruit",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-recruit.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/campaign",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-campaign.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/missions",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-missions.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/ranking",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-ranking.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/story",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-story.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/profile",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [],
+    "unlabeled": [],
+    "shot": "mobile-small-profile.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/settings",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-small-settings.png"
+  },
+  {
+    "viewport": "mobile-small",
+    "route": "/lab",
+    "consoleErrors": [],
+    "overflowX": false,
+    "clipped": [],
+    "small": [
+      "button.switch 52x28"
+    ],
+    "unlabeled": [],
+    "shot": "mobile-small-lab.png"
+  },
+  {
+    "perf": {
+      "arenaIdleFps": 29,
+      "arenaSequenceFps": 54,
+      "note": "headless Chromium, software GL, sandbox CPU"
+    }
+  }
+]
