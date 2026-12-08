@@ -2,7 +2,7 @@
   {
     "name": "first visit redirects to #/found",
     "pass": true,
-    "evidence": "http://127.0.0.1:5173/#/found"
+    "evidence": "http://127.0.0.1:5174/#/found"
   },
   {
     "name": "name <3 chars disables Continuar",
@@ -27,7 +27,7 @@
   {
     "name": "collection filter by origin narrows list",
     "pass": true,
-    "evidence": "36 -> 7"
+    "evidence": "39 -> 7"
   },
   {
     "name": "empty state on no results",
@@ -47,7 +47,7 @@
   {
     "name": "click card opens inspect",
     "pass": true,
-    "evidence": "http://127.0.0.1:5173/#/inspect/u-o-exilado-0"
+    "evidence": "http://127.0.0.1:5174/#/inspect/u-o-exilado-0"
   },
   {
     "name": "IV tab shows 3 bars",
@@ -75,19 +75,19 @@
     "evidence": ""
   },
   {
-    "name": "add card from pool",
+    "name": "add card from pool (duplicate characters are refused)",
     "pass": true,
     "evidence": ""
   },
   {
-    "name": "autofill reaches deck size 8",
+    "name": "autofill reaches deck size 8 within the arena star limit",
     "pass": true,
     "evidence": ""
   },
   {
     "name": "validity message present",
     "pass": true,
-    "evidence": "Deck válido para a demonstração."
+    "evidence": "Deck válido para a Arena Imperial."
   },
   {
     "name": "deck persists after reload",

@@ -2,6 +2,18 @@ import type { CardUnit, FinishId, OriginId, RarityId, SkinId } from '@/domain/ty
 import { CHAR_BY_ID, SKINS } from '@/demo/characters';
 import { PROVISIONAL } from '@/config/provisional';
 import { mulberry32 } from '@/lib/rng';
+import { RULESET } from '@/combat/content.ts';
+
+/** Origin bonus text (needs 2+ distinct characters of the origin among the 4 drawn cards). */
+export function originBonusText(origin: string) {
+  const b = RULESET.origins[origin as keyof typeof RULESET.origins];
+  return b ? `Bônus “${b.name}”: ${b.ability.text} Ativo com 2+ personagens distintos desta origem na mão sorteada. (valor provisório)` : 'Sem bônus definido.';
+}
+/** Player-facing ability list for a character, read from the active ruleset (single source of truth). */
+export function abilitiesOf(characterId: string) {
+  const d = RULESET.characters[characterId];
+  return d ? d.abilities.map(id => RULESET.abilities[id]).map(a => ({ id: a.id, name: a.name, text: a.chance !== undefined ? `${a.text}` : a.text, chance: a.chance })) : [];
+}
 
 /** View model consumed by <Card/>. UI never reads domain objects directly. */
 export interface CardView {
@@ -13,15 +25,16 @@ export interface CardView {
 }
 export const IV_LABELS = ['Potência', 'Impacto', 'Foco'] as const;
 
-/** PROVISIONAL derivation of demo stats. Not a rule. Lives here only so cards look plausible. */
+/** Base stats come from the versioned ruleset. IVs are shown but have NO combat effect yet (neutral contract, §20). */
 export function toCardView(u: CardUnit): CardView {
   const c = CHAR_BY_ID[u.characterId]; const sk = SKINS[u.cosmetic.skin];
-  const max = PROVISIONAL.ivMax;
+  const max = PROVISIONAL.ivMax; const d = RULESET.characters[c.id]; const abs = abilitiesOf(c.id);
   return {
     key: u.id, characterId: c.id, name: c.name, title: c.title, origin: c.origin, rarity: c.rarity,
-    skin: sk.id, skinName: sk.name, skinRarity: sk.rarity, stars: c.baseStars,
-    power: c.basePower + Math.round((u.iv.a / max) * 2) - 1, damage: c.baseDamage + Math.round((u.iv.b / max) * 2) - 1,
-    abilityName: c.ability.name, abilityText: c.ability.text, iv: u.iv,
+    skin: sk.id, skinName: sk.name, skinRarity: sk.rarity, stars: d?.stars ?? c.baseStars,
+    power: d?.power ?? c.basePower, damage: d?.damage ?? c.baseDamage,
+    abilityName: abs.length ? abs.map(a => a.name).join(' · ') : c.ability.name,
+    abilityText: abs.length ? abs.map(a => a.text).join(' ') : c.ability.text, iv: u.iv,
     ivPct: Math.round(((u.iv.a + u.iv.b + u.iv.c) / (max * 3)) * 100),
     finish: u.cosmetic.finish, variant: u.cosmetic.variant, patternSeed: u.cosmetic.patternSeed, serial: u.cosmetic.serial,
     edition: u.cosmetic.edition, season: u.cosmetic.season, limited: u.cosmetic.limited, demo: u.demo,

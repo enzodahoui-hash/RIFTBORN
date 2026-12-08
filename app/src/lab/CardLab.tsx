@@ -10,6 +10,7 @@ import { Icon } from '@/art/icons';
 import { createStore } from '@/state/store';
 import { toast } from '@/ui/toast';
 import CombatLab from './CombatLab';
+import BattleLab from './BattleLab';
 
 interface LabCfg {
   characterId: string; skin: SkinId; finish: FinishId; rarity: RarityId | 'auto'; variant: CardVariant; artVariant: 'A' | 'B' | 'C';
@@ -52,7 +53,7 @@ function useFps() {
 const VARIANTS: [CardVariant, string][] = [['compact', 'Coleção'], ['arena', 'Arena'], ['inspect', 'Inspeção'], ['market', 'Mercado'], ['cinematic', 'Cinemática'], ['deck', 'Deck']];
 
 export default function CardLab() {
-  const [tab, setTab] = useState<'card' | 'combat'>('card');
+  const [tab, setTab] = useState<'card' | 'combat' | 'battle'>(location.hash.includes('battle') ? 'battle' : 'card');
   const [a, setA] = useState<LabCfg>(DEFAULT);
   const [b, setB] = useState<LabCfg>({ ...DEFAULT, finish: 'obsidiana', characterId: 'nyx', skin: 'ascendida' });
   const [which, setWhich] = useState<'A' | 'B'>('A');
@@ -90,10 +91,10 @@ export default function CardLab() {
     <div class="screen lab">
       <div class="lab__head">
         <div><div class="eyebrow">Ferramenta interna · somente desenvolvimento</div><h1>Card <em>Lab</em></h1></div>
-        <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected={tab === 'card'} onClick={() => setTab('card')}>Cartas</button><button class="tab" role="tab" aria-selected={tab === 'combat'} onClick={() => setTab('combat')}>Efeitos de combate</button></div>
+        <div class="tabs" role="tablist"><button class="tab" role="tab" aria-selected={tab === 'card'} onClick={() => setTab('card')}>Cartas</button><button class="tab" role="tab" aria-selected={tab === 'combat'} onClick={() => setTab('combat')}>Efeitos de combate</button><button class="tab" role="tab" aria-selected={tab === 'battle'} onClick={() => setTab('battle')}>Battle Lab (motor)</button></div>
         <span class="chip" title="Quadros por segundo desta página"><Icon name="clock" size={16} /> {fps} fps</span>
       </div>
-      {tab === 'combat' ? <CombatLab /> : (
+      {tab === 'battle' ? <BattleLab /> : tab === 'combat' ? <CombatLab /> : (
         <div class="lab__grid">
           <aside class="lab__controls panel panel--flat">
             <div class="row row--wrap">

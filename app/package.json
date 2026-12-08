@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build",
     "build:lab": "VITE_ENABLE_LAB=true vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:combat": "node --test 'tests/combat/*.test.ts'",
+    "sim": "node scripts/simulate.ts"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

@@ -6,8 +6,8 @@ export const PROVISIONAL = {
   ivMax: 15, // per component, 3 components (demo)
   maxStars: 5,
   battleRounds: 4,
-  startLife: 12, // demo only for visual meters
-  startEnergy: 12,
+  startLife: 15, // mirrors MODES (combat/modes.ts); the engine reads modes, not this
+  startEnergy: 15,
   compareMax: 2,
   note: 'Valores provisórios: não são regras do jogo.',
 } as const;

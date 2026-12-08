@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Btn, DemoTag } from '@/ui/common';
 import { Card, type CardVariant } from '@/cards/Card';
-import { toCardView, IV_LABELS } from '@/cards/viewModel';
+import { toCardView, IV_LABELS, abilitiesOf, originBonusText } from '@/cards/viewModel';
 import { anyUnit } from '@/demo/world';
 import { DEMO_UNITS, charOf } from '@/demo/units';
 import { CHAR_BY_ID, SKINS } from '@/demo/characters';
@@ -41,7 +41,8 @@ export default function Inspect({ params }: { params: string[] }) {
         {tab === 'info' && <div class="stack">
           <dl class="kv">
             <dt>Poder</dt><dd class="num">{view.power}</dd><dt>Dano</dt><dd class="num">{view.damage}</dd><dt>Estrelas</dt><dd class="num">{'★'.repeat(view.stars)}</dd>
-            <dt>Habilidade</dt><dd><b>{c.ability.name}</b><br /><span class="small muted">{c.ability.text}</span></dd>
+            <dt>{abilitiesOf(c.id).length > 1 ? 'Habilidades' : 'Habilidade'}</dt><dd>{abilitiesOf(c.id).map(a => <div key={a.id}><b>{a.name}</b>{a.chance !== undefined && <span class="small"> · chance {Math.round(a.chance * 100)}%</span>}<br /><span class="small muted">{a.text}</span></div>)}</dd>
+            <dt>Origem</dt><dd><span class="small muted">{originBonusText(c.origin)}</span></dd>
             <dt>Acabamento</dt><dd>{fin.name} <span class="small muted">— {fin.blurb}</span></dd>
             <dt>Skin</dt><dd>{sk.name} <span class="small muted">({sr.name}) · {sk.season}</span></dd>
             <dt>Variante</dt><dd>{unit.cosmetic.variant}</dd>
@@ -52,7 +53,7 @@ export default function Inspect({ params }: { params: string[] }) {
           <p class="small">{c.lore}</p>
         </div>}
         {tab === 'iv' && <div class="stack">
-          <p class="small muted">Cada cópia tem valores individuais. O impacto competitivo é uma decisão em aberto. <DemoTag /></p>
+          <p class="small muted">Cada cópia tem valores individuais. Nesta versão os IVs não alteram o combate (contrato neutro); o impacto competitivo, pequeno, ainda será definido. <DemoTag /></p>
           {[unit.iv.a, unit.iv.b, unit.iv.c].map((v, i) => <div key={i} class="ivrow"><span>{IV_LABELS[i]}</span><div class="ivbar" role="img" aria-label={`${IV_LABELS[i]} ${v} de ${PROVISIONAL.ivMax}`}><i style={`--v:${(v / PROVISIONAL.ivMax) * 100}%`} /></div><b class="num">{v}/{PROVISIONAL.ivMax}</b></div>)}
           <div class="ivtotal"><span>Perfeição</span><b class="display">{view.ivPct}%</b></div>
         </div>}

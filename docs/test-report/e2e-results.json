@@ -721,9 +721,7 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [
-      "button.switch 52x28"
-    ],
+    "small": [],
     "unlabeled": [],
     "shot": "mobile-small-settings.png"
   },
@@ -741,9 +739,9 @@
   },
   {
     "perf": {
-      "arenaIdleFps": 29,
-      "arenaSequenceFps": 54,
-      "note": "headless Chromium, software GL, sandbox CPU"
+      "arenaIdleFps": 60,
+      "arenaRevealFps": 31,
+      "note": "headless Chromium, software GL, sandbox CPU; reveal of round 1 vs NPC"
     }
   }
 ]

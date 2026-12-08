@@ -39,8 +39,8 @@ const card = p.locator('.inspect__card .card'); const bb = await card.boundingBo
 const rx = await card.evaluate(e => getComputedStyle(e).getPropertyValue('--ry')); ok('pointer move drives tilt variable --ry', rx && Math.abs(parseFloat(rx)) > 0.5, rx);
 // 6. decks
 await p.goto(BASE + '/#/decks'); await p.waitForTimeout(700); ok('first visit seeds a demo deck', (await p.locator('.slot.has').count()) === 8); await p.locator('.slot__x').first().click(); await p.locator('.slot__x').first().click();
-ok('remove 2 cards from seeded deck', (await p.locator('.slot.has').count()) === 6); await p.locator('.pool__item:not(.is-used)').nth(0).click(); ok('add card from pool', (await p.locator('.slot.has').count()) === 7);
-await p.getByRole('button', { name: 'Preencher' }).click(); ok('autofill reaches deck size 8', (await p.locator('.slot.has').count()) === 8);
+ok('remove 2 cards from seeded deck', (await p.locator('.slot.has').count()) === 6); for (let i = 0; i < 20 && (await p.locator('.slot.has').count()) === 6; i++) await p.locator('.pool__item:not(.is-used)').nth(i).click(); ok('add card from pool (duplicate characters are refused)', (await p.locator('.slot.has').count()) === 7);
+await p.getByRole('button', { name: 'Completar' }).click(); ok('autofill reaches deck size 8 within the arena star limit', (await p.locator('.slot.has').count()) === 8);
 ok('validity message present', await p.locator('.validity').isVisible(), await p.locator('.validity').textContent());
 await p.reload(); await p.waitForTimeout(700); ok('deck persists after reload', (await p.locator('.slot.has').count()) === 8);
 // 7. market modal

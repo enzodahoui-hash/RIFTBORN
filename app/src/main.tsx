@@ -7,6 +7,7 @@ import './styles/base.css';
 import './styles/ui.css';
 import './styles/card.css';
 import './styles/screens.css';
+import './styles/battle.css';
 import { App } from './app';
 import { applyRootSettings } from './state/fx';
 

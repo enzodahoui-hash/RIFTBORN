@@ -1,7 +1,7 @@
 # Projeto: Jogo de cartas colecionáveis multiplayer (nome provisório)
 
 ## Fase atual
-**Etapa 01 (protótipo visual).** Por pedido explícito do usuário, existe um protótipo web em `app/` (ver `docs/game-design/etapa-01-entrega.md`). Regras de combate, economia, probabilidades e multiplayer continuam **proibidas** até o GDD; stack do cliente em ADR 0003 (proposto, aguardando aprovação).
+**Etapa 02 (motor de combate).** Por pedido explícito do usuário, o motor de combate foi implementado em `app/src/combat/` (núcleo puro) e integrado ao protótipo (`app/`): regras aprovadas em `docs/game-design/systems/combate.md`, decisão em ADR 0004, hipóteses não aprovadas em `docs/game-design/hipoteses-provisorias.md`. Números de conteúdo são **experimentais** (`r0.2.0-exp`). Continuam **proibidos** sem pedido do usuário: economia, preços, mercado, probabilidades de packs, fórmulas de IV/evolução/XP, ranking e matchmaking. Não há multiplayer online (só partida local contra NPC). Stack do cliente em ADR 0003 (proposto, aguardando aprovação).
 
 ## Visão
 Jogo de cartas colecionáveis multiplayer, interface em menus (sem mundo aberto), arquitetura modular.

@@ -56,8 +56,8 @@ export function makeUnit(c: CharacterDef, seed: number, index: number, forceFirs
   };
 }
 
-const DISCOVERED = new Set(['don-capone', 'madame-rouge', 'o-exilado', 'kenshi', 'nyx', 'mao-leve', 'dr-glitch', 'brutus', 'frangolino']);
-const COUNTS: Record<string, number> = { 'don-capone': 4, 'madame-rouge': 3, 'o-exilado': 2, 'kenshi': 5, 'nyx': 3, 'mao-leve': 6, 'dr-glitch': 4, 'brutus': 5, 'frangolino': 4 };
+const DISCOVERED = new Set(['don-capone', 'madame-rouge', 'o-exilado', 'kenshi', 'nyx', 'mao-leve', 'dr-glitch', 'brutus', 'frangolino', 'mk-09']);
+const COUNTS: Record<string, number> = { 'don-capone': 4, 'madame-rouge': 3, 'o-exilado': 2, 'kenshi': 5, 'nyx': 3, 'mao-leve': 6, 'dr-glitch': 4, 'brutus': 5, 'frangolino': 4, 'mk-09': 3 };
 
 function build(): CardUnit[] {
   const units: CardUnit[] = [];

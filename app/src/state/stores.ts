@@ -39,7 +39,7 @@ export interface Library { favorites: string[]; protectedIds: string[]; wishlist
 export const libraryStore = createStore<Library>('library', { favorites: [], protectedIds: [], wishlist: [], votes: {}, inspected: [] });
 
 export interface SavedDeck { id: string; name: string; slots: (string | null)[] }
-export interface Decks { decks: SavedDeck[]; activeId: string | null }
+export interface Decks { decks: SavedDeck[]; activeId: string | null; modeId?: string }
 export const decksStore = createStore<Decks>('decks', { decks: [], activeId: null });
 
 export const toggleIn = (list: string[], id: string) => (list.includes(id) ? list.filter(x => x !== id) : [...list, id]);

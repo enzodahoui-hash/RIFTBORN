@@ -1,0 +1,112 @@
+[
+ {
+  "name": "desktop: starter deck is legal in Arena Imperial (25★)",
+  "pass": true,
+  "evidence": "Deck válido para a Arena Imperial."
+ },
+ {
+  "name": "desktop: deck over the star limit is rejected (20★)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: intro shows opponent and bonuses",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: both hands have 4 cards",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: match reaches a result",
+  "pass": true,
+  "evidence": "Derrota after 4 rounds"
+ },
+ {
+  "name": "desktop: choice locks after confirm",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: reserve is shown",
+  "pass": true,
+  "evidence": "Mín. 1 · máx. 4 nesta rodada · reserva obrigatória 0 (1 por rodada restante)"
+ },
+ {
+  "name": "desktop: demo reward shown and granted once",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: seed revealed after the end",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: same seed → same hands",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "desktop: zero console errors",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: starter deck is legal in Arena Imperial (25★)",
+  "pass": true,
+  "evidence": "Deck válido para a Arena Imperial."
+ },
+ {
+  "name": "mobile: deck over the star limit is rejected (20★)",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: intro shows opponent and bonuses",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: both hands have 4 cards",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: match reaches a result",
+  "pass": true,
+  "evidence": "Derrota after 4 rounds"
+ },
+ {
+  "name": "mobile: choice locks after confirm",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: reserve is shown",
+  "pass": true,
+  "evidence": "Mín. 1 · máx. 4 nesta rodada · reserva obrigatória 0 (1 por rodada restante)"
+ },
+ {
+  "name": "mobile: demo reward shown and granted once",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: seed revealed after the end",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: same seed → same hands",
+  "pass": true,
+  "evidence": ""
+ },
+ {
+  "name": "mobile: zero console errors",
+  "pass": true,
+  "evidence": ""
+ }
+]

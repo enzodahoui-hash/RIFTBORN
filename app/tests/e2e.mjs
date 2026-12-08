@@ -54,9 +54,10 @@ for (const [vname, opts] of Object.entries(VIEWPORTS)) {
   await p.goto(BASE + '/#/found'); for (let i = 0; i < 5; i++) await p.getByRole('button', { name: /Continuar|Iniciar prólogo/ }).click();
   await p.getByRole('button', { name: /Abrir as portas/ }).click(); await p.goto(BASE + '/#/battle'); await p.waitForTimeout(800);
   const fps = await p.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));
-  const seq = p.getByRole('button', { name: 'Duelo demonstrativo' }).click();
+  await p.getByRole('button', { name: 'Iniciar partida' }).click(); await p.getByRole('button', { name: 'Começar' }).click();
+  await p.locator('.b-hand--me .b-card__btn').first().click(); const seq = p.getByRole('button', { name: 'Confirmar' }).click();
   const fpsPlaying = await p.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 4000) requestAnimationFrame(f); else res(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));
-  results.push({ perf: { arenaIdleFps: fps, arenaSequenceFps: fpsPlaying, note: 'headless Chromium, software GL, sandbox CPU' } });
+  results.push({ perf: { arenaIdleFps: fps, arenaRevealFps: fpsPlaying, note: 'headless Chromium, software GL, sandbox CPU; reveal of round 1 vs NPC' } });
 }
 await b.close();
 writeFileSync(OUT + 'e2e-results.json', JSON.stringify(results, null, 2));
