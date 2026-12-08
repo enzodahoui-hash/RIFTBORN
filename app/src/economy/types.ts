@@ -54,7 +54,7 @@ export interface RelicItem {
 }
 
 export type Reward =
-  | { t: 'unit'; unitId: string; characterId: string; rarity: CompRarity; perfect: boolean; zero: boolean; ivPct: number }
+  | { t: 'unit'; unitId: string; characterId: string; rarity: CompRarity; perfect: boolean; zero: boolean; ivPct: number; /** first unit of this character the player ever held (presentation only) */ isNew?: boolean }
   | { t: 'charFragments'; characterId: string; amount: number }
   | { t: 'essence'; amount: number }
   | { t: 'skinFragment'; itemId: string; defId: string }

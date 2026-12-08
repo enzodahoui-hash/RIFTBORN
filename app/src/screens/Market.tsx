@@ -270,7 +270,9 @@ function TradeRoom({ t }: { t: Trade }) {
 /* ---------------------------------------------------------------- history & reference prices */
 function HistoryTab() {
   const s = useEcon();
-  const [ch, setCh] = useState('kenshi'); const [band, setBand] = useState('');
+  // default: the launched character with the most units in this local universe (legacy characters are not listed)
+  const [ch, setCh] = useState(() => { const n = (id: string) => Object.values(s.units).filter((u) => u.characterId === id && !u.destroyed).length; return released().slice().sort((a, b) => n(b.id) - n(a.id))[0]?.id ?? ''; });
+  const [band, setBand] = useState('');
   const mine = s.sales.filter((x) => x.buyer === ME || x.seller === ME).slice().reverse();
   const buckets = [...new Set(s.sales.map((x) => x.bucket))].filter((b) => b.startsWith(`u|${ch}|`) && (!band || b.includes(`iv:${band}`)));
   const allBuckets = [...new Set(Object.values(s.units).filter((u) => u.characterId === ch && !u.destroyed).map((u) => bucketOf(s, ctx, { type: 'unit', id: u.id })))];

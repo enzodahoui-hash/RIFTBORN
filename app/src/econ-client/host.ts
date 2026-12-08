@@ -9,7 +9,7 @@
  */
 import { createState, balance } from '@/economy/ledger.ts';
 import { ECON_CONFIG } from '@/economy/tables.ts';
-import { DEMO_CATALOG } from '@/economy/catalog.ts';
+import { RIFTBORN_CATALOG } from '@/economy/catalog.ts';
 import { registerPlayer, grantRelic, openRelic, labGrant, type Ctx } from '@/economy/inventory.ts';
 import { createListing, createAuction, placeOrder, settleAuction, placeBid, minNextBid } from '@/economy/market.ts';
 import { EconError, type EconState, type Asset } from '@/economy/types.ts';
@@ -21,7 +21,7 @@ export const BOTS = [
   { id: 'bot-ferrugem', name: 'Ferrugem & Filhos (simulado)' },
   { id: 'bot-lume', name: 'Lume Antiquário (simulado)' },
 ];
-export const ctx: Ctx = { cfg: ECON_CONFIG, cat: DEMO_CATALOG };
+export const ctx: Ctx = { cfg: ECON_CONFIG, cat: RIFTBORN_CATALOG };
 const KEY = 'conclave.v0.econ';
 const SCHEMA = 2;
 
@@ -60,7 +60,8 @@ function botMarket(s: EconState, bot: string, i: number) {
   });
   const frag = Object.values(s.cosmetics).find((c) => c.owner === bot && !c.destroyed && !c.locks.length && c.kind === 'skinFragment' && c.provenance === 'free');
   if (frag) try { createListing(s, ctx, `bot:${bot}:lc:${frag.id}`, bot, { type: 'cosmetic', id: frag.id }, 80 + i * 15); } catch { /* ignore */ }
-  const want = ctx.cat.characters.filter((c) => c.status === 'lancado')[(i * 5) % 12];
+  const launched = ctx.cat.characters.filter((c) => c.status === 'lancado');
+  const want = launched[(i * 5) % launched.length];
   try { placeOrder(s, `bot:${bot}:o`, bot, { characterId: want.id, minIvPct: 40 }, Math.round(PRICE[want.rarity] * 0.9)); } catch { /* ignore */ }
 }
 

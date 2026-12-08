@@ -6,7 +6,8 @@
 import { useMemo, useState } from 'preact/hooks';
 import { Btn, PageHead, DemoTag } from '@/ui/common';
 import { ECON_CONFIG, oddsReport, transformOdds, validateConfig } from '@/economy/tables.ts';
-import { DEMO_CATALOG, ECON_ORIGINS, makeCatalog, scenario45 } from '@/economy/catalog.ts';
+import { DEMO_CATALOG, RIFTBORN_CATALOG, ECON_ORIGINS, makeCatalog, scenario45 } from '@/economy/catalog.ts';
+import { RevealPreview } from '@/econ-client/Opening';
 import { rollRecruitRelic, rollCosmeticRelic, rollIVs, isPerfect, type Draw } from '@/economy/generate.ts';
 import { runEconomySim, PROFILES, type Snapshot } from '@/economy/sim.ts';
 import { createState } from '@/economy/ledger.ts';
@@ -18,23 +19,23 @@ import { RARITY_PT, pctFmt, tierName, fmt } from '@/econ-client/view';
 import { patternFromSeed } from '@/cards/viewModel';
 
 const drawFrom = (seed: number): Draw => { let n = 0; return (range) => { const lim = Math.floor(0x100000000 / range) * range; for (;;) { const x = hash32(seed, n++); if (x < lim) return x % range; } }; };
-type Tab = 'recrutamento' | 'cosmetico' | 'card' | 'economia' | 'assets';
+type Tab = 'recrutamento' | 'cosmetico' | 'card' | 'economia' | 'assets' | 'revelacao';
 
 export default function EconLab() {
   const [tab, setTab] = useState<Tab>('recrutamento');
   return (
     <div class="screen econlab">
       <PageHead eyebrow="Ferramenta interna" title="Laboratórios" em="de economia" sub={`Estado isolado em memória (env 'dev'). Config ${ECON_CONFIG.version}. Problemas de validação: ${validateConfig(ECON_CONFIG).length}.`}><DemoTag>Somente desenvolvimento</DemoTag></PageHead>
-      <div class="tabs" role="tablist" style="margin-bottom:16px">{([['recrutamento', 'Recruitment Lab'], ['cosmetico', 'Cosmetic Lab'], ['card', 'Card Lab · escassez'], ['economia', 'Economy Lab'], ['assets', 'Catálogo de assets']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" class="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
-      {tab === 'recrutamento' && <RecruitLab />}{tab === 'cosmetico' && <CosmeticLab />}{tab === 'card' && <CardScarcityLab />}{tab === 'economia' && <EconomyLab />}{tab === 'assets' && <AssetsLab />}
+      <div class="tabs" role="tablist" style="margin-bottom:16px">{([['recrutamento', 'Recruitment Lab'], ['cosmetico', 'Cosmetic Lab'], ['card', 'Card Lab · escassez'], ['economia', 'Economy Lab'], ['revelacao', 'Efeitos de revelação'], ['assets', 'Catálogo de assets']] as [Tab, string][]).map(([k, l]) => <button key={k} role="tab" class="tab" aria-selected={tab === k} onClick={() => setTab(k)}>{l}</button>)}</div>
+      {tab === 'recrutamento' && <RecruitLab />}{tab === 'cosmetico' && <CosmeticLab />}{tab === 'card' && <CardScarcityLab />}{tab === 'economia' && <EconomyLab />}{tab === 'assets' && <AssetsLab />}{tab === 'revelacao' && <RevealPreview />}
     </div>
   );
 }
 
 function RecruitLab() {
-  const [tier, setTier] = useState<RelicTier>('raro'); const [region, setRegion] = useState(''); const [cat, setCat] = useState<'demo' | 'hip45'>('demo');
+  const [tier, setTier] = useState<RelicTier>('raro'); const [region, setRegion] = useState(''); const [cat, setCat] = useState<'riftborn' | 'demo' | 'hip45'>('riftborn');
   const [n, setN] = useState(2000); const [seed, setSeed] = useState(42);
-  const catalog = useMemo(() => cat === 'demo' ? DEMO_CATALOG : makeCatalog(scenario45(), 'cat-hip45'), [cat]);
+  const catalog = useMemo(() => cat === 'riftborn' ? RIFTBORN_CATALOG : cat === 'demo' ? DEMO_CATALOG : makeCatalog(scenario45(), 'cat-hip45'), [cat]);
   const odds = oddsReport(ECON_CONFIG, catalog, tier, region || undefined);
   const [run, setRun] = useState<null | { rar: Record<string, number>; perfect: number; units: number; items: Record<string, number> }>(null);
   const go = () => { const d = drawFrom(seed); const rar: Record<string, number> = {}; const items: Record<string, number> = {}; let perfect = 0, units = 0;
@@ -44,7 +45,7 @@ function RecruitLab() {
     <section class="panel panel--glass"><h2 class="panel__title">Tabela e chances por personagem</h2>
       <div class="filterbar"><select class="select" value={tier} onChange={(e) => setTier((e.target as HTMLSelectElement).value as RelicTier)} aria-label="Relicário">{RELIC_TIERS.map((t) => <option key={t} value={t}>{t}</option>)}</select>
         <select class="select" value={region} onChange={(e) => setRegion((e.target as HTMLSelectElement).value)} aria-label="Região"><option value="">Geral</option>{ECON_ORIGINS.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}</select>
-        <select class="select" value={cat} onChange={(e) => setCat((e.target as HTMLSelectElement).value as 'demo')} aria-label="Catálogo"><option value="demo">Demo (13)</option><option value="hip45">Hipotético (45)</option></select></div>
+        <select class="select" value={cat} onChange={(e) => setCat((e.target as HTMLSelectElement).value as 'demo')} aria-label="Catálogo"><option value="riftborn">RIFTBORN (10 lançados + legado)</option><option value="demo">Demo arquivado (13)</option><option value="hip45">Hipotético (45)</option></select></div>
       {odds.notes.map((x) => <p key={x} class="small">{x}</p>)}
       <table class="tbl"><thead><tr><th>Raridade</th><th class="num">Tabela</th><th class="num">Efetiva</th></tr></thead><tbody>{odds.rarity.map((r) => <tr key={r.rarity}><td>{RARITY_PT[r.rarity]}</td><td class="num">{r.tablePct}%</td><td class="num">{r.effectivePct.toFixed(3)}%</td></tr>)}</tbody></table>
       <div class="tbl-wrap" style="max-height:300px"><table class="tbl"><thead><tr><th>Personagem</th><th>Origem</th><th class="num">Por vaga</th></tr></thead><tbody>{odds.characters.sort((a, b) => b.perSlot - a.perSlot).map((c) => <tr key={c.characterId}><td>{c.name}</td><td>{c.origin}</td><td class="num">{pctFmt(c.perSlot, 4)}</td></tr>)}</tbody></table></div>

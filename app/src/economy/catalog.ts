@@ -10,8 +10,9 @@
  */
 import type { AestheticTier, CompRarity } from './types.ts';
 
-export type CharStatus = 'lancado' | 'nao-lancado' | 'expansao';
-export interface EconOrigin { id: string; name: string; status: 'atual-demo' | 'candidata'; note: string }
+/** 'legado' = archived prototype character: existing units stay valid/tradable, but it is never drawn nor crafted. */
+export type CharStatus = 'lancado' | 'nao-lancado' | 'expansao' | 'legado';
+export interface EconOrigin { id: string; name: string; status: 'atual-demo' | 'candidata' | 'oficial' | 'legado'; note: string }
 /** Seven candidate origins requested in Etapas 05/06 + the six origins that the current playable demo characters use. */
 export const ECON_ORIGINS: EconOrigin[] = [
   { id: 'vertice', name: 'Vértice', status: 'candidata', note: 'Origem candidata (sem personagens lançados neste repositório).' },
@@ -144,3 +145,22 @@ export function makeCatalog(characters: EconCharacter[], version: string): Catal
 }
 export const DEMO_CATALOG: Catalog = makeCatalog(DEMO_CHARACTERS, 'cat-demo-0.5.0');
 export const released = (cat: Catalog) => cat.characters.filter((c) => c.status === 'lancado');
+
+/* ================================================================== RIFTBORN catalog (cat-riftborn-0.6.0)
+ * Used by the local demo host since ruleset r0.3.0. The 10 Ordem do Eclipse characters are the launched, playable,
+ * drawable cast (all equal in-rarity weight: each rarity has a single Eclipse candidate pool, so H-E9 no longer applies).
+ * The 12 prototype characters are 'legado': old units remain valid and tradable; never drawn, never crafted.
+ * DEMO_CATALOG above stays as the archived catalog (old tests and the econ simulation baseline use it).
+ */
+export const ECLIPSE_ECON: EconCharacter[] = [
+  ['zed', 'Zed', 'mitico'], ['kaori', 'Kaori', 'lendario'], ['renji', 'Renji', 'lendario'], ['mestre-shigure', 'Mestre Shigure', 'lendario'],
+  ['oniro', 'Oniro', 'epico'], ['kuro-hana', 'Kuro Hana', 'epico'], ['rin', 'Rin', 'raro'], ['jin', 'Jin', 'raro'],
+  ['karasu', 'Karasu', 'incomum'], ['taro', 'Taro', 'comum'],
+].map(([id, name, rarity]) => ({ id, name, origin: 'ordem-do-eclipse', rarity: rarity as CompRarity, status: 'lancado' as const, weight: 1, playable: true }));
+export const LEGACY_ECON: EconCharacter[] = DEMO_CHARACTERS.filter((c) => c.id !== 'zed')
+  .map((c) => ({ ...c, status: 'legado' as const, note: 'Protótipo arquivado (conteúdo legado de desenvolvimento): não é sorteado nem fabricado.' }));
+export const RIFTBORN_ORIGINS: EconOrigin[] = ECON_ORIGINS.map((o) => o.id === 'ordem-do-eclipse'
+  ? { ...o, status: 'oficial', note: 'Ilha das Sombras. 10 personagens lançados (r0.3.0).' }
+  : o.status === 'atual-demo' ? { ...o, status: 'legado', note: 'Origem do protótipo arquivada como legado.' }
+  : { ...o, status: 'oficial', note: 'Origem oficial ainda sem personagens lançados.' });
+export const RIFTBORN_CATALOG: Catalog = makeCatalog([...ECLIPSE_ECON, ...LEGACY_ECON], 'cat-riftborn-0.6.0');

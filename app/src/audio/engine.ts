@@ -8,12 +8,12 @@ import { settingsStore } from '@/state/stores';
  */
 export type SfxName =
   | 'hover' | 'click' | 'nav' | 'back' | 'select' | 'deselect' | 'energy' | 'reveal-1' | 'reveal-2' | 'reveal-3' | 'reveal-4' | 'reveal-5' | 'reveal-6'
-  | 'impact' | 'ability' | 'block' | 'fury' | 'ko' | 'victory' | 'defeat' | 'whoosh' | 'enter' | 'coin';
+  | 'impact' | 'ability' | 'block' | 'fury' | 'ko' | 'victory' | 'defeat' | 'whoosh' | 'enter' | 'coin' | 'bell';
 export type MusicName = 'menu' | 'combat';
 
 const CAPTIONS: Partial<Record<SfxName, string>> = {
   impact: '[impacto]', ability: '[habilidade ativada]', block: '[bloqueio metálico]', fury: '[rugido de fúria]', ko: '[nocaute]', victory: '[fanfarra de vitória]', defeat: '[tema de derrota]',
-  energy: '[energia carregando]', 'reveal-5': '[revelação lendária]', 'reveal-6': '[revelação mítica]', enter: '[carta entra em cena]',
+  bell: '[badalada]', energy: '[energia carregando]', 'reveal-5': '[revelação lendária]', 'reveal-6': '[revelação mítica]', enter: '[carta entra em cena]',
 };
 type CaptionFn = (text: string) => void;
 let captionSink: CaptionFn | null = null;
@@ -103,6 +103,8 @@ class AudioEngine {
       case 'ko': this.tone({ f: 300, f2: 40, dur: 0.9, type: 'sawtooth', gain: 0.18, lp: 900 }); this.burst({ dur: 0.7, lp: 2000, sweepTo: 100, gain: 0.25 }); break;
       case 'coin': this.tone({ f: 1318, dur: 0.08, type: 'square', gain: 0.07 }); this.tone({ f: 1760, dur: 0.18, type: 'square', gain: 0.07, at: 0.07 }); break;
       case 'victory': [523, 659, 784, 1047, 1318].forEach((f, i) => { this.tone({ f, dur: 0.5, type: 'triangle', gain: 0.18, at: i * 0.12 }); this.tone({ f: f / 2, dur: 0.5, type: 'sine', gain: 0.1, at: i * 0.12 }); }); break;
+      // bell toll (original synthesis): inharmonic partials with long decay
+      case 'bell': [[110, 0.32], [264, 0.16], [330, 0.1], [431, 0.07], [598, 0.05]].forEach(([f, g]) => this.tone({ f, dur: 2.6, type: 'sine', gain: g, lp: 3000 })); break;
       case 'defeat': [392, 349, 311, 262].forEach((f, i) => this.tone({ f, dur: 0.6, type: 'triangle', gain: 0.16, at: i * 0.2, lp: 1200 })); break;
       default: {
         if (name.startsWith('reveal-')) {

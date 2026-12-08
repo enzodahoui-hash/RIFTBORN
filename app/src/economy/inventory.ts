@@ -41,13 +41,17 @@ function createCosmetic(s: EconState, owner: PlayerId, kind: CosmeticKind, defId
 const essenceAsset = (prov: Provenance): Asset => (prov === 'premium' ? 'essence-premium' : 'essence');
 
 /** Turns generated specs into owned value. Units, fragments and resources go to separate, non-interchangeable stores. */
+/** Did the player ever hold a unit of this character (owned now, sold, traded or discarded)? Presentation flag only. */
+const everHeld = (s: EconState, player: PlayerId, characterId: string) => Object.values(s.units).some((u) => u.characterId === characterId && u.owners.some((o) => o.player === player));
+
 function materialize(s: EconState, ctx: Ctx, player: PlayerId, specs: RewardSpec[], opKey: string, source: AcqSource, prov: Provenance, ref: { relicId?: string; tableVersion?: string }): Reward[] {
   const out: Reward[] = [];
   for (const sp of specs) {
     switch (sp.t) {
       case 'unit': {
+        const isNew = !everHeld(s, player, sp.characterId);
         const u = createUnit(s, ctx, player, sp, source, ref);
-        out.push({ t: 'unit', unitId: u.id, characterId: u.characterId, rarity: sp.rarity, perfect: isPerfect(u.iv), zero: isZero(u.iv), ivPct: ivPct(u.iv) });
+        out.push({ t: 'unit', unitId: u.id, characterId: u.characterId, rarity: sp.rarity, perfect: isPerfect(u.iv), zero: isZero(u.iv), ivPct: ivPct(u.iv), isNew });
         break;
       }
       case 'charFragments': mint(s, opKey, player, `charFrag:${sp.characterId}`, sp.amount, 'fragmentos de personagem'); out.push(sp); break;
@@ -145,8 +149,9 @@ export function craftUnitFromFragments(s: EconState, ctx: Ctx, opKey: string, pl
     if (c.status !== 'lancado') throw new EconError('NOT_RELEASED');
     burn(d, opKey, player, `charFrag:${c.id}`, ctx.cfg.fragmentsToUnit[c.rarity], 'fragmentos → personagem');
     const iv = rollIVs(D(d), 'craft');
+    const isNew = !everHeld(d, player, c.id);
     const u = createUnit(d, ctx, player, { t: 'unit', characterId: c.id, rarity: c.rarity, iv, finishId: 'original', patternSeed: draw(d, 0x7fffffff, 'craft:pattern') }, 'fragmentos', { tableVersion: ctx.cfg.version });
-    return { t: 'unit', unitId: u.id, characterId: c.id, rarity: c.rarity, perfect: isPerfect(iv), zero: isZero(iv), ivPct: ivPct(iv) } as Reward;
+    return { t: 'unit', unitId: u.id, characterId: c.id, rarity: c.rarity, perfect: isPerfect(iv), zero: isZero(iv), ivPct: ivPct(iv), isNew } as Reward;
   });
 }
 

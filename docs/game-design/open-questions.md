@@ -42,6 +42,7 @@ O pacote resolveu Q2 e Q3 em parte (70 candidatos, 7 origens com 10 cada, 10 da 
 | R12 | Ajuste de números do Eclipse após a simulação r0.3.0 (Kaori 94,3% e Zed 90,9% de vitória de rodada; Kaori investe em média só 1,57 de energia) | Valores aprovados mantidos; experimental | Nada alterado. Todos os números são configuráveis em `src/combat/content.ts` (ADR 0007) |
 | R13 | "Juramento (proteção de dano)": interpretado como "o dano de Renji não pode ser reduzido", incluindo a redução de dano recebido do adversário | Interpretação documentada | Implementado e testado; reverter = 1 condição em `resolve.ts` |
 | R14 | Títulos e biografias dos 10 personagens do Eclipse não vêm no pacote | Pendente | Cartas mostram "biografia pendente" |
+| R15 | Com só 10 personagens lançados, cada raridade tem 1–3 nomes: Zed (único mítico) sai em 46,86% dos Relicários Eclipse e 0,10% do Comum. Reduzir o peso de Zed ou a fatia mítica do Eclipse? | Experimental | Mantida a tabela `econ-0.5.0-exp`; chances exibidas por personagem. ADR 0008 |
 
 ## Decisões econômicas pendentes (configuráveis até aprovação)
 Probabilidades definitivas, preços de Relicários, taxas, custos de essência, pesos e raridade mínima da transformação, política para skin repetida, valores de descarte, nomes da escala estética, regras de monetização e de moeda premium.

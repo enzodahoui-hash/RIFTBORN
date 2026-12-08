@@ -3,7 +3,7 @@ import { Btn, Modal, Switch } from '@/ui/common';
 import { Icon } from '@/art/icons';
 import { toast } from '@/ui/toast';
 import { audio } from '@/audio/engine';
-import { ECON_ORIGINS } from '@/economy/catalog.ts';
+import { RIFTBORN_ORIGINS } from '@/economy/catalog.ts';
 import { regionAvailability } from '@/economy/tables.ts';
 import { buyRelic, grantRelic, openRelic, craftEclipseRelic, type OpenResult } from '@/economy/inventory.ts';
 import { RELIC_TIERS, type RelicTier, type RelicItem, type AcqSource } from '@/economy/types.ts';
@@ -94,7 +94,7 @@ export default function Relics() {
           {feat.kind === 'recrutamento' && feat.tier !== 'eclipse' && (
             <label class="field"><span class="label">Versão regional (aquisição direcionada — favorece a origem, não exclui outras)</span>
               <select class="select" value={region} onChange={(e) => setRegion((e.target as HTMLSelectElement).value)}>
-                <option value="">Geral</option>{ECON_ORIGINS.map((o) => <option key={o.id} value={o.id} disabled={!regionAvailability(ctx.cat, o.id).ok}>{o.name}{o.status === 'candidata' ? ' (candidata)' : ''}{!regionAvailability(ctx.cat, o.id).ok ? ' — sem personagens lançados' : ''}</option>)}
+                <option value="">Geral</option>{RIFTBORN_ORIGINS.filter((o) => o.status !== 'legado').map((o) => <option key={o.id} value={o.id} disabled={!regionAvailability(ctx.cat, o.id).ok}>{o.name}{!regionAvailability(ctx.cat, o.id).ok ? ' — sem personagens lançados' : ''}</option>)}
               </select>{region && <RegionNote region={region} />}</label>)}
           <div class="row row--wrap">
             {ownedFeat.length > 0 && <Btn class="btn--cta" icon="relic" onClick={() => open(ownedFeat[0])}>Abrir 1</Btn>}
