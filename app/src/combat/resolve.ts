@@ -168,7 +168,7 @@ export function resolveRound(inp: RoundInput): RoundOutcome {
     const baseAttack = power * (me.invested + 1);
     const flat = affecting('attack', side);
     const pct = affecting('attackPct', side).reduce((t, x) => t + x.amount, 0) + f.ivMods.attackPct;
-    if (f.ivMods.attackFlat || f.ivMods.attackPct) log({ stat: 'attack', side, amount: f.ivMods.attackFlat, source: 'ability', sourceId: 'iv', sourceName: `IV (${f.ivMods.source === 'test' ? 'valor de teste' : 'neutro'})`, note: f.ivMods.attackPct ? `${f.ivMods.attackPct}%` : undefined });
+    if (f.ivMods.attackFlat || f.ivMods.attackPct) log({ stat: 'attack', side, amount: f.ivMods.attackFlat, source: 'ability', sourceId: 'iv', sourceName: `IV (${f.ivMods.source === 'test' ? 'valor de teste' : f.ivMods.source === 'iv' ? 'IV e nível da unidade' : 'neutro'})`, note: f.ivMods.attackPct ? `${f.ivMods.attackPct}%` : undefined });
     const withFlat = bounded(baseAttack, flat) + f.ivMods.attackFlat;
     // rounding rule: percentages applied once, result FLOORED (documented)
     const attack = Math.max(0, Math.floor(withFlat * (1 + pct / 100)));

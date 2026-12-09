@@ -17,7 +17,7 @@ const TABLE: [string, number, number, number, string][] = [
 ];
 
 test('r0.3.0: the 10 Eclipse characters match the approved table (stars, power, damage, rarity) and are official', () => {
-  assert.equal(R.id, 'r0.4.0-exp');
+  assert.equal(R.id, 'r0.5.0-exp');
   for (const [id, stars, power, damage, rarity] of TABLE) {
     const c = R.characters[id];
     assert.ok(c, id);
@@ -40,7 +40,7 @@ test('migration: legacy cast archived with the SAME ids and numbers; r0.2.0 kept
   const eclipseIds = new Set(ECLIPSE_CHARACTERS.map(c => c.id));
   for (const id of Object.keys(RULESET_R020.characters)) assert.ok(!eclipseIds.has(id), `colisão ${id}`);
   for (const id of Object.keys(RULESET_R020.abilities)) assert.deepEqual(R.abilities[id], RULESET_R020.abilities[id], `habilidade legada alterada: ${id}`);
-  assert.deepEqual(Object.keys(RULESETS).sort(), ['r0.2.0-exp', 'r0.3.0-exp', 'r0.4.0-exp']);
+  assert.deepEqual(Object.keys(RULESETS).sort(), ['r0.2.0-exp', 'r0.3.0-exp', 'r0.4.0-exp', 'r0.5.0-exp']);
   assert.ok(Object.isFrozen(R.characters.zed) && Object.isFrozen(RULESET_R020.characters.kenshi));
 });
 
@@ -149,17 +149,17 @@ test('Rin −2 opposing power (min 3); Jin +5 attack; Karasu +1 energy on loss; 
 });
 
 /* --------------------------------------------------------------- Eclipse bonus */
-test('Eclipse bonus: needs ≥2 DISTINCT Eclipse characters among the 4 drawn; −8 opposing attack, minimum 5; only on Eclipse cards', () => {
+test('Eclipse bonus (V5 −6): needs ≥2 DISTINCT Eclipse characters among the 4 drawn; −6 opposing attack, minimum 5; only on Eclipse cards', () => {
   const one = computeOrigins([F('jin'), F('kenshi', { slot: 1 }), F('brutus', { slot: 2 }), F('nyx', { slot: 3 })], R);
   assert.equal(one.find(o => o.origin === 'ordem-do-eclipse')!.active, false);
   const hand = [F('jin'), F('rin', { slot: 1 }), F('kenshi', { slot: 2 }), F('brutus', { slot: 3 })];
   const two = computeOrigins(hand, R);
   assert.equal(two.find(o => o.origin === 'ordem-do-eclipse')!.active, true);
-  // Jin (Eclipse) fighting: opponent attack 6×2=12 → 4 ... floored at 5? 12−8=4 < 5 → 5
-  let o = vs(hand[0], plain('nyx', 6, 3, []), 1, 1, { hand });
+  // Jin (Eclipse) fighting: opponent attack 5×2=10 → 10−6=4 < 5 → 5 (minimum)
+  let o = vs(hand[0], plain('nyx', 5, 3, []), 1, 1, { hand });
   assert.equal(o.calc.p2.attack, 5);
   o = vs(hand[0], plain('nyx', 6, 3, []), 1, 3, { hand });
-  assert.equal(o.calc.p2.attack, 24 - 8);
+  assert.equal(o.calc.p2.attack, 24 - 6);
   // opponent already below 5 stays (minimum never raises)
   o = vs(hand[0], plain('nyx', 2, 3, []), 1, 1, { hand });
   assert.equal(o.calc.p2.attack, 4);
@@ -210,6 +210,17 @@ test('headless matches with the new ruleset: NPC decks valid, deterministic repl
     assert.deepEqual(s1.rounds.map(r => [r.winner, r.damage]), s2.rounds.map(r => [r.winner, r.damage]));
     assert.ok(s1.rounds.length <= 4);
     for (const r of s1.rounds) for (const sd of ['p1', 'p2'] as Side[]) { assert.ok(r.lifeAfter[sd] >= 0); assert.ok(r.energyAfter[sd] >= 0); }
-    assert.equal(s1.rulesetId, 'r0.4.0-exp');
+    assert.equal(s1.rulesetId, 'r0.5.0-exp');
   }
+});
+
+test('V5: r0.4.0 keeps Eclipse −8 for replays; IV/level curve only in r0.5.0 and bounded (+3% IV, +1% level)', async () => {
+  const { ivModsFor } = await import('../../src/combat/rules.ts');
+  const old = RULESETS['r0.4.0-exp'];
+  assert.equal((old.origins['ordem-do-eclipse']!.ability.effects[0] as { amount: number }).amount, -8);
+  assert.equal(ivModsFor(old, { forca: 15, impacto: 15, tecnica: 15 }, 5).attackPct, 0);
+  assert.equal(ivModsFor(R, { forca: 15, impacto: 15, tecnica: 15 }, 5).attackPct, 4);
+  assert.equal(ivModsFor(R, { forca: 0, impacto: 0, tecnica: 0 }, 1).attackPct, 0);
+  assert.equal(ivModsFor(R, { forca: 15, impacto: 0, tecnica: 0 }, 1).attackPct, 1.5);
+  assert.equal(ivModsFor(R, { forca: 99, impacto: -3, tecnica: 15 }, 99).attackPct, 1.5 + 0.75 + 1);
 });

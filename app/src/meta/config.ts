@@ -11,9 +11,13 @@ export const META_CONFIG = {
   /* 09 — progression */
   progression: {
     // XP to go from level L to L+1: fast at first, then slows (§09.12). Unlimited levels (§09.11).
-    curve: { base: 120, exponent: 0.75 },
+    // V5 §2: XP for next level = 100 + 40×(n−1) + 5×(n−1)². Unlimited; no combat power.
+    curve: { a: 100, b: 40, c: 5 },
     prestigeEvery: 10,
-    rewards: { creditsPerLevel: 40, creditsStepEvery: 5, creditsStep: 10, relicEvery: { comum: 5, raro: 10, lendario: 25 } },
+    // V5 §2: 100 credits per level; comum relic every 5 levels; raro every 10 (replaces the comum).
+    rewards: { creditsPerLevel: 100, creditsStepEvery: 0, creditsStep: 0, relicEvery: { comum: 5, raro: 10 } as Record<string, number> },
+    /** V5 §2: organisation XP per legit match (win/draw/loss). */
+    matchXp: { win: 40, draw: 25, loss: 15 },
     unlocks: [                                      // features/regions only — never direct power (§09.13)
       { level: 1, id: 'arena', label: 'Arena de Duelo' },
       { level: 2, id: 'missoes', label: 'Missões' },

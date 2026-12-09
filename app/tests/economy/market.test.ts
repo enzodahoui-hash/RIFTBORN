@@ -18,7 +18,7 @@ function fresh() {
   return s;
 }
 let k = 0;
-const unit = (s: EconState, who: string, ch = 'kenshi') => { labGrant(s, `f${++k}`, who, `charFrag:${ch}`, 50); return (craftUnitFromFragments(s, ctx, `cu${k}`, who, ch) as { unitId: string }).unitId; };
+const unit = (s: EconState, who: string, ch = 'kenshi') => { labGrant(s, `f${++k}`, who, `charFrag:${ch}`, ECON_CONFIG.fragmentsToUnit[ctx.cat.characters.find((c) => c.id === ch)!.rarity]); return (craftUnitFromFragments(s, ctx, `cu${k}`, who, ch) as { unitId: string }).unitId; };
 const total = (s: EconState) => Object.values(s.balances).reduce((a, b) => a + (b.credits ?? 0), 0);
 
 test('buy now: credits move with fee burned; item transfers; history recorded; no self-buy', () => {

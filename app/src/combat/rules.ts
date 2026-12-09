@@ -6,6 +6,18 @@ import { drawInt } from './rng.ts';
 /** IV rules are NOT designed yet (brief §18/§31). The engine uses neutral modifiers unless a value is
  *  injected explicitly by the Battle Lab and marked source:'test'. */
 export const NEUTRAL_IV: IvModifiers = Object.freeze({ attackPct: 0, attackFlat: 0, damage: 0, source: 'neutral' });
+/**
+ * V5 §2 (r0.5.0-exp): attack multiplier from a unit's IVs (0–15 each) and level (1–5). Força ≤ +1,5%, Impacto ≤ +0,75%,
+ * Técnica ≤ +0,75%, level +0,25% per level above 1 (≤ +1%). Applied once after the base attack and floored by the engine.
+ * Rulesets without `ivCurve` keep IVs neutral (replays never change).
+ */
+export function ivModsFor(r: Ruleset, iv: { forca: number; impacto: number; tecnica: number } | undefined, level = 1): IvModifiers {
+  if (r.ivCurve !== 'v5-alpha' || !iv) return NEUTRAL_IV;
+  const c = (x: number) => Math.max(0, Math.min(15, Math.floor(x))) / 15;
+  const lv = Math.max(0, Math.min(4, Math.floor(level) - 1));
+  const pct = 1.5 * c(iv.forca) + 0.75 * c(iv.impacto) + 0.75 * c(iv.tecnica) + 0.25 * lv;
+  return { attackPct: Math.round(pct * 10000) / 10000, attackFlat: 0, damage: 0, source: 'iv' };
+}
 export const NEUTRAL_TRAINING: TrainingModifiers = Object.freeze({ power: 0, damage: 0, level: 0, source: 'neutral' });
 
 /* =========================================================== deck validation (§3) */

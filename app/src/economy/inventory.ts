@@ -168,7 +168,7 @@ export function openRelic(s: EconState, ctx: Ctx, opKey: string, player: PlayerI
     if (r.opened) throw new EconError('ALREADY_OPENED', 'relicário já aberto');
     const from = d.rngCounter;
     const specs = r.kind === 'recrutamento'
-      ? rollRecruitRelic(D(d), ctx.cfg, ctx.cat, r.tier as RelicTier, r.region)
+      ? (() => { const pl = d.players[player]; const pity = { count: pl?.pityRare ?? 0 }; const out = rollRecruitRelic(D(d), ctx.cfg, ctx.cat, r.tier as RelicTier, r.region, pity); if (pl) pl.pityRare = pity.count; return out; })()
       : rollCosmeticRelic(D(d), ctx.cfg, ctx.cat, r.tier as CosmeticRelicTier);
     const rewards = materialize(d, ctx, player, specs, opKey, 'relicario', r.provenance, { relicId: r.id, tableVersion: ctx.cfg.version });
     r.opened = { at: d.now, opKey, tableVersion: ctx.cfg.version, rewards };
@@ -197,17 +197,21 @@ export function craftUnitFromFragments(s: EconState, ctx: Ctx, opKey: string, pl
  * ⇒ at most once (reconnect, retry, replay). Losses never cost anything. Mastery is cosmetic and never changes combat.
  */
 export type MatchKind = 'npc' | 'casual' | 'ranqueada';
-export function grantMatchReward(s: EconState, ctx: Ctx, player: PlayerId, matchId: string, kind: MatchKind, result: 'win' | 'draw' | 'loss', unitIds: string[], payCredits = true) {
+export function grantMatchReward(s: EconState, ctx: Ctx, player: PlayerId, matchId: string, kind: MatchKind, result: 'win' | 'draw' | 'loss', unitIds: string[], payCredits = true, roundsPlayed = 0, dailyWinBonus = false) {
   const key = `match:${matchId}:${player}`;
-  return op(s, key, fp('matchReward', player, matchId, kind, result, [...unitIds].sort(), payCredits), 'match.reward', player, (d) => {
+  return op(s, key, fp('matchReward', player, matchId, kind, result, [...unitIds].sort(), payCredits, roundsPlayed, dailyWinBonus), 'match.reward', player, (d) => {
     requirePlayer(d, player);
     const table = ctx.cfg.matchRewards[kind];
     if (!table || !(result in table)) throw new EconError('BAD_INPUT', 'resultado');
     if (unitIds.length > 4 || new Set(unitIds).size !== unitIds.length) throw new EconError('BAD_INPUT', 'unidades');
-    const credits = payCredits ? table[result] : 0;
-    if (credits > 0) mint(d, key, player, 'credits', credits, `partida ${kind} (${result})`);
+    const bonus = dailyWinBonus && result === 'win' ? ctx.cfg.firstWinDailyBonus : 0;
+    const credits = (payCredits ? table[result] : 0) + bonus;
+    if (credits > 0) mint(d, key, player, 'credits', credits, `partida ${kind} (${result})${bonus ? ' + 1ª vitória do dia' : ''}`);
     const UP = ctx.cfg.unitProgress;
-    const gain = result === 'win' ? UP.xpWin : result === 'draw' ? UP.xpDraw : UP.xpLoss;
+    if (!Number.isInteger(roundsPlayed) || roundsPlayed < 0 || roundsPlayed > 4) throw new EconError('BAD_INPUT', 'rodadas');
+    // V5 §2: 30/20/12 + 2 per round actually played (max 8); legit PvP ×1,25 rounded.
+    const base = (result === 'win' ? UP.xpWin : result === 'draw' ? UP.xpDraw : UP.xpLoss) + Math.min(UP.maxRoundBonus, UP.perRound * roundsPlayed);
+    const gain = Math.round(kind === 'npc' ? base : base * UP.pvpMult);
     const units = unitIds.map((id) => {
       const u = d.units[id];
       if (!u || u.owner !== player || u.destroyed) throw new EconError('NOT_OWNER', id);
@@ -216,11 +220,20 @@ export function grantMatchReward(s: EconState, ctx: Ctx, player: PlayerId, match
       let lv = 1; UP.levelXp.forEach((t, i) => { if (u.xp! >= t) lv = i + 1; });
       u.level = Math.min(UP.maxLevel, lv);
       const top = UP.levelXp[UP.maxLevel - 1];
-      u.mastery = u.xp >= top ? Math.floor((u.xp - top) / UP.masteryXp) : 0;
+      u.mastery = u.xp >= top ? Math.floor((u.xp - top) / UP.masteryXp) + 1 : 0;   // V5: mastery ≥1 once level 5
       if (u.level !== before) u.history.push({ at: d.now, kind: 'nivel', text: `Nível ${before} → ${u.level}`, ref: matchId });
       return { unitId: id, xp: u.xp, level: u.level, mastery: u.mastery, leveledUp: u.level > before };
     });
-    return { matchId, kind, result, credits, units };
+    return { matchId, kind, result, credits, bonus, xp: gain, units };
+  });
+}
+
+/** V5: tutorial completion reward — one relic, once per account (derived key). */
+export function grantTutorialRelic(s: EconState, ctx: Ctx, player: PlayerId): RelicItem {
+  return op(s, `tutorial:${player}`, fp('tutorial', player), 'relic.tutorial', player, (d) => {
+    requirePlayer(d, player);
+    const r: RelicItem = { id: newId(d, 'r'), kind: 'recrutamento', tier: ctx.cfg.tutorialRelic, owner: player, source: 'inicial', provenance: 'free', createdAt: d.now };
+    d.relics[r.id] = r; return r;
   });
 }
 
@@ -228,6 +241,8 @@ export function grantMatchReward(s: EconState, ctx: Ctx, player: PlayerId, match
 export function grantStarterPack(s: EconState, ctx: Ctx, player: PlayerId): Reward[] {
   return op(s, `starter:${player}`, fp('starter', player), 'unit.starter', player, (d) => {
     requirePlayer(d, player);
+    if (ctx.cfg.starterCredits > 0) mint(d, `starter:${player}`, player, 'credits', ctx.cfg.starterCredits, 'carteira inicial');
+    ctx.cfg.starterRelics.forEach((tier) => { const r: RelicItem = { id: newId(d, 'r'), kind: 'recrutamento', tier, owner: player, source: 'inicial', provenance: 'free', createdAt: d.now }; d.relics[r.id] = r; });
     return ctx.cfg.starterCharacters.map((id) => {
       const c = charDef(ctx, id);
       if (c.rarity === 'mitico') throw new EconError('MYTHIC_RESTRICTED', 'mítico não pode ser inicial');
@@ -386,6 +401,7 @@ export function discardUnit(s: EconState, ctx: Ctx, opKey: string, player: Playe
     if (u.owner !== player) throw new EconError('NOT_OWNER');
     if (u.locks.includes('protected')) throw new EconError('PROTECTED', 'remova a proteção antes');
     if (u.locks.length) throw new EconError('LOCKED', u.locks.join(','));
+    if ((u.rarity ?? charDef(ctx, u.characterId).rarity) === 'mitico') throw new EconError('MYTHIC_RESTRICTED', 'míticos não são descartáveis na Alpha');
     const why = discardNeedsAck(ctx, u);
     if (why.length && ack !== u.id) throw new EconError('NEEDS_ACK', why.join(', '));
     const v = discardValue(ctx, u, to);

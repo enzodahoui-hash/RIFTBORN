@@ -25,9 +25,12 @@ export const ivPct = (iv: IVs) => Math.round(((iv.forca + iv.impacto + iv.tecnic
 export const isPerfect = (iv: IVs) => iv.forca === 15 && iv.impacto === 15 && iv.tecnica === 15;
 export const isZero = (iv: IVs) => iv.forca === 0 && iv.impacto === 0 && iv.tecnica === 0;
 
-export function drawCharacter(draw: Draw, cfg: EconConfig, cat: Catalog, tier: RelicTier, region: string | undefined, ctx: string): EconCharacter {
+const RARE_PLUS: CompRarity[] = ['raro', 'epico', 'lendario'];
+export function drawCharacter(draw: Draw, cfg: EconConfig, cat: Catalog, tier: RelicTier, region: string | undefined, ctx: string, pity = false): EconCharacter {
   const { byR, avail, table } = stageTables(cfg, cat, tier, region);
-  const r = pickWeighted<CompRarity>(draw, avail.map((x) => [x, table[x]]), `${ctx}:rarity`);
+  let r = pickWeighted<CompRarity>(draw, avail.map((x) => [x, table[x]]), `${ctx}:rarity`);
+  // V5 pity: a comum/incomum result is rerolled among raro/épico/lendário only (mythic keeps its natural chance; never promoted).
+  if (pity && (r === 'comum' || r === 'incomum')) { const ok = avail.filter((x) => RARE_PLUS.includes(x)); if (ok.length) r = pickWeighted<CompRarity>(draw, ok.map((x) => [x, table[x]]), `${ctx}:pity`); }
   const list = byR.get(r)!;
   return pickWeighted(draw, list.map((x) => [x.c, x.w]), `${ctx}:character`);
 }
@@ -50,14 +53,22 @@ export function makeUnitSpec(draw: Draw, c: EconCharacter, ctx: string): RewardS
 }
 
 /** Contents of a recruitment relic. Character slots come FIRST (guarantee ≥1 full unit by construction). */
-export function rollRecruitRelic(draw: Draw, cfg: EconConfig, cat: Catalog, tier: RelicTier, region?: string): RewardSpec[] {
+/** `pity` (optional, mutated): character slots since the last raro+ for this player (V5 §3). */
+export function rollRecruitRelic(draw: Draw, cfg: EconConfig, cat: Catalog, tier: RelicTier, region?: string, pity?: { count: number }): RewardSpec[] {
   const t = cfg.relics[tier], it = cfg.items[tier];
   const out: RewardSpec[] = [];
-  for (let i = 0; i < t.characters; i++) out.push(makeUnitSpec(draw, drawCharacter(draw, cfg, cat, tier, region, `char${i}`), `char${i}`));
+  for (let i = 0; i < t.characters; i++) {
+    const forced = !!pity && pity.count >= cfg.pityRareAfter;
+    const c = drawCharacter(draw, cfg, cat, tier, region, `char${i}`, forced);
+    if (pity) pity.count = c.rarity === 'comum' || c.rarity === 'incomum' ? pity.count + 1 : 0;
+    out.push(makeUnitSpec(draw, c, `char${i}`));
+  }
   for (let i = 0; i < t.items; i++) {
-    const k = pickWeighted(draw, Object.entries(it.weights) as [keyof typeof it.weights, number][], `item${i}:kind`);
+    const k = pickWeighted(draw, (Object.entries(it.weights) as [string, number][]).filter(([, w]) => w > 0), `item${i}:kind`);
     if (k === 'charFragments') out.push({ t: 'charFragments', characterId: drawCharacter(draw, cfg, cat, tier, region, `item${i}:frag`).id, amount: rangeInt(draw, it.charFragments, `item${i}:amt`) });
     else if (k === 'credits') out.push({ t: 'credits', amount: rangeInt(draw, it.credits, `item${i}:amt`) });
+    else if (k === 'essence') out.push({ t: 'essence', amount: rangeInt(draw, it.essence ?? [5, 15], `item${i}:amt`) });
+    else if (k === 'skinFragment') { const pool = drawableSkins(cat); out.push(pool.length ? { t: 'skinFragment', skinId: pickSkin(draw, pool, cfg.skinTierWeights, `item${i}:skin`).id } : { t: 'credits', amount: rangeInt(draw, it.credits, `item${i}:amt`) }); }
     else out.push({ t: 'relicFragments', key: 'eclipse', amount: 1 });
   }
   return out;

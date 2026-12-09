@@ -121,7 +121,9 @@ test('partida NPC no servidor: visão redigida, ação validada, liquidação ú
     const inv = (await call('GET', '/api/me', undefined, a.token)).json.inventory;
     const deck = legalDeck(inv.units);
     let v = (await call('POST', '/api/match/npc', { deck, difficulty: 'facil' }, a.token)).json;
-    assert.equal(v.me, 'p1'); assert.ok(['selecting', 'waiting'].includes(v.status), v.status);
+    assert.equal(v.me, 'p1'); assert.equal(v.status, 'intro', 'servidor espera a apresentação do cliente');
+    v = (await call('POST', `/api/match/${v.matchId}/ready`, {}, a.token)).json;
+    assert.ok(['selecting', 'waiting'].includes(v.status), v.status);
     assert.equal(v.seed, undefined, 'semente nunca revelada antes do fim');
     const credits0 = inv.credits;
     // client-supplied side/attack fields are ignored; wrong round rejected
@@ -132,6 +134,7 @@ test('partida NPC no servidor: visão redigida, ação validada, liquidação ú
       const energy = v.bounds.min;
       const r = await call('POST', `/api/match/${v.matchId}/action`, { round: v.round, slot, energy, actionId: `a-${v.round}`, side: 'p2', attack: 999 }, a.token);
       assert.equal(r.status, 200, JSON.stringify(r.json)); v = r.json;
+      if (!['ko', 'finished'].includes(v.status)) v = (await call('POST', `/api/match/${v.matchId}/ready`, {}, a.token)).json;
     }
     assert.ok(['ko', 'finished'].includes(v.status));
     assert.ok(typeof v.seed === 'number', 'semente revelada no fim para auditoria');
@@ -161,6 +164,8 @@ test('PvP: fila por habilidade, escolha do oponente nunca vaza antes da revelaç
     assert.equal(m.status, 'matched');
     const id = m.matchId;
     const credits = { a: (await call('GET', '/api/me', undefined, a.token)).json.inventory.credits, b: (await call('GET', '/api/me', undefined, b.token)).json.inventory.credits };
+    await call('POST', `/api/match/${id}/ready`, {}, a.token);
+    await call('POST', `/api/match/${id}/ready`, {}, b.token);
     let va = (await call('GET', `/api/match/${id}`, undefined, a.token)).json;
     // A locks a secret choice; B's view shows only "confirmed", never A's slot/energy
     const act = await call('POST', `/api/match/${id}/action`, { round: va.round, slot: 0, energy: 3, actionId: 'r1' }, a.token);
@@ -251,7 +256,7 @@ test('cronômetro do servidor: jogador ausente recebe jogada automática mínima
     app.world.onboard(acc.id, 'rui');
     const deck = legalDeck(app.world.myInventory(acc.id).units);
     let v = app.matches.startNpc(acc.id, deck, 'normal');
-    for (let i = 0; i < 6 && !['ko', 'finished'].includes(v.status); i++) { now += 31_000; app.matches.tick(); v = app.matches.view(acc.id, v.matchId); }
+    for (let i = 0; i < 20 && !['ko', 'finished'].includes(v.status); i++) { now += 31_000; app.matches.tick(); v = app.matches.view(acc.id, v.matchId); }
     assert.ok(['ko', 'finished'].includes(v.status), v.status);
     assert.ok(v.players.p1.autoActions >= 1);
     assert.equal((db.prepare('SELECT settled FROM matches WHERE id = ?').get(v.matchId) as { settled: number }).settled, 1);
@@ -277,6 +282,7 @@ test('anti-farm: desistir de partida NPC não paga nada; teto diário de crédit
       let v = app.matches.startNpc(acc.id, deck, 'facil');
       const before = credits();
       for (let r = 0; r < 6 && !['ko', 'finished'].includes(v.status); r++) {
+        v = app.matches.ready(acc.id, v.matchId);
         const slot = v.players.p1.hand.findIndex((f) => !f.used);
         v = app.matches.act(acc.id, v.matchId, { round: v.round, slot, energy: v.bounds.min, actionId: `x${r}` });
       }
@@ -286,7 +292,67 @@ test('anti-farm: desistir de partida NPC não paga nada; teto diário de crédit
     assert.ok(paid <= ECON_CONFIG.npcDailyCreditMatches, `pagas ${paid}`);
     now += 24 * 3600_000;
     let v = app.matches.startNpc(acc.id, deck, 'facil'); const before = credits();
-    for (let r = 0; r < 6 && !['ko', 'finished'].includes(v.status); r++) { const slot = v.players.p1.hand.findIndex((f) => !f.used); v = app.matches.act(acc.id, v.matchId, { round: v.round, slot, energy: v.bounds.min, actionId: `y${r}` }); }
+    for (let r = 0; r < 6 && !['ko', 'finished'].includes(v.status); r++) { v = app.matches.ready(acc.id, v.matchId); const slot = v.players.p1.hand.findIndex((f) => !f.used); v = app.matches.act(acc.id, v.matchId, { round: v.round, slot, energy: v.bounds.min, actionId: `y${r}` }); }
     assert.ok(credits() > before, 'teto reinicia no dia seguinte (UTC)');
   } finally { app.stop(); db.close(); }
+});
+
+test('V5: réplica do cliente é redigida; carteira inicial 600 + relicário; venda remove unidade do deck; troca entre contas', async () => {
+  const { app, call, close } = await boot();
+  try {
+    const a = await reg(call, 'tais'); const b = await reg(call, 'ugo');
+    const st = (await call('GET', '/api/state', undefined, a.token)).json.state;
+    assert.equal(st.seed, 0); assert.deepEqual(st.rngLog, []); assert.deepEqual(st.processed, {});
+    assert.deepEqual(Object.keys(st.balances), [`p:${a.account.id}`], 'só o próprio saldo');
+    assert.equal(st.balances[`p:${a.account.id}`].credits, 600);
+    assert.equal(Object.values(st.relics).length, 1);
+    assert.ok(Object.values(st.units).every((u: any) => u.owner === a.account.id));
+    // deck with a unit, then sell it → it disappears from the deck on read
+    const units = Object.values(st.units) as any[];
+    const deck = legalDeck(units);
+    await call('PUT', '/api/decks', { decks: [{ id: 'd1', name: 'D1', unitIds: deck }] }, a.token);
+    const sold = units.find((u) => u.id === deck[0])!;
+    const l = await call('POST', '/api/cmd', { name: 'market.list', idemKey: 'v5-list-0001', input: { item: { type: 'unit', id: sold.id }, price: 9 } }, a.token);
+    assert.equal(l.json.code, 'BAD_INPUT', 'preço mínimo 10');
+    const l2 = await call('POST', '/api/cmd', { name: 'market.list', idemKey: 'v5-list-0002', input: { item: { type: 'unit', id: sold.id }, price: 50 } }, a.token);
+    assert.equal(l2.json.ok, true);
+    assert.equal((await call('GET', '/api/decks', undefined, a.token)).json.decks[0].report.ok, false, 'unidade anunciada não pode jogar');
+    const buy = await call('POST', '/api/cmd', { name: 'market.buyNow', idemKey: 'v5-buy-0001', input: { listingId: l2.json.value.id, expectedPrice: 50 } }, b.token);
+    assert.equal(buy.json.ok, true, JSON.stringify(buy.json));
+    const d = (await call('GET', '/api/decks', undefined, a.token)).json.decks[0];
+    assert.equal(d.unitIds.length, 7); assert.ok(!d.unitIds.includes(sold.id));
+    assert.ok(Object.values(buy.json.state.units).some((u: any) => u.id === sold.id && u.owner === b.account.id));
+    // direct trade a ↔ b
+    const t = await call('POST', '/api/cmd', { name: 'trade.open', idemKey: 'v5-trade-0001', input: { withPlayer: b.account.id } }, a.token);
+    assert.equal(t.json.ok, true, JSON.stringify(t.json));
+    const ua = units.find((u) => u.id === deck[1])!.id; const ub = Object.values((await call('GET', '/api/state', undefined, b.token)).json.state.units).find((u: any) => u.id !== sold.id) as any;
+    await call('POST', '/api/cmd', { name: 'trade.offer', idemKey: 'v5-off-a-001', input: { tradeId: t.json.value.id, units: [ua] } }, a.token);
+    const ob = await call('POST', '/api/cmd', { name: 'trade.offer', idemKey: 'v5-off-b-001', input: { tradeId: t.json.value.id, units: [ub.id] } }, b.token);
+    const ver = ob.json.value.version ?? ob.json.state.trades[t.json.value.id].version;
+    await call('POST', '/api/cmd', { name: 'trade.confirm', idemKey: 'v5-cf-a-001', input: { tradeId: t.json.value.id, version: ver } }, a.token);
+    const cb = await call('POST', '/api/cmd', { name: 'trade.confirm', idemKey: 'v5-cf-b-001', input: { tradeId: t.json.value.id, version: ver } }, b.token);
+    assert.equal(cb.json.ok, true, JSON.stringify(cb.json));
+    assert.equal(app.world.state.units[ua].owner, b.account.id); assert.equal(app.world.state.units[ub.id].owner, a.account.id);
+    assert.deepEqual(fullInvariants(app.world.state), []);
+  } finally { await close(); }
+});
+
+test('V5: tutorial concede 1 relicário comum uma única vez; liquidação devolvida ao cliente', async () => {
+  const { app, call, close } = await boot();
+  try {
+    const a = await reg(call, 'vera');
+    const deck = legalDeck(app.world.myInventory(a.account.id).units);
+    for (let k = 0; k < 2; k++) {
+      let v = (await call('POST', '/api/match/npc', { deck, difficulty: 'facil' }, a.token)).json;
+      for (let r = 0; r < 8 && !['ko', 'finished'].includes(v.status); r++) {
+        v = (await call('POST', `/api/match/${v.matchId}/ready`, {}, a.token)).json;
+        if (['ko', 'finished'].includes(v.status)) break;
+        v = (await call('POST', `/api/match/${v.matchId}/action`, { round: v.round, slot: v.players.p1.hand.findIndex((f: any) => !f.used), energy: v.bounds.min, actionId: `t${k}${r}` }, a.token)).json;
+      }
+      const st = (await call('GET', `/api/match/${v.matchId}/settlement`, undefined, a.token)).json.settlement;
+      assert.ok(st && st.unitXp >= 12 && st.orgXp >= 15, JSON.stringify(st));
+      if (k === 0) assert.ok(st.tutorialRelic); else assert.equal(st.tutorialRelic, undefined);
+    }
+    assert.equal(app.world.myInventory(a.account.id).relics.length, 2, 'inicial + tutorial');
+  } finally { await close(); }
 });

@@ -116,6 +116,8 @@ export interface Ruleset {
   origins: Partial<Record<OriginId, OriginBonusDef>>;
   synergies: SynergyDef[];
   changelog: string[];
+  /** IV/level → attack multiplier curve; absent ⇒ IVs neutral (older rulesets). */
+  ivCurve?: 'v5-alpha';
 }
 
 /* ------------------------------------------------------------------ arenas / modes */
@@ -146,7 +148,7 @@ export interface ModeConfig {
 /* ------------------------------------------------------------------ IV / training contracts */
 
 /** Contract for the (not yet designed) IV system. The engine only knows these hooks. */
-export interface IvModifiers { attackPct: number; attackFlat: number; damage: number; source: 'neutral' | 'test' }
+export interface IvModifiers { attackPct: number; attackFlat: number; damage: number; source: 'neutral' | 'test' | 'iv' }
 /** Contract for training/evolution (not yet designed). Permanent, applied to "base" stats. */
 export interface TrainingModifiers { power: number; damage: number; level: number; source: 'neutral' | 'test' }
 

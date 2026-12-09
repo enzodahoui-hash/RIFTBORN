@@ -52,11 +52,11 @@ test('Eclipse region valid; legacy regions refused; legacy craft refused; an exi
   assert.equal(regionAvailability(RIFTBORN_CATALOG, 'ordem-do-eclipse').count, 10);
   assert.equal(regionAvailability(RIFTBORN_CATALOG, 'sindicato').ok, false);
   const s = fresh();
-  labGrant(s, 'f', 'ana', 'charFrag:kenshi', 500);
+  labGrant(s, 'f', 'ana', 'charFrag:kenshi', 100_000);
   assert.equal(code(() => craftUnitFromFragments(s, ctx, 'c', 'ana', 'kenshi')), 'NOT_RELEASED');
   // a unit minted under the archived catalog keeps working under the new one (no destructive migration)
   const old = fresh(6);
-  labGrant(old, 'f2', 'ana', 'charFrag:kenshi', 100);
+  labGrant(old, 'f2', 'ana', 'charFrag:kenshi', 100_000);
   const u = craftUnitFromFragments(old, { cfg: ECON_CONFIG, cat: DEMO_CATALOG }, 'c2', 'ana', 'kenshi') as Extract<Reward, { t: 'unit' }>;
   const l = createListing(old, ctx, 'l', 'ana', { type: 'unit', id: u.unitId }, 100);
   assert.equal(l.status, 'open');

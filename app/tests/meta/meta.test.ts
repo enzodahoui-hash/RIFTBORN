@@ -49,9 +49,9 @@ test('narrative: personal choice is fixed except in archive replay; unique rewar
 });
 
 /* ---------------- 09 progression / missions */
-test('progression: curve is monotonic and sub-linear; levelFromXp inverts totalXpForLevel; unlimited', () => {
+test('progression: V5 curve 100+40(n-1)+5(n-1)², monotonic; levelFromXp inverts totalXpForLevel; unlimited', () => {
   for (let l = 1; l < 300; l++) assert.ok(xpToNext(l + 1) >= xpToNext(l));
-  assert.ok(xpToNext(100) / xpToNext(10) < 10);
+  assert.equal(xpToNext(1), 100); assert.equal(xpToNext(2), 145); assert.equal(xpToNext(11), 100 + 400 + 500);
   for (const l of [1, 2, 7, 25, 120, 500]) { const i = levelFromXp(totalXpForLevel(l)); assert.equal(i.level, l); assert.equal(i.xpInLevel, 0); }
   assert.equal(levelFromXp(totalXpForLevel(5) - 1).level, 4);
   assert.equal(levelFromXp(-50).level, 1);
@@ -59,8 +59,8 @@ test('progression: curve is monotonic and sub-linear; levelFromXp inverts totalX
 });
 test('progression: level rewards have stable idempotency keys and are listed once', () => {
   const r = rewardForLevel(10);
-  assert.equal(r.key, 'prog:level:10'); assert.deepEqual(r.relics, ['comum', 'raro']); assert.equal(r.prestigeTitle, 'Prestígio 1');
-  assert.equal(rewardForLevel(25).relics.includes('lendario'), true);
+  assert.equal(r.key, 'prog:level:10'); assert.deepEqual(r.relics, ['raro'], 'V5: raro replaces comum'); assert.equal(r.prestigeTitle, 'Prestígio 1');
+  assert.deepEqual(rewardForLevel(25).relics, ['comum']); assert.equal(rewardForLevel(7).credits, 100);
   const p = pendingLevelRewards(6, ['prog:level:3']);
   assert.deepEqual(p.map((x) => x.level), [2, 4, 5, 6]);
   assert.equal(new Set(p.map((x) => x.key)).size, p.length);

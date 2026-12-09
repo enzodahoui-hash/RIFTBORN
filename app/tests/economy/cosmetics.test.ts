@@ -90,13 +90,13 @@ test('skins can be kept without the character; equip only on compatible owned un
   const s = fresh();
   const skin = labPremiumCosmetic(s, ctx, 'p', 'ana', 'kenshi:sobrevivente'); // premium path just to obtain a known skin
   assert.equal(Object.values(s.units).filter((u) => u.owner === 'ana').length, 0);
-  labGrant(s, 'f', 'ana', 'charFrag:kenshi', 100);
+  labGrant(s, 'f', 'ana', 'charFrag:kenshi', 100_000);
   const u1 = craftUnitFromFragments(s, ctx, 'c1', 'ana', 'kenshi') as { unitId: string };
   const u2 = craftUnitFromFragments(s, ctx, 'c2', 'ana', 'kenshi') as { unitId: string };
   equipSkin(s, ctx, 'e1', 'ana', u1.unitId, skin.id);
   equipSkin(s, ctx, 'e2', 'ana', u2.unitId, skin.id); // moves, never duplicates
   assert.equal(s.units[u1.unitId].equippedSkin, undefined); assert.equal(s.units[u2.unitId].equippedSkin, skin.id);
-  labGrant(s, 'f2', 'ana', 'charFrag:mao-leve', 20);
+  labGrant(s, 'f2', 'ana', 'charFrag:mao-leve', 100_000);
   const u3 = craftUnitFromFragments(s, ctx, 'c3', 'ana', 'mao-leve') as { unitId: string };
   assert.equal(code(() => equipSkin(s, ctx, 'e3', 'ana', u3.unitId, skin.id)), 'BAD_INPUT');
   assert.deepEqual(fullInvariants(s), []);
@@ -104,7 +104,7 @@ test('skins can be kept without the character; equip only on compatible owned un
 
 test('selling a unit does not carry its equipped normal skin; bound editions travel with the unit', () => {
   const s = fresh();
-  labGrant(s, 'f', 'ana', 'charFrag:kenshi', 100); labGrant(s, 'cr', 'beto', 'credits', 10000);
+  labGrant(s, 'f', 'ana', 'charFrag:kenshi', 100_000); labGrant(s, 'cr', 'beto', 'credits', 10000);
   const u = craftUnitFromFragments(s, ctx, 'c1', 'ana', 'kenshi') as { unitId: string };
   const u2 = craftUnitFromFragments(s, ctx, 'c2', 'ana', 'kenshi') as { unitId: string };
   const [f1, f2, f3] = fragments(s, 'ana', 3); const sk = transformFragments(s, ctx, 'tr', 'ana', [f1, f2, f3]);
@@ -125,7 +125,7 @@ test('selling a unit does not carry its equipped normal skin; bound editions tra
 
 test('numbered edition: cap is never exceeded; serials unique', () => {
   const s = fresh();
-  labGrant(s, 'f', 'ana', 'charFrag:mao-leve', 20 * 102);
+  labGrant(s, 'f', 'ana', 'charFrag:mao-leve', 1000 * 102);
   const cap = DEMO_CATALOG.editions.find((e) => e.id === 'fundadores')!.cap!;
   const serials = new Set<number>(); let refused = 0;
   for (let i = 0; i < cap + 2; i++) {
@@ -137,7 +137,7 @@ test('numbered edition: cap is never exceeded; serials unique', () => {
 });
 
 test('pattern seed and IVs are preserved across transfers', () => {
-  const s = fresh(); labGrant(s, 'f', 'ana', 'charFrag:brutus', 30); labGrant(s, 'cr', 'beto', 'credits', 999);
+  const s = fresh(); labGrant(s, 'f', 'ana', 'charFrag:brutus', 100_000); labGrant(s, 'cr', 'beto', 'credits', 999);
   const u = craftUnitFromFragments(s, ctx, 'c', 'ana', 'brutus') as { unitId: string };
   const snap = { p: s.units[u.unitId].patternSeed, iv: { ...s.units[u.unitId].iv }, serial: s.units[u.unitId].serial };
   const l = createListing(s, ctx, 'l', 'ana', { type: 'unit', id: u.unitId }, 100); buyNow(s, ctx, 'b', 'beto', l.id, 100);

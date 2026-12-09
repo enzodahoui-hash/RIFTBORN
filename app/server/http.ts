@@ -9,7 +9,7 @@ import { AuthError, authenticate, login, logout, register, purgeExpiredSessions,
 import { RateLimiter } from './ratelimit.ts';
 import { World, CommandError } from './econ.ts';
 import { Matches, MatchError } from './match.ts';
-import { getDoc, putDoc, type Deck } from './players.ts';
+import { getDoc, putDoc, rankOf, type Deck } from './players.ts';
 import { levelFromXp } from '../src/meta/progression.ts';
 import { RULESET } from '../src/combat/content.ts';
 import { MODES } from '../src/combat/modes.ts';
@@ -74,19 +74,30 @@ export function createApp(db: Db, opts: AppOpts = {}) {
     const acc = needAuth(req);
     if (path === '/api/me' && method === 'GET') {
       const prog = getDoc(db, acc.id, 'progress');
-      return { account: acc, inventory: world.myInventory(acc.id), progress: { ...prog, level: levelFromXp(prog.orgXp) }, rating: getDoc(db, acc.id, 'rating'), activeMatch: matches.activeFor(acc.id)?.id ?? null };
+      const rating = getDoc(db, acc.id, 'rating');
+      return { account: acc, inventory: world.myInventory(acc.id), progress: { ...prog, level: levelFromXp(prog.orgXp) }, rating: { ...rating, rank: rankOf(rating.rp) }, activeMatch: matches.activeFor(acc.id)?.id ?? null, queue: matches.queueStatus(acc.id) };
     }
     if (path === '/api/market' && method === 'GET') return world.marketView();
+    if (path === '/api/state' && method === 'GET') return { state: world.snapshotFor(acc.id), me: acc.id };
+    if (path === '/api/players' && method === 'GET') {
+      // trade partner lookup by exact username (no enumeration of all accounts)
+      const u = url.searchParams.get('username') ?? '';
+      const r = /^[a-zA-Z0-9_.-]{3,24}$/.test(u) ? db.prepare('SELECT id, display_name FROM accounts WHERE username = ?').get(u) as { id: string; display_name: string } | undefined : undefined;
+      return r ? { id: r.id, name: r.display_name } : { id: null };
+    }
     if (path === '/api/cmd' && method === 'POST') {
       if (!cmdLimiter.take(acc.id)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas operações. Aguarde.');
       const b = body(await readBody(req));
       const r = world.command(acc.id, b.name, b.idemKey, b.input);
       if (!r.ok) res.statusCode = r.code === 'UNEXPECTED' ? 500 : 409;
-      return r;
+      // the caller's fresh replica travels with the answer (no second round-trip; never other players' private data)
+      return { ...r, state: world.snapshotFor(acc.id) };
     }
     if (path === '/api/decks' && method === 'GET') {
+      // V5 §1.2: units sold/traded/discarded drop out of decks automatically (ownership is re-checked on every read)
       const d = getDoc(db, acc.id, 'decks');
-      return { decks: d.decks.map((x) => ({ ...x, report: deckReport(acc.id, x.unitIds) })) };
+      const owned = new Set(matches.collectionOf(acc.id).map((u) => u.unitId));
+      return { decks: d.decks.map((x) => { const unitIds = x.unitIds.filter((u) => owned.has(u)); return { ...x, unitIds, report: deckReport(acc.id, unitIds) }; }) };
     }
     if (path === '/api/decks' && method === 'PUT') {
       const b = body(await readBody(req));
@@ -112,15 +123,18 @@ export function createApp(db: Db, opts: AppOpts = {}) {
     if (path === '/api/matches' && method === 'GET') return { matches: matches.history(acc.id) };
     if (path === '/api/ranking' && method === 'GET') {
       const rows = db.prepare("SELECT a.display_name AS name, d.doc FROM player_docs d JOIN accounts a ON a.id = d.account_id WHERE d.kind = 'rating'").all() as { name: string; doc: string }[];
-      return { ladder: 'ranqueada-imperial', entries: rows.map((r) => ({ name: r.name, ...JSON.parse(r.doc) })).filter((r) => r.games > 0).sort((a, b) => b.mmr - a.mmr).slice(0, 100) };
+      // public ladder: rank points and rank only (MMR stays hidden)
+      return { ladder: 'ranqueada-imperial', entries: rows.map((r) => { const d = JSON.parse(r.doc); return { name: r.name, rp: d.rp ?? 0, rank: rankOf(d.rp), games: d.games, wins: d.wins }; }).filter((r) => r.games > 0).sort((a, b) => b.rp - a.rp).slice(0, 100) };
     }
-    const mm = /^\/api\/match\/(m_[0-9a-f-]{36})(\/(action|forfeit|spectate))?$/.exec(path);
+    const mm = /^\/api\/match\/(m_[0-9a-f-]{36})(\/(action|forfeit|spectate|ready|settlement))?$/.exec(path);
     if (mm) {
       const [, id, , sub] = mm;
       if (!sub && method === 'GET') return matches.view(acc.id, id);
       if (sub === 'action' && method === 'POST') return matches.act(acc.id, id, await readBody(req));
       if (sub === 'forfeit' && method === 'POST') return matches.forfeit(acc.id, id);
       if (sub === 'spectate' && method === 'GET') return matches.spectate(id);
+      if (sub === 'ready' && method === 'POST') return matches.ready(acc.id, id);
+      if (sub === 'settlement' && method === 'GET') return { settlement: matches.settlementFor(acc.id, id) };
     }
     if (path === '/api/admin/audit' && method === 'GET') {
       if (acc.role !== 'admin') throw new HttpError(403, 'FORBIDDEN');

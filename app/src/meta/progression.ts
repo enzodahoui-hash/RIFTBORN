@@ -8,7 +8,7 @@ import { META_CONFIG } from './config.ts';
 
 const P = META_CONFIG.progression;
 /** XP needed to go from `level` to `level + 1` (level ≥ 1). Monotonic, sub-linear growth. */
-export const xpToNext = (level: number, c = P.curve) => Math.round(c.base * level ** c.exponent);
+export const xpToNext = (level: number, c = P.curve) => c.a + c.b * (level - 1) + c.c * (level - 1) ** 2;
 
 export interface LevelInfo { level: number; xpInLevel: number; xpForNext: number; totalXp: number; prestige: number; progress: number }
 /** Level from total XP. O(level) — fine for the levels a player can reach; no cap. */
@@ -24,8 +24,10 @@ export interface LevelReward { level: number; key: string; credits: number; reli
 export function rewardForLevel(level: number): LevelReward {
   const r = P.rewards;
   const relics: LevelReward['relics'] = [];
-  for (const [tier, every] of Object.entries(r.relicEvery) as [LevelReward['relics'][number], number][]) if (level % every === 0) relics.push(tier);
-  return { level, key: `prog:level:${level}`, credits: r.creditsPerLevel + Math.floor(level / r.creditsStepEvery) * r.creditsStep, relics,
+  // the rarest applicable relic only (V5: raro at multiples of 10 replaces the comum of multiples of 5)
+  const hit = (Object.entries(r.relicEvery) as [LevelReward['relics'][number], number][]).filter(([, every]) => level % every === 0).sort((x, y) => y[1] - x[1])[0];
+  if (hit) relics.push(hit[0]);
+  return { level, key: `prog:level:${level}`, credits: r.creditsPerLevel + (r.creditsStepEvery ? Math.floor(level / r.creditsStepEvery) * r.creditsStep : 0), relics,
     prestigeTitle: level % P.prestigeEvery === 0 ? `Prestígio ${level / P.prestigeEvery}` : undefined };
 }
 /** Levels reached but not yet claimed (claim keys are tracked by the caller; idempotent by key). */

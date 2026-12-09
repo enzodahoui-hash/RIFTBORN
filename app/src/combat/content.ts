@@ -154,8 +154,8 @@ export const RULESET_R030: Ruleset = deepFreeze({
   ],
 });
 
-/** CURRENT ruleset (V4): the 70 launch characters (Eclipse approved + 60 PROVISIONAL proposals) + archived legacy cast. */
-export const RULESET: Ruleset = deepFreeze({
+/** ARCHIVED r0.4.0 (V4): kept for replays/audit. */
+export const RULESET_R040: Ruleset = deepFreeze({
   id: 'r0.4.0-exp',
   date: '2026-12-08',
   characters: Object.fromEntries([...ECLIPSE_CHARACTERS, ...V4_CHARACTERS, ...LEGACY_CHARACTERS].map(c => [c.id, c])),
@@ -168,8 +168,28 @@ export const RULESET: Ruleset = deepFreeze({
   ],
 });
 
+/** V5 Alpha default: Eclipse bonus -8 → -6 (min 5); -8 preserved in r0.4.0 (V5 §8). */
+export const ECLIPSE_BONUS_V5: OriginBonusDef = OB('ordem-do-eclipse', 'Bônus da Ordem do Eclipse',
+  { text: 'Cartas da Ordem do Eclipse: Ataque adversário -6 (mínimo 5).', trigger: 'reveal', conditions: [], effects: [{ e: 'attack', amount: -6, target: 'opp', min: 5 }] });
+
+/**
+ * CURRENT ruleset (V5 Alpha): same 70 launch characters and kits as r0.4.0; Eclipse bonus -6; IV/level attack multiplier
+ * (`ivModsFor`) enabled — a unit's IVs add at most +3% attack and its level at most +1% (V5 §2). Legacy cast only for replays.
+ */
+export const RULESET: Ruleset = deepFreeze({
+  ...RULESET_R040,
+  id: 'r0.5.0-exp',
+  date: '2026-12-09',
+  origins: { ...RULESET_R040.origins, 'ordem-do-eclipse': ECLIPSE_BONUS_V5 },
+  ivCurve: 'v5-alpha',
+  changelog: [
+    ...RULESET_R040.changelog,
+    'r0.5.0-exp (2026-12-09): V5 Alpha — bônus do Eclipse -6 (mín. 5); IV e nível multiplicam o ataque após o cálculo base (Força até +1,5%, Impacto até +0,75%, Técnica até +0,75%, +0,25% por nível acima de 1, máx. +1%), arredondado para baixo. Dano inteiro inalterado.',
+  ],
+});
+
 /** Archived rulesets by id (replays/audit). */
-export const RULESETS: Record<string, Ruleset> = { [RULESET_R020.id]: RULESET_R020, [RULESET_R030.id]: RULESET_R030, [RULESET.id]: RULESET };
+export const RULESETS: Record<string, Ruleset> = { [RULESET_R020.id]: RULESET_R020, [RULESET_R030.id]: RULESET_R030, [RULESET_R040.id]: RULESET_R040, [RULESET.id]: RULESET };
 
 export const MAX_ABILITIES: Record<string, number> = { comum: 1, incomum: 1, raro: 2, epico: 2, lendario: 3, mitico: 3 };
 

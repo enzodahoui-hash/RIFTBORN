@@ -49,8 +49,8 @@ test('Zed and mythics are obtainable from recruitment relics with computable odd
   const o = oddsReport(ECON_CONFIG, DEMO_CATALOG, 'comum');
   const zed = o.characters.find((c) => c.characterId === 'zed')!;
   assert.ok(zed && zed.perSlot > 0);
-  // comum: mythic 0.1%; Zed weight 0.5 vs 1+1 ⇒ 0.1% × 0.5/2.5 = 0.02%
-  assert.ok(Math.abs(zed.perSlot - 0.001 * 0.2) < 1e-12);
+  // V5 comum: mythic 0.0001%; Zed weight 0.5 vs 1+1 ⇒ 0.0001% × 0.5/2.5
+  assert.ok(Math.abs(zed.perSlot - 0.000001 * 0.2) < 1e-15, String(zed.perSlot));
 });
 
 test('empirical rarity frequencies match the table (chi-square, n=60000, seed 42)', () => {
@@ -136,9 +136,10 @@ test('regional relic boosts its origin but does not exclude others', () => {
 
 test('targeted acquisition by fragments: consumes cost, IV not guaranteed perfect', () => {
   const s = fresh();
-  labGrant(s, 'lg', 'ana', 'charFrag:kenshi', 120);
+  const cost = ECON_CONFIG.fragmentsToUnit[ctx.cat.characters.find((c) => c.id === 'kenshi')!.rarity];
+  labGrant(s, 'lg', 'ana', 'charFrag:kenshi', cost + 50);
   craftUnitFromFragments(s, ctx, 'c1', 'ana', 'kenshi');
-  assert.equal(balance(s, 'ana', 'charFrag:kenshi'), 70);
+  assert.equal(balance(s, 'ana', 'charFrag:kenshi'), 50);
   assert.equal(code(() => craftUnitFromFragments(s, ctx, 'c2', 'ana', 'o-exilado')), 'MYTHIC_RESTRICTED', 'V3: mythics are never crafted');
 });
 

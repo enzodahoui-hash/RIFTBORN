@@ -95,7 +95,7 @@ export interface Sale {
 }
 
 /* ---------------------------------------------------------------- state */
-export interface PlayerRec { id: PlayerId; name: string; kind: 'human' | 'bot' | 'system'; linkGroup?: string }
+export interface PlayerRec { id: PlayerId; name: string; kind: 'human' | 'bot' | 'system'; linkGroup?: string; pityRare?: number }
 export interface AuditEv { at: number; opKey: string; type: string; actor: string; detail: string }
 export interface RngLogEntry { n: number; context: string; value: number; range: number }
 

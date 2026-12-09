@@ -8,7 +8,7 @@ import { COMP_RARITIES } from './types.ts';
 import type { Catalog, EconCharacter, SkinDef } from './catalog.ts';
 
 export interface RelicTierCfg { total: number; characters: number; items: number; priceCredits: number | null; label: string }
-export type ItemKind = 'charFragments' | 'credits' | 'relicFragments';
+export type ItemKind = 'charFragments' | 'credits' | 'relicFragments' | 'essence' | 'skinFragment';
 export interface CosmeticSlotCfg { skinFragment: number; skin: number; essence: number; charFragments: number; character: number; finish: number; frame: number; emblem: number; effect: number }
 
 export interface EconConfig {
@@ -18,7 +18,9 @@ export interface EconConfig {
   rarityWeights: Record<RelicTier, Record<CompRarity, number>>;
   regionalBoost: number;                       // multiplier on in-rarity weight for the relic's origin
   eclipseOriginBoost: number;                  // Eclipse relic: Ordem do Eclipse thematic boost
-  items: Record<RelicTier, { weights: Record<ItemKind, number>; charFragments: [number, number]; credits: [number, number] }>;
+  items: Record<RelicTier, { weights: Partial<Record<ItemKind, number>>; charFragments: [number, number]; credits: [number, number]; essence?: [number, number] }>;
+  /** V5: after this many character slots without raro+, the next slot rerolls comum/incomum into raro/épico/lendário (never mythic). */
+  pityRareAfter: number;
   fragmentsToUnit: Record<CompRarity, number>; // targeted acquisition (§10) — does not guarantee perfect IV
   relicFragmentsToEclipse: number;
   eclipseBattleChance: number;                 // tiny chance after an eligible battle (hypothesis)
@@ -26,12 +28,16 @@ export interface EconConfig {
   mythicCraftable: boolean;
   /** V4 §22 Alpha: characters granted once on account creation (must form a legal 25★ deck; never mythic). */
   starterCharacters: string[];
+  /** V5 §3: one-time starter wallet and relics (free credits; premium wallet starts at zero). */
+  starterCredits: number; starterRelics: RelicTier[]; tutorialRelic: RelicTier;
+  /** V5 §3: first win of the UTC day bonus (legit matches only). */
+  firstWinDailyBonus: number;
   /** V4 PROPOSTA PROVISÓRIA: server-settled match rewards. Ranked losses never COST credits (they only earn less). */
   matchRewards: Record<'npc' | 'casual' | 'ranqueada', { win: number; draw: number; loss: number }>;
   /** Anti-farm: NPC matches pay credits only up to this many per UTC day (XP continues). Forfeits pay nothing (see server/match.ts). */
   npcDailyCreditMatches: number;
   /** V4 §6 PROPOSTA PROVISÓRIA: unit XP per match for the 4 drawn characters; 5 competitive levels; mastery unlimited & cosmetic. */
-  unitProgress: { xpWin: number; xpDraw: number; xpLoss: number; levelXp: number[]; masteryXp: number; maxLevel: number };
+  unitProgress: { xpWin: number; xpDraw: number; xpLoss: number; perRound: number; maxRoundBonus: number; pvpMult: number; levelXp: number[]; masteryXp: number; maxLevel: number };
   cosmeticRelics: Record<CosmeticRelicTier, { total: number; slots: CosmeticSlotCfg; essence: [number, number]; charFragments: [number, number] }>;
   skinTierWeights: Partial<Record<AestheticTier, number>>;   // permanent skin & fragment draws (normal skins only)
   workshop: {
@@ -48,38 +54,38 @@ export interface EconConfig {
 const pct = (a: number[]): Record<CompRarity, number> => Object.fromEntries(COMP_RARITIES.map((r, i) => [r, a[i]])) as Record<CompRarity, number>;
 
 export const ECON_CONFIG: EconConfig = {
-  version: 'econ-0.7.0-exp',
+  version: 'econ-0.8.0-exp',
   relics: {
+    // V5 §3: guaranteed character slots 1/2/3/4/5; prices in FREE credits; Eclipse never sold.
     comum: { total: 3, characters: 1, items: 2, priceCredits: 150, label: 'Relicário Comum' },
-    raro: { total: 4, characters: 2, items: 2, priceCredits: 400, label: 'Relicário Raro' },
-    epico: { total: 5, characters: 3, items: 2, priceCredits: 900, label: 'Relicário Épico' },
-    lendario: { total: 7, characters: 4, items: 3, priceCredits: 2400, label: 'Relicário Lendário' },
-    eclipse: { total: 10, characters: 6, items: 4, priceCredits: null, label: 'Relicário Eclipse' },   // never sold (§5)
+    raro: { total: 4, characters: 2, items: 2, priceCredits: 450, label: 'Relicário Raro' },
+    epico: { total: 5, characters: 3, items: 2, priceCredits: 1100, label: 'Relicário Épico' },
+    lendario: { total: 7, characters: 4, items: 3, priceCredits: 3000, label: 'Relicário Lendário' },
+    eclipse: { total: 10, characters: 5, items: 5, priceCredits: null, label: 'Relicário Eclipse' },
   },
   rarityWeights: {
-    comum: pct([55, 27, 12, 4.5, 1.4, 0.1]),
-    raro: pct([35, 35, 20, 7, 2.7, 0.3]),
-    epico: pct([15, 25, 35, 18, 6, 1]),
-    lendario: pct([5, 10, 25, 35, 22, 3]),
-    eclipse: pct([1, 4, 15, 30, 40, 10]),
+    // V5 §8: mythic per character slot — Eclipse 0,1% (5 slots ≈ 0,499%/abertura), Comum 0,0001%. No mythic pity.
+    comum: pct([55, 27, 12, 4.5, 1.4999, 0.0001]),
+    raro: pct([35, 35, 20, 7, 2.999, 0.001]),
+    epico: pct([15, 25, 35, 18, 6.99, 0.01]),
+    lendario: pct([5, 10, 25, 35, 24.95, 0.05]),
+    eclipse: pct([1, 4, 15, 30, 49.9, 0.1]),
   },
-  regionalBoost: 4,
+  regionalBoost: 2,
   eclipseOriginBoost: 3,
-  items: {
-    comum: { weights: { charFragments: 60, credits: 40, relicFragments: 0 }, charFragments: [2, 4], credits: [15, 30] },
-    raro: { weights: { charFragments: 60, credits: 38, relicFragments: 2 }, charFragments: [3, 6], credits: [30, 60] },
-    epico: { weights: { charFragments: 60, credits: 35, relicFragments: 5 }, charFragments: [5, 9], credits: [60, 120] },
-    lendario: { weights: { charFragments: 60, credits: 32, relicFragments: 8 }, charFragments: [8, 14], credits: [120, 220] },
-    eclipse: { weights: { charFragments: 70, credits: 30, relicFragments: 0 }, charFragments: [12, 20], credits: [200, 400] },
-  },
-  fragmentsToUnit: pct([20, 30, 50, 80, 120, 200]),
+  // V5 §3: non-character slots — 50% créditos 20–60, 25% fragmentos de personagem 5–15, 15% essência 5–15, 10% fragmento de skin.
+  items: Object.fromEntries((['comum', 'raro', 'epico', 'lendario', 'eclipse'] as RelicTier[]).map((t) => [t,
+    { weights: { credits: 50, charFragments: 25, essence: 15, skinFragment: 10 }, credits: [20, 60], charFragments: [5, 15], essence: [5, 15] }])) as EconConfig['items'],
+  pityRareAfter: 20,
+  fragmentsToUnit: pct([40, 80, 160, 320, 800, 1_000_000]),   // mythics excluded (mythicCraftable=false)
   relicFragmentsToEclipse: 10,
   eclipseBattleChance: 0.002,
   mythicCraftable: false,
+  starterCredits: 600, starterRelics: ['comum'], tutorialRelic: 'comum', firstWinDailyBonus: 100,
   starterCharacters: ['taro', 'karasu', 'rin', 'jin', 'bolota', 'tostex', 'escudeiro-bento', 'pingo', 'fantasminha-bento', 'pipa'],
-  npcDailyCreditMatches: 20,
-  matchRewards: { npc: { win: 30, draw: 15, loss: 8 }, casual: { win: 40, draw: 20, loss: 10 }, ranqueada: { win: 50, draw: 25, loss: 12 } },
-  unitProgress: { xpWin: 40, xpDraw: 25, xpLoss: 15, levelXp: [0, 100, 300, 700, 1500], masteryXp: 500, maxLevel: 5 },
+  npcDailyCreditMatches: 30,
+  matchRewards: { npc: { win: 60, draw: 35, loss: 20 }, casual: { win: 75, draw: 44, loss: 25 }, ranqueada: { win: 75, draw: 44, loss: 25 } },
+  unitProgress: { xpWin: 30, xpDraw: 20, xpLoss: 12, perRound: 2, maxRoundBonus: 8, pvpMult: 1.25, levelXp: [0, 100, 300, 700, 1500], masteryXp: 500, maxLevel: 5 },
   cosmeticRelics: {
     comum: { total: 3, slots: { skinFragment: 40, skin: 1, essence: 35, charFragments: 14, character: 2, finish: 2, frame: 3, emblem: 3, effect: 0 }, essence: [5, 15], charFragments: [2, 4] },
     raro: { total: 4, slots: { skinFragment: 42, skin: 2, essence: 30, charFragments: 12, character: 4, finish: 3, frame: 3, emblem: 2, effect: 2 }, essence: [10, 25], charFragments: [3, 6] },
@@ -91,7 +97,7 @@ export const ECON_CONFIG: EconConfig = {
     transform: { inputs: 3, minTier: 'E2', tierWeights: { E2: 60, E3: 30, E4: 10 }, duplicatePolicy: 'permitir' },
     disenchantEssence: { E2: 6, E3: 12, E4: 25 },
   },
-  discard: { credits: pct([8, 15, 30, 60, 120, 300]), fragments: pct([2, 3, 5, 8, 12, 20]), perfectMultiplier: 1, protectRarityFrom: 'epico' },
+  discard: { credits: pct([15, 30, 75, 150, 350, 0]), fragments: pct([5, 10, 20, 40, 80, 0]), perfectMultiplier: 1, protectRarityFrom: 'epico' },
   fees: { listing: 0.05, auction: 0.05, order: 0.05, minFee: 1 },
   auction: { minIncrementPct: 0.05, antiSnipeMs: 2 * 60_000, maxDurationMs: 7 * 24 * 3600_000 },
   reference: { minSamples: 5, madK: 5, ivBands: [0, 50, 80, 95, 100] },

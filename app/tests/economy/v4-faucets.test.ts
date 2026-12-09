@@ -30,7 +30,7 @@ test('recompensa de partida: uma vez por (partida, jogador); derrota nunca custa
   const r = grantMatchReward(s, ctx, 'a', 'm1', 'ranqueada', 'loss', ids);
   assert.equal(r.credits, ECON_CONFIG.matchRewards.ranqueada.loss); assert.ok(r.credits >= 0);
   grantMatchReward(s, ctx, 'a', 'm1', 'ranqueada', 'loss', ids);
-  assert.equal(balance(s, 'a', 'credits'), r.credits, 'sem pagamento duplicado');
+  assert.equal(balance(s, 'a', 'credits'), ECON_CONFIG.starterCredits + r.credits, 'sem pagamento duplicado');
   assert.throws(() => grantMatchReward(s, ctx, 'a', 'm1', 'ranqueada', 'win', ids), /IDEMPOTENCY_CONFLICT|reutilizada/);
   for (let i = 2; i < 80; i++) grantMatchReward(s, ctx, 'a', `m${i}`, 'npc', 'win', ids);
   const u = s.units[ids[0]];

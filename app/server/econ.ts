@@ -33,6 +33,7 @@ const oneOf = <T extends string>(v: unknown, name: string, xs: readonly T[]): T 
 const bool = (v: unknown, name: string) => { if (typeof v !== 'boolean') throw new CommandError('BAD_INPUT', name); return v; };
 const itemRef = (v: unknown): ItemRef => { if (!isObj(v)) throw new CommandError('BAD_INPUT', 'item'); return { type: oneOf(v.type, 'item.type', ['unit', 'cosmetic'] as const), id: str(v.id, 'item.id') }; };
 const PRICE_MAX = 10_000_000;
+const PRICE_MIN = 10;   // V5 §3 market minimum price
 const criteria = (v: unknown): OrderCriteria => {
   if (!isObj(v)) throw new CommandError('BAD_INPUT', 'criteria');
   const c: OrderCriteria = {};
@@ -59,18 +60,26 @@ export const COMMANDS: Record<string, Handler> = {
   'workshop.transform': (s, k, p, i) => { if (!Array.isArray(i.ids) || i.ids.length !== 3) throw new CommandError('BAD_INPUT', 'ids'); return inv.transformFragments(s, ctx, k, p, i.ids.map((x) => str(x, 'id'))); },
   'workshop.disenchant': (s, k, p, i) => inv.disenchantFragment(s, ctx, k, p, str(i.fragmentId, 'fragmentId')),
   'skin.equip': (s, k, p, i) => inv.equipSkin(s, ctx, k, p, str(i.unitId, 'unitId'), i.skinItemId == null ? null : str(i.skinItemId, 'skinItemId')),
-  'market.list': (s, k, p, i) => mkt.createListing(s, ctx, k, p, itemRef(i.item), int(i.price, 'price', 1, PRICE_MAX)),
+  'market.list': (s, k, p, i) => mkt.createListing(s, ctx, k, p, itemRef(i.item), int(i.price, 'price', PRICE_MIN, PRICE_MAX)),
   'market.cancelListing': (s, k, p, i) => mkt.cancelListing(s, k, p, str(i.listingId, 'listingId')),
   'market.buyNow': (s, k, p, i) => mkt.buyNow(s, ctx, k, p, str(i.listingId, 'listingId'), int(i.expectedPrice, 'expectedPrice', 1, PRICE_MAX)),
   'market.auction': (s, k, p, i) => {
     const hours = int(i.durationHours, 'durationHours', 1, Math.floor(ctx.cfg.auction.maxDurationMs / 3600_000));
-    return mkt.createAuction(s, ctx, k, p, itemRef(i.item), int(i.startPrice, 'startPrice', 1, PRICE_MAX), int(i.minIncrement, 'minIncrement', 1, PRICE_MAX), s.now, s.now + hours * 3600_000);
+    return mkt.createAuction(s, ctx, k, p, itemRef(i.item), int(i.startPrice, 'startPrice', PRICE_MIN, PRICE_MAX), int(i.minIncrement, 'minIncrement', 1, PRICE_MAX), s.now, s.now + hours * 3600_000);
   },
   'market.bid': (s, k, p, i) => mkt.placeBid(s, ctx, k, p, str(i.auctionId, 'auctionId'), int(i.amount, 'amount', 1, PRICE_MAX)),
   'market.cancelAuction': (s, k, p, i) => mkt.cancelAuction(s, k, p, str(i.auctionId, 'auctionId')),
   'market.order': (s, k, p, i) => mkt.placeOrder(s, k, p, criteria(i.criteria), int(i.maxPrice, 'maxPrice', 1, PRICE_MAX)),
   'market.cancelOrder': (s, k, p, i) => mkt.cancelOrder(s, k, p, str(i.orderId, 'orderId')),
   'market.fillOrder': (s, k, p, i) => mkt.fillOrder(s, ctx, k, p, str(i.unitId, 'unitId'), optStr(i.orderId, 'orderId')),
+  // Direct bilateral trade (V5 §3): fee zero, both confirm the SAME version, any change resets confirmations.
+  'trade.open': (s, k, p, i) => { const other = str(i.withPlayer, 'withPlayer'); if (!s.players[other] || s.players[other].kind !== 'human') throw new CommandError('NOT_FOUND', 'jogador'); return mkt.openTrade(s, k, p, other); },
+  'trade.offer': (s, k, p, i) => {
+    const arr = (v: unknown, n: string) => { if (!Array.isArray(v) || v.length > 8) throw new CommandError('BAD_INPUT', n); return v.map((x) => str(x, n)); };
+    return mkt.setTradeOffer(s, k, p, str(i.tradeId, 'tradeId'), { units: arr(i.units ?? [], 'units'), cosmetics: arr(i.cosmetics ?? [], 'cosmetics') });
+  },
+  'trade.confirm': (s, k, p, i) => mkt.confirmTrade(s, k, p, str(i.tradeId, 'tradeId'), int(i.version, 'version', 0, 1_000_000)),
+  'trade.cancel': (s, k, p, i) => mkt.cancelTrade(s, k, p, str(i.tradeId, 'tradeId')),
 };
 
 /* --------------------------------------------------------------------------------------------- world */
@@ -187,6 +196,38 @@ export class World {
     const balances = Object.fromEntries(Object.entries(s.balances[`p:${accountId}`] ?? {}).filter(([, v]) => v));
     return { configVersion: s.configVersion, balances, credits: balance(s, accountId, 'credits'), units: mine(s.units), cosmetics: mine(s.cosmetics), relics: mine(s.relics) };
   }
+  /**
+   * Client replica (V5 §1.3): an EconState-shaped, REDACTED view for one account. Contains the caller's own items,
+   * balances, holds and trades, plus the public market (open listings/auctions/orders with their items) and player
+   * names. Never includes the RNG seed/log, other players' balances or holds, the journal or the idempotency store.
+   */
+  snapshotFor(accountId: string): EconState {
+    const s = this.state;
+    const mine = (o: { owner: string }) => o.owner === accountId;
+    const myTrades = Object.values(s.trades).filter((t) => t.a === accountId || t.b === accountId);
+    const openL = Object.values(s.listings).filter((l) => l.status === 'open' || l.seller === accountId || l.buyer === accountId);
+    const relA = Object.values(s.auctions).filter((a) => a.status === 'open' || a.seller === accountId || a.bids.some((b) => b.bidder === accountId));
+    const openO = Object.values(s.orders).filter((o) => o.status === 'open' || o.buyer === accountId);
+    const unitIds = new Set<string>(), cosIds = new Set<string>();
+    const ref = (r: ItemRef) => (r.type === 'unit' ? unitIds : cosIds).add(r.id);
+    openL.forEach((l) => ref(l.item)); relA.forEach((a) => ref(a.item));
+    myTrades.forEach((t) => { for (const side of ['a', 'b'] as const) { t.offer[side].units.forEach((x) => unitIds.add(x)); t.offer[side].cosmetics.forEach((x) => cosIds.add(x)); } });
+    const units = Object.fromEntries(Object.values(s.units).filter((u) => (mine(u) && !u.destroyed) || unitIds.has(u.id)).map((u) => [u.id, u]));
+    const cosmetics = Object.fromEntries(Object.values(s.cosmetics).filter((c) => (mine(c) && !c.destroyed) || cosIds.has(c.id)).map((c) => [c.id, c]));
+    const holds = Object.fromEntries(Object.values(s.holds).filter((h) => h.player === accountId).map((h) => [h.id, h]));
+    return {
+      env: s.env, configVersion: s.configVersion, seed: 0, rngCounter: 0, rngLog: [], idCounter: 0, now: this.clock(),
+      players: Object.fromEntries(Object.values(s.players).map((p) => [p.id, { id: p.id, name: p.name, kind: p.kind }])),
+      balances: { [`p:${accountId}`]: { ...(s.balances[`p:${accountId}`] ?? {}) } },
+      journal: [], holds, units, cosmetics,
+      relics: Object.fromEntries(Object.values(s.relics).filter(mine).map((r) => [r.id, r])),
+      serials: { ...s.serials }, editions: { ...s.editions },
+      listings: Object.fromEntries(openL.map((l) => [l.id, l])), auctions: Object.fromEntries(relA.map((a) => [a.id, a])),
+      orders: Object.fromEntries(openO.map((o) => [o.id, o])), trades: Object.fromEntries(myTrades.map((t) => [t.id, t])),
+      sales: s.sales.slice(-300), processed: {}, audit: [],
+    };
+  }
+
   /** Public market data. Seller ids are replaced by display names; holds/escrow internals are not exposed. */
   marketView() {
     const s = this.state; const name = (id: string) => s.players[id]?.name ?? '—';

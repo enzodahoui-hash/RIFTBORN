@@ -1,8 +1,8 @@
 /** Per-account server documents (progress, rating, decks) with optimistic versions. Single writer: this module. */
 import type { Db } from './db.ts';
 
-export interface Progress { orgXp: number; levelsGranted: number; matches: number; wins: number; npcDay?: string; npcPaid?: number }
-export interface Rating { mmr: number; games: number; wins: number; losses: number; draws: number }
+export interface Progress { orgXp: number; levelsGranted: number; matches: number; wins: number; npcDay?: string; npcPaid?: number; winDay?: string; tutorialDone?: boolean }
+export interface Rating { mmr: number; games: number; wins: number; losses: number; draws: number; rp?: number; bestRp?: number }
 export interface Deck { id: string; name: string; unitIds: string[]; updatedAt: number }
 export interface Decks { decks: Deck[] }
 type Kinds = { progress: Progress; rating: Rating; decks: Decks };
@@ -24,3 +24,7 @@ export function eloUpdate(a: number, b: number, scoreA: 0 | 0.5 | 1, k = 32): [n
   const d = Math.round(k * (scoreA - ea));
   return [a + d, b - d];
 }
+
+/** V5 §6 visible ranks by rank points (separate from hidden MMR). */
+export const RANKS = [['Escória', 0], ['Iniciante', 200], ['Mediano', 450], ['Avançado', 750], ['Superior', 1100], ['Mestre', 1500], ['Lenda', 2000], ['Desafiante', 2600]] as const;
+export const rankOf = (rp = 0) => { let r: string = RANKS[0][0]; for (const [n, min] of RANKS) if (rp >= min) r = n; return r; };
