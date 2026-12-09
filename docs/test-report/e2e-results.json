@@ -59,7 +59,9 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [],
+    "small": [
+      "input. 13x13"
+    ],
     "unlabeled": [],
     "shot": "desktop-market.png"
   },
@@ -227,7 +229,9 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [],
+    "small": [
+      "input. 13x13"
+    ],
     "unlabeled": [],
     "shot": "laptop-market.png"
   },
@@ -395,7 +399,9 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [],
+    "small": [
+      "input. 13x13"
+    ],
     "unlabeled": [],
     "shot": "tablet-market.png"
   },
@@ -563,7 +569,9 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [],
+    "small": [
+      "input. 13x13"
+    ],
     "unlabeled": [],
     "shot": "mobile-market.png"
   },
@@ -731,7 +739,9 @@
     "consoleErrors": [],
     "overflowX": false,
     "clipped": [],
-    "small": [],
+    "small": [
+      "input. 13x13"
+    ],
     "unlabeled": [],
     "shot": "mobile-small-market.png"
   },
@@ -841,7 +851,7 @@
   },
   {
     "perf": {
-      "arenaIdleFps": 58,
+      "arenaIdleFps": 59,
       "arenaRevealFps": 43,
       "note": "headless Chromium, software GL, sandbox CPU; reveal of round 1 vs NPC"
     }

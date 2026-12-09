@@ -202,9 +202,9 @@ export class Matches {
     const side = this.sideOf(m, account);
     this.advance(m);
     const a = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
-    if (!Number.isInteger(a.round) || !Number.isInteger(a.slot) || typeof a.energy !== 'number' || typeof a.actionId !== 'string' || a.actionId.length < 1 || a.actionId.length > 64) throw new MatchError('BAD_ACTION');
+    if (!Number.isInteger(a.round) || !Number.isInteger(a.slot) || typeof a.energy !== 'number' || typeof a.actionId !== 'string' || a.actionId.length < 1 || a.actionId.length > 64 || (a.fury !== undefined && typeof a.fury !== 'boolean')) throw new MatchError('BAD_ACTION');
     // side and rulesetId come from the server, never from the client
-    const r = submitAction(m.state, { matchId, round: a.round as number, side, actionId: `${side}:${a.actionId}`, slot: a.slot as number, energy: a.energy as number, rulesetId: m.state.rulesetId }, this.clock());
+    const r = submitAction(m.state, { matchId, round: a.round as number, side, actionId: `${side}:${a.actionId}`, slot: a.slot as number, energy: a.energy as number, ...(a.fury === true ? { fury: true } : {}), rulesetId: m.state.rulesetId }, this.clock());
     if (r.error) throw new MatchError(r.error);
     m.state = r.state;
     this.advance(m);
