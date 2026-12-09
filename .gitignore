@@ -5,3 +5,4 @@ app/docs-shots/
 .DS_Store
 app/server/data/
 app/test-results/
+backups/
