@@ -67,4 +67,8 @@ export const USER_ART: UserArt[] = [
     sha256: '425ab29fb0dbb50a2c826f3954357616a205f10387a93fb66bf43a71c3176563', originalSha256: '08de82a332bd717e971e534da8be94edc4fd4818e71bf0ce054a4d9fbe063449',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'dona-gilda', origin: 'desvio', file: 'desvio/dona-gilda.webp', width: 1122, height: 1402,
+    sha256: 'c970a25fb35239b5306ba67fa5ec094cb83c387002f0baacf2e7356ce06b3cc6', originalSha256: 'cd4ca6cd060be66d8121e979421e61ff36a03b092fc584635bf1dfb92fb268b4',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
