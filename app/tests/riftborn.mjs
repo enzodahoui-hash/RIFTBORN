@@ -5,6 +5,7 @@
  */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
+import { withSession } from './_session.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const BASE = process.env.BASE ?? 'http://127.0.0.1:5174';
@@ -14,7 +15,7 @@ let pass = 0, fail = 0; const res = [];
 const ok = (n, c, x = '') => { c ? pass++ : fail++; res.push(`${c ? 'ok  ' : 'FAIL'} ${n}${x ? ' — ' + x : ''}`); };
 
 async function run(label, opts, motion = 'off') {
-  const b = await chromium.launch(); const ctx = await b.newContext(opts);
+  const b = await chromium.launch(); const ctx = await b.newContext(opts); await withSession(ctx, BASE);
   await ctx.addInitScript((m) => { localStorage.setItem('conclave.v0.profile', JSON.stringify({ founded: true, orgName: 'Teste RIFTBORN' })); localStorage.setItem('conclave.v0.settings', JSON.stringify({ reduceMotion: m, muted: true })); }, motion);
   const p = await ctx.newPage(); const errs = []; const reqs = [];
   p.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); }); p.on('pageerror', (e) => errs.push(e.message));

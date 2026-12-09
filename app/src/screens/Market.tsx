@@ -3,12 +3,13 @@ import { Btn, Modal, PageHead } from '@/ui/common';
 import { Icon } from '@/art/icons';
 import { toast } from '@/ui/toast';
 import { audio } from '@/audio/engine';
-import { createListing, cancelListing, buyNow, createAuction, placeBid, cancelAuction, placeOrder, cancelOrder, fillOrder, bestOrderFor, openTrade, setTradeOffer, confirmTrade, cancelTrade, referencePrice, bucketOf, feeOf, minNextBid, leading, matchesCriteria } from '@/economy/market.ts';
+import { bestOrderFor, referencePrice, bucketOf, feeOf, minNextBid, leading, matchesCriteria } from '@/economy/market.ts';
+import { api } from '@/net/api';
 import { COMP_RARITIES, type CompRarity, type ItemRef, type Listing, type Unit, type EconState, type OrderCriteria, type Trade } from '@/economy/types.ts';
 import { characterScarcity } from '@/economy/scarcity.ts';
-import { ctx, ME, BOTS, run, newOpKey, myBalance, playerName, econ as econState } from '@/econ-client/host';
+import { ctx, ME, exec, newOpKey, myBalance, playerName, econ as econState, refresh } from '@/econ-client/host';
 import { useEcon } from '@/econ-client/useEcon';
-import { UnitCard, IvBadge, DemoBanner, Locks } from '@/econ-client/ui';
+import { UnitCard, IvBadge, Locks } from '@/econ-client/ui';
 import { summarizeUnit, RARITY_PT, charOfEcon, finishName, cosmeticLabel, fmt, skinName } from '@/econ-client/view';
 
 type Tab = 'comprar' | 'leiloes' | 'ordens' | 'vender' | 'trocas' | 'historico';
@@ -29,7 +30,7 @@ export default function Market({ params }: { params: string[] }) {
       <PageHead eyebrow="Praça de Cinzaluz" title="Mercado" em="dos jogadores" sub="Preços definidos pelos jogadores. Preço de referência é informativo, nunca imposto." accent="#f1c768">
         <span class="currency"><Icon name="coin" size={18} /><b class="num">{fmt(credits)}</b> livres</span><span class="currency currency--minor" title="Créditos reservados em lances e ordens"><Icon name="lock" size={16} />{fmt(reserved)} reservados</span>
       </PageHead>
-      <DemoBanner>Mercado LOCAL de demonstração: as operações usam as regras reais (reserva, taxa, travas, liquidação atômica), mas rodam neste navegador. Os vendedores e compradores além de você são <b>negociantes simulados</b>.</DemoBanner>
+      <p class="small muted">Mercado do servidor local (Alpha): os outros vendedores e compradores são contas reais deste servidor. Reserva, taxa de 5%, travas e liquidação atômica acontecem no servidor. Leilões de até 24 h; lances nos últimos 2 min prorrogam o fim.</p>
       <div class="tabs" role="tablist" style="margin:12px 0 16px">{TABS.map(([k, l]) => <button key={k} role="tab" class="tab" aria-selected={tab === k} onClick={() => { audio.sfx('nav'); setTab(k); }}>{l}</button>)}</div>
       {tab === 'comprar' && <BuyTab />}
       {tab === 'leiloes' && <AuctionTab />}
@@ -79,7 +80,7 @@ function UnitCells({ u }: { u: Unit }) {
     <td><div class="row"><span class="mini"><UnitCard unit={u} /></span><div><b>{m.name}</b><br /><span class="small muted">#{m.serial}</span></div></div></td>
     <td><span class={`rbadge r-${m.rarity}`}>{RARITY_PT[m.rarity]}</span></td><td><IvBadge pct={m.ivPct} perfect={m.perfect} zero={m.zero} /></td>
     <td class="num">{u.iv.forca}/{u.iv.impacto}/{u.iv.tecnica}</td><td class="num">{m.level} · {m.mastery}</td><td>{m.edition ?? '—'}</td><td>{m.finish}</td>
-    <td class="num small" title="Unidades existentes deste personagem no universo local">{sc.existing} exist.</td>
+    <td class="num small" title="Unidades deste personagem visíveis para você (suas e anunciadas)">{sc.existing} exist.</td>
   </>;
 }
 
@@ -96,7 +97,7 @@ function BuyTab() {
     <div class="row" style="margin:8px 0"><span class="small muted grow">{list.length} anúncio(s)</span><select class="select" style="width:auto" value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as typeof sort)} aria-label="Ordenar"><option value="preco">Menor preço</option><option value="iv">Maior IV</option><option value="recente">Mais recentes</option></select></div>
     {list.length === 0 ? <p class="empty small">Nenhum anúncio com esses filtros.</p> : (
       <div class="tbl-wrap"><table class="tbl tbl--market"><thead>{f.kind === 'unit' ? <tr><th>Personagem</th><th>Raridade</th><th>IV</th><th>F/I/T</th><th>Nível · maestria</th><th>Edição</th><th>Acabamento</th><th>Escassez</th><th class="num">Preço</th><th /></tr> : <tr><th>Item</th><th>Vendedor</th><th class="num">Preço</th><th /></tr>}</thead>
-        <tbody>{list.map((l) => <tr key={l.id}>{l.item.type === 'unit' ? <UnitCells u={s.units[l.item.id]} /> : <><td>{cosmeticLabel(s.cosmetics[l.item.id])}</td><td>{playerName(l.seller)}</td></>}
+        <tbody>{list.map((l) => <tr key={l.id} data-listing={l.id} data-item={l.item.id}>{l.item.type === 'unit' ? <UnitCells u={s.units[l.item.id]} /> : <><td>{cosmeticLabel(s.cosmetics[l.item.id])}</td><td>{playerName(l.seller)}</td></>}
           <td class="num"><b>{fmt(l.price)}</b></td><td><Btn size="sm" onClick={() => setSel(l)}>Comprar…</Btn></td></tr>)}</tbody></table></div>)}
     {sel && <BuyModal l={sel} onClose={() => setSel(null)} />}
   </>);
@@ -112,7 +113,7 @@ function BuyModal({ l, onClose }: { l: Listing; onClose: () => void }) {
   const [key] = useState(() => newOpKey('buy'));
   const credits = myBalance('credits');
   const similar = l.item.type === 'unit' ? Object.values(s.listings).filter((x) => x.id !== l.id && x.status === 'open' && x.item.type === 'unit' && bucketOf(s, ctx, x.item) === bucketOf(s, ctx, l.item)).slice(0, 3) : [];
-  const go = () => { const r = run((st) => buyNow(st, ctx, key, ME, l.id, l.price)); if (!r.ok) { toast(r.message); return; } audio.sfx('coin'); toast(`Comprado: ${itemName(econState(), l.item)}.`); onClose(); };
+  const go = async () => { const r = await exec('market.buyNow', { listingId: l.id, expectedPrice: l.price }, key); if (!r.ok) { toast(r.message); return; } audio.sfx('coin'); toast(`Comprado: ${itemName(econState(), l.item)}.`); onClose(); };
   return (
     <Modal title={`Comprar ${itemName(s, l.item)}`} onClose={onClose}>
       <div class="umodal">{l.item.type === 'unit' && <div class="umodal__card"><UnitCard unit={s.units[l.item.id]} variant="inspect" /></div>}
@@ -134,14 +135,14 @@ function AuctionTab() {
   const done = Object.values(s.auctions).filter((a) => a.status !== 'open' && (a.seller === ME || a.bids.some((b) => b.bidder === ME))).slice(-6).reverse();
   const [bid, setBid] = useState<Record<string, number>>({});
   const [keys, setKeys] = useState<Record<string, string>>({});
-  const place = (id: string, amount: number) => { const k = keys[id] ?? newOpKey('bid'); setKeys({ ...keys, [id]: k }); const r = run((st) => placeBid(st, ctx, `${k}:${amount}`, ME, id, amount)); toast(r.ok ? `Lance de ${fmt(amount)} registrado. Créditos reservados.` : r.message); if (r.ok) audio.sfx('coin'); };
+  const place = async (id: string, amount: number) => { const k = keys[id] ?? newOpKey('bid'); setKeys({ ...keys, [id]: k }); const r = await exec('market.bid', { auctionId: id, amount }, `${k}:${amount}`); toast(r.ok ? `Lance de ${fmt(amount)} registrado. Créditos reservados.` : r.message); if (r.ok) audio.sfx('coin'); };
   return (<>
     {list.length === 0 ? <p class="empty small">Nenhum leilão aberto.</p> : <div class="auctions">{list.map((a) => { const top = leading(a); const min = minNextBid(ctx, a); const v = bid[a.id] ?? min; return (
       <article key={a.id} class="auction panel panel--glass">
         <div class="auction__item">{a.item.type === 'unit' && <span class="mini"><UnitCard unit={s.units[a.item.id]} /></span>}<div><b>{itemName(s, a.item)}</b><br /><span class="small muted">{playerName(a.seller)} · termina em {until(a.endsAt)}</span>{a.item.type === 'unit' && <><br /><IvBadge {...(({ ivPct: pct, perfect, zero }) => ({ pct, perfect, zero }))(summarizeUnit(s.units[a.item.id]))} /></>}</div></div>
         <dl class="kv small"><dt>Lance inicial</dt><dd class="num">{fmt(a.startPrice)}</dd><dt>Maior lance válido</dt><dd class="num">{top ? `${fmt(top.amount)} · ${top.bidder === ME ? 'você' : playerName(top.bidder)}` : '—'}</dd><dt>Incremento mínimo</dt><dd class="num">{fmt(min - (top?.amount ?? a.startPrice))}</dd></dl>
         <details class="small"><summary>Histórico de lances ({a.bids.length})</summary><ol>{a.bids.slice().reverse().map((b, i) => <li key={i}>{fmt(b.amount)} · {b.bidder === ME ? 'você' : playerName(b.bidder)} · {b.status}</li>)}</ol></details>
-        {a.seller === ME ? <Btn size="sm" variant="ghost" disabled={a.bids.length > 0} onClick={() => { const k = newOpKey('ac'); const r = run((st) => cancelAuction(st, k, ME, a.id)); toast(r.ok ? 'Leilão cancelado.' : r.message); }}>{a.bids.length ? 'Com lances: não cancelável' : 'Cancelar leilão'}</Btn> :
+        {a.seller === ME ? <Btn size="sm" variant="ghost" disabled={a.bids.length > 0} onClick={async () => { const r = await exec('market.cancelAuction', { auctionId: a.id }, newOpKey('ac')); toast(r.ok ? 'Leilão cancelado.' : r.message); }}>{a.bids.length ? 'Com lances: não cancelável' : 'Cancelar leilão'}</Btn> :
           <div class="row"><input class="input" type="number" min={min} value={v} onInput={(e) => setBid({ ...bid, [a.id]: Number((e.target as HTMLInputElement).value) })} aria-label="Valor do lance" /><Btn size="sm" disabled={v < min || v > myBalance('credits') || top?.bidder === ME} onClick={() => place(a.id, v)}>{top?.bidder === ME ? 'Você lidera' : 'Dar lance'}</Btn></div>}
       </article>); })}</div>}
     {done.length > 0 && <section class="panel panel--glass" style="margin-top:16px"><h2 class="panel__title">Seus leilões encerrados</h2><ul class="small">{done.map((a) => <li key={a.id}>{itemName(s, a.item)} — {a.status === 'settled' ? `arrematado por ${fmt(leading(a)?.amount ?? a.bids.find((b) => b.status === 'won')?.amount ?? 0)} (${a.bids.find((b) => b.status === 'won')?.bidder === ME ? 'você venceu' : playerName(a.bids.find((b) => b.status === 'won')?.bidder ?? '')})` : a.status}</li>)}</ul></section>}
@@ -170,9 +171,9 @@ function OrdersTab() {
         <label class="field field--sm"><span class="label">Preço máximo</span><input class="input" type="number" min={1} value={price} onInput={(e) => setPrice(Number((e.target as HTMLInputElement).value) || 0)} /></label>
       </div>
       <p class="small muted">O preço máximo fica <b>reservado</b> até a ordem ser executada ou cancelada. Prioridade de execução: maior preço → mais antiga → identificador.</p>
-      <Btn disabled={price <= 0 || price > myBalance('credits')} onClick={() => { const r = run((st) => placeOrder(st, key, ME, c, price)); toast(r.ok ? 'Ordem criada; créditos reservados.' : r.message); if (r.ok) setKey(newOpKey('order')); }}>Criar ordem ({fmt(price)})</Btn>
+      <Btn disabled={price <= 0 || price > myBalance('credits')} onClick={async () => { const r = await exec('market.order', { criteria: c, maxPrice: price }, key); toast(r.ok ? 'Ordem criada; créditos reservados.' : r.message); if (r.ok) setKey(newOpKey('order')); }}>Criar ordem ({fmt(price)})</Btn>
       <h3 class="panel__title" style="margin-top:16px">Suas ordens</h3>
-      {mine.length === 0 ? <p class="small muted">Nenhuma.</p> : <ul class="small">{mine.map((o) => <li key={o.id}>{critText(o.criteria)} · até {fmt(o.maxPrice)} · <b>{o.status}</b>{o.status === 'open' && <> <button class="linklike" onClick={() => { const k = newOpKey('oc'); const r = run((st) => cancelOrder(st, k, ME, o.id)); toast(r.ok ? 'Ordem cancelada; reserva liberada.' : r.message); }}>cancelar</button></>}</li>)}</ul>}
+      {mine.length === 0 ? <p class="small muted">Nenhuma.</p> : <ul class="small">{mine.map((o) => <li key={o.id}>{critText(o.criteria)} · até {fmt(o.maxPrice)} · <b>{o.status}</b>{o.status === 'open' && <> <button class="linklike" onClick={async () => { const r = await exec('market.cancelOrder', { orderId: o.id }, newOpKey('oc')); toast(r.ok ? 'Ordem cancelada; reserva liberada.' : r.message); }}>cancelar</button></>}</li>)}</ul>}
     </section>
     <section class="panel panel--glass"><h2 class="panel__title">Livro de ordens</h2>
       <table class="tbl"><thead><tr><th>Critérios</th><th>Comprador</th><th class="num">Preço</th></tr></thead><tbody>{book.map((o) => <tr key={o.id}><td>{critText(o.criteria)}</td><td>{o.buyer === ME ? 'você' : playerName(o.buyer)}</td><td class="num">{fmt(o.maxPrice)}</td></tr>)}</tbody></table>
@@ -194,11 +195,11 @@ function SellTab({ preselect }: { preselect?: string }) {
   const ref: ItemRef | null = sel ? (s.units[sel] ? { type: 'unit', id: sel } : s.cosmetics[sel] ? { type: 'cosmetic', id: sel } : null) : null;
   const u = ref?.type === 'unit' ? s.units[ref.id] : null;
   const best = u ? bestOrderFor(s, ctx, u, ME) : undefined;
-  const go = () => {
+  const go = async () => {
     if (!ref) return;
-    const r = mode === 'fixo' ? run((st) => createListing(st, ctx, key, ME, ref, price))
-      : mode === 'leilao' ? run((st) => createAuction(st, ctx, key, ME, ref, price, inc, Date.now(), Date.now() + hours * H))
-      : run((st) => fillOrder(st, ctx, key, ME, ref.id, best?.id));
+    const r = mode === 'fixo' ? await exec('market.list', { item: ref, price }, key)
+      : mode === 'leilao' ? await exec('market.auction', { item: ref, startPrice: price, minIncrement: inc, durationHours: hours }, key)
+      : await exec('market.fillOrder', { unitId: ref.id, ...(best ? { orderId: best.id } : {}) }, key);
     toast(r.ok ? (mode === 'ordem' ? 'Vendido para a ordem de compra.' : 'Anúncio publicado; item travado enquanto estiver à venda.') : r.message);
     if (r.ok) { setKey(newOpKey('sell')); setSel(null); audio.sfx('coin'); }
   };
@@ -213,56 +214,51 @@ function SellTab({ preselect }: { preselect?: string }) {
         <RefBox item={ref} />
         <div class="tabs" role="tablist">{(['fixo', 'leilao', 'ordem'] as const).map((m) => <button key={m} role="tab" class="tab" aria-selected={mode === m} disabled={m === 'ordem' && !u} onClick={() => setMode(m)}>{m === 'fixo' ? 'Preço fixo' : m === 'leilao' ? 'Leilão' : 'Vender p/ ordem'}</button>)}</div>
         {mode !== 'ordem' && <label class="field"><span class="label">{mode === 'fixo' ? 'Preço' : 'Lance inicial'}</span><input class="input" type="number" min={1} value={price} onInput={(e) => setPrice(Number((e.target as HTMLInputElement).value) || 0)} /></label>}
-        {mode === 'leilao' && <div class="row"><label class="field"><span class="label">Incremento mínimo</span><input class="input" type="number" min={1} value={inc} onInput={(e) => setInc(Number((e.target as HTMLInputElement).value) || 1)} /></label><label class="field"><span class="label">Duração (h)</span><input class="input" type="number" min={1} max={168} value={hours} onInput={(e) => setHours(Number((e.target as HTMLInputElement).value) || 1)} /></label></div>}
+        {mode === 'leilao' && <div class="row"><label class="field"><span class="label">Incremento mínimo</span><input class="input" type="number" min={1} value={inc} onInput={(e) => setInc(Number((e.target as HTMLInputElement).value) || 1)} /></label><label class="field"><span class="label">Duração (h)</span><input class="input" type="number" min={1} max={24} value={hours} onInput={(e) => setHours(Number((e.target as HTMLInputElement).value) || 1)} /></label></div>}
         {mode === 'ordem' && (best ? <p>Melhor ordem compatível: <b>{fmt(best.maxPrice)}</b> de {playerName(best.buyer)} ({critText(best.criteria)}).</p> : <p class="small muted">Nenhuma ordem compatível no momento.</p>)}
         <dl class="kv small"><dt>Taxa (experimental)</dt><dd>{(ctx.cfg.fees[mode === 'fixo' ? 'listing' : mode === 'leilao' ? 'auction' : 'order'] * 100).toFixed(0)}% · {fmt(feeOf(ctx, mode === 'fixo' ? 'listing' : mode === 'leilao' ? 'auction' : 'order', mode === 'ordem' ? best?.maxPrice ?? 0 : price))} créditos</dd><dt>Você recebe</dt><dd class="num">{fmt((mode === 'ordem' ? best?.maxPrice ?? 0 : price) - feeOf(ctx, mode === 'fixo' ? 'listing' : mode === 'leilao' ? 'auction' : 'order', mode === 'ordem' ? best?.maxPrice ?? 0 : price))}</dd></dl>
         <Btn class="btn--cta" disabled={mode === 'ordem' ? !best : price <= 0} onClick={go}>{mode === 'ordem' ? 'Vender agora' : 'Publicar'}</Btn>
       </>}
       <h3 class="panel__title" style="margin-top:16px">Seus anúncios</h3>
-      {myListings.length === 0 ? <p class="small muted">Nenhum.</p> : <ul class="small">{myListings.map((l) => <li key={l.id}>{itemName(s, l.item)} · {fmt(l.price)} <button class="linklike" onClick={() => { const k = newOpKey('ul'); const r = run((st) => cancelListing(st, k, ME, l.id)); toast(r.ok ? 'Anúncio cancelado; item destravado.' : r.message); }}>cancelar</button></li>)}</ul>}
+      {myListings.length === 0 ? <p class="small muted">Nenhum.</p> : <ul class="small">{myListings.map((l) => <li key={l.id}>{itemName(s, l.item)} · {fmt(l.price)} <button class="linklike" onClick={async () => { const r = await exec('market.cancelListing', { listingId: l.id }, newOpKey('ul')); toast(r.ok ? 'Anúncio cancelado; item destravado.' : r.message); }}>cancelar</button></li>)}</ul>}
     </section>
   </div>);
 }
 
-/* ---------------------------------------------------------------- trades */
-const VALUE: Record<CompRarity, number> = { comum: 1, incomum: 2, raro: 4, epico: 8, lendario: 20, mitico: 60 };
+/* ---------------------------------------------------------------- trades (between real accounts) */
 function TradeTab() {
   const s = useEcon();
-  const [bot, setBot] = useState(BOTS[0].id);
-  const open = Object.values(s.trades).find((t) => t.status === 'open' && t.a === ME);
-  const past = Object.values(s.trades).filter((t) => t.status !== 'open' && t.a === ME).slice(-5).reverse();
+  const [who, setWho] = useState('');
+  const open = Object.values(s.trades).filter((t) => t.status === 'open' && (t.a === ME || t.b === ME));
+  const past = Object.values(s.trades).filter((t) => t.status !== 'open' && (t.a === ME || t.b === ME)).slice(-5).reverse();
+  const start = async () => {
+    const r = await api<{ id: string | null; name?: string }>('GET', `/api/players?username=${encodeURIComponent(who.trim())}`).catch(() => ({ id: null }));
+    if (!r.id) { toast('Jogador não encontrado (use o nome de usuário exato).'); return; }
+    const o = await exec('trade.open', { withPlayer: r.id }, newOpKey('trade')); if (!o.ok) toast(o.message);
+  };
   return (<>
-    <DemoBanner>Trocas diretas: só unidades e cosméticos elegíveis, <b>sem créditos</b>. Qualquer alteração reinicia as confirmações; itens confirmados ficam travados; a transferência é atômica. A contraparte é um negociante simulado.</DemoBanner>
-    {!open ? <div class="row" style="margin:12px 0"><select class="select" value={bot} onChange={(e) => setBot((e.target as HTMLSelectElement).value)} aria-label="Contraparte">{BOTS.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>
-      <Btn onClick={() => { const k = newOpKey('trade'); const r = run((st) => openTrade(st, k, ME, bot)); if (!r.ok) toast(r.message); }}>Abrir troca</Btn></div> : <TradeRoom t={open} />}
-    {past.length > 0 && <section class="panel panel--glass" style="margin-top:16px"><h2 class="panel__title">Trocas anteriores</h2><ul class="small">{past.map((t) => <li key={t.id}>{playerName(t.b)} · {t.status} · você deu {t.offer.a.units.length + t.offer.a.cosmetics.length} item(ns), recebeu {t.offer.b.units.length + t.offer.b.cosmetics.length}</li>)}</ul></section>}
+    <p class="small muted">Troca direta entre contas reais deste servidor: só unidades e cosméticos elegíveis, <b>sem créditos e sem taxa</b>. Qualquer alteração reinicia as confirmações; os dois lados confirmam a MESMA versão; a transferência é atômica no servidor. Míticos não são negociáveis.</p>
+    <div class="row" style="margin:12px 0"><input class="input" placeholder="Usuário da outra conta" value={who} onInput={(e) => setWho((e.target as HTMLInputElement).value)} aria-label="Usuário da contraparte" style="max-width:240px" />
+      <Btn disabled={who.trim().length < 3} onClick={start}>Abrir troca</Btn><Btn variant="ghost" size="sm" icon="refresh" onClick={() => refresh().catch(() => {})}>Atualizar</Btn></div>
+    {open.map((t) => <TradeRoom key={t.id} t={t} />)}
+    {past.length > 0 && <section class="panel panel--glass" style="margin-top:16px"><h2 class="panel__title">Trocas anteriores</h2><ul class="small">{past.map((t) => { const me = t.a === ME ? 'a' : 'b', ot = me === 'a' ? 'b' : 'a'; return <li key={t.id}>{playerName(t[ot])} · {t.status} · você deu {t.offer[me].units.length + t.offer[me].cosmetics.length} item(ns), recebeu {t.offer[ot].units.length + t.offer[ot].cosmetics.length}</li>; })}</ul></section>}
   </>);
 }
 function TradeRoom({ t }: { t: Trade }) {
   const s = useEcon();
+  const me = t.a === ME ? 'a' : 'b'; const ot = me === 'a' ? 'b' : 'a';
   const myUnits = Object.values(s.units).filter((u) => u.owner === ME && !u.destroyed && (!u.locks.length || u.locks.every((l) => l === 'trade')));
-  const botUnits = Object.values(s.units).filter((u) => u.owner === t.b && !u.destroyed && !u.locks.length);
-  const val = (ids: string[]) => ids.reduce((a, id) => a + VALUE[rarityOf(s.units[id])], 0);
-  const toggle = (id: string) => { const cur = t.offer.a.units; const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; const k = newOpKey('offer'); const r = run((st) => setTradeOffer(st, k, ME, t.id, { units: next, cosmetics: [] })); if (!r.ok) toast(r.message); };
-  const botPropose = () => {
-    // simulated counterpart: asks for a unit of similar value from its stock
-    const target = val(t.offer.a.units); const pick = botUnits.filter((u) => VALUE[rarityOf(u)] <= Math.max(1, target)).sort((a, b) => VALUE[rarityOf(b)] - VALUE[rarityOf(a)])[0];
-    const k = newOpKey('botoffer'); const r = run((st) => setTradeOffer(st, k, t.b, t.id, { units: pick ? [pick.id] : [], cosmetics: [] })); if (!r.ok) toast(r.message);
-  };
-  const confirm = () => {
-    const k = newOpKey('tc'); const r = run((st) => confirmTrade(st, k, ME, t.id, t.version)); if (!r.ok) { toast(r.message); return; }
-    if (t.offer.b.units.length && val(t.offer.a.units) >= val(t.offer.b.units)) { const k2 = newOpKey('tcb'); const r2 = run((st) => confirmTrade(st, k2, t.b, t.id, t.version)); toast(r2.ok && r2.value.status === 'done' ? 'Troca concluída (transferência atômica).' : 'O negociante simulado não confirmou.'); }
-    else toast('Você confirmou. O negociante simulado recusa ofertas de valor menor que a dele.');
-  };
-  const side = (ids: string[], who: string) => <div class="trade__side"><h3 class="panel__title">{who}</h3>{ids.length === 0 ? <p class="small muted">Nada oferecido.</p> : <div class="pick-grid">{ids.map((id) => <div key={id} class="pick"><span class="mini"><UnitCard unit={s.units[id]} /></span><span class="small">{itemName(s, { type: 'unit', id })} · IV {summarizeUnit(s.units[id]).ivPct}%</span></div>)}</div>}</div>;
+  const toggle = async (id: string) => { const cur = t.offer[me].units; const next = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; const r = await exec('trade.offer', { tradeId: t.id, units: next, cosmetics: t.offer[me].cosmetics }, newOpKey('offer')); if (!r.ok) toast(r.message); };
+  const confirm = async () => { const r = await exec<{ status: string }>('trade.confirm', { tradeId: t.id, version: t.version }, newOpKey('tc')); toast(!r.ok ? r.message : r.value.status === 'done' ? 'Troca concluída (transferência atômica).' : 'Você confirmou. Aguardando a outra conta confirmar a mesma versão.'); };
+  const side = (ids: string[], who: string) => <div class="trade__side"><h3 class="panel__title">{who}</h3>{ids.length === 0 ? <p class="small muted">Nada oferecido.</p> : <div class="pick-grid">{ids.map((id) => s.units[id] ? <div key={id} class="pick"><span class="mini"><UnitCard unit={s.units[id]} /></span><span class="small">{itemName(s, { type: 'unit', id })} · IV {summarizeUnit(s.units[id]).ivPct}%</span></div> : null)}</div>}</div>;
   return (
-    <section class="panel panel--glass trade">
-      <div class="row"><h2 class="panel__title grow">Troca com {playerName(t.b)} · versão {t.version}</h2><span class="small">Você: {t.confirmed.a === t.version ? 'confirmado' : 'pendente'} · Contraparte: {t.confirmed.b === t.version ? 'confirmado' : 'pendente'}</span></div>
-      <div class="trade__grid">{side(t.offer.a.units, 'Sua oferta')}{side(t.offer.b.units, `Oferta de ${playerName(t.b)}`)}</div>
-      <details class="small"><summary>Escolher o que oferecer</summary><div class="pick-grid">{myUnits.map((u) => <button key={u.id} class={`pick ${t.offer.a.units.includes(u.id) ? 'is-on' : ''}`} onClick={() => toggle(u.id)}><span class="mini"><UnitCard unit={u} /></span><span class="small">{itemName(s, { type: 'unit', id: u.id })}</span></button>)}</div></details>
-      <div class="row row--wrap"><Btn variant="secondary" size="sm" onClick={botPropose} disabled={!t.offer.a.units.length}>Pedir contraproposta (simulada)</Btn><span class="grow" />
-        <Btn variant="ghost" size="sm" onClick={() => { const k = newOpKey('tx'); const r = run((st) => cancelTrade(st, k, ME, t.id)); toast(r.ok ? 'Troca cancelada; itens destravados.' : r.message); }}>Cancelar</Btn>
-        <Btn class="btn--cta" disabled={t.confirmed.a === t.version || (!t.offer.a.units.length && !t.offer.b.units.length)} onClick={confirm}>Confirmar versão {t.version}</Btn></div>
+    <section class="panel panel--glass trade" data-testid="trade-room">
+      <div class="row"><h2 class="panel__title grow">Troca com {playerName(t[ot])} · versão {t.version}</h2><span class="small">Você: {t.confirmed[me] === t.version ? 'confirmado' : 'pendente'} · {playerName(t[ot])}: {t.confirmed[ot] === t.version ? 'confirmado' : 'pendente'}</span></div>
+      <div class="trade__grid">{side(t.offer[me].units, 'Sua oferta')}{side(t.offer[ot].units, `Oferta de ${playerName(t[ot])}`)}</div>
+      <details class="small"><summary>Escolher o que oferecer</summary><div class="pick-grid">{myUnits.map((u) => <button key={u.id} class={`pick ${t.offer[me].units.includes(u.id) ? 'is-on' : ''}`} onClick={() => toggle(u.id)}><span class="mini"><UnitCard unit={u} /></span><span class="small">{itemName(s, { type: 'unit', id: u.id })}</span></button>)}</div></details>
+      <div class="row row--wrap"><span class="grow" />
+        <Btn variant="ghost" size="sm" onClick={async () => { const r = await exec('trade.cancel', { tradeId: t.id }, newOpKey('tx')); toast(r.ok ? 'Troca cancelada; itens destravados.' : r.message); }}>Cancelar</Btn>
+        <Btn class="btn--cta" disabled={t.confirmed[me] === t.version || (!t.offer.a.units.length && !t.offer.b.units.length && !t.offer.a.cosmetics.length && !t.offer.b.cosmetics.length)} onClick={confirm}>Confirmar versão {t.version}</Btn></div>
     </section>
   );
 }
@@ -279,7 +275,7 @@ function HistoryTab() {
   const show = [...new Set([...buckets, ...allBuckets.filter((b) => !band || b.includes(`iv:${band}`))])];
   return (<div class="stack">
     <section class="panel panel--glass"><h2 class="panel__title">Preço de referência por grupo de unidades semelhantes</h2>
-      <p class="small muted">Calculado só com vendas registradas neste universo local. Unidades de IV baixo e perfeitas ficam em grupos separados (personagem · faixa de IV · treino · edição · acabamento). Vendas suspeitas são excluídas. Abaixo de {ctx.cfg.reference.minSamples} vendas válidas: “sem dados confiáveis”.</p>
+      <p class="small muted">Calculado com as vendas registradas no servidor (últimas 300). Unidades de IV baixo e perfeitas ficam em grupos separados (personagem · faixa de IV · treino · edição · acabamento). Vendas suspeitas são excluídas. Abaixo de {ctx.cfg.reference.minSamples} vendas válidas: “sem dados confiáveis”.</p>
       <div class="filterbar"><select class="select" value={ch} onChange={(e) => setCh((e.target as HTMLSelectElement).value)} aria-label="Personagem">{released().map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
         <select class="select" value={band} onChange={(e) => setBand((e.target as HTMLSelectElement).value)} aria-label="Faixa de IV"><option value="">Todas as faixas</option>{['0-50', '50-80', '80-95', '95-100', 'perfeito'].map((b) => <option key={b} value={b}>{b}</option>)}</select></div>
       {show.length === 0 ? <p class="small muted">Sem unidades nem vendas deste personagem.</p> : show.map((b) => <RefRow key={b} bucket={b} />)}
@@ -287,7 +283,7 @@ function HistoryTab() {
     <section class="panel panel--glass"><h2 class="panel__title">Suas transações</h2>
       {mine.length === 0 ? <p class="small muted">Nenhuma ainda.</p> : <table class="tbl"><thead><tr><th>Quando</th><th>Canal</th><th>Item</th><th>Papel</th><th class="num">Preço</th><th class="num">Taxa</th></tr></thead><tbody>{mine.map((x) => <tr key={x.id}><td>{new Date(x.at).toLocaleString('pt-BR')}</td><td>{x.channel}</td><td>{itemName(s, x.item)}</td><td>{x.seller === ME ? 'venda' : 'compra'}</td><td class="num">{fmt(x.price)}</td><td class="num">{fmt(x.fee)}</td></tr>)}</tbody></table>}
     </section>
-    <section class="panel panel--glass"><h2 class="panel__title">Vendas recentes no mercado local</h2>
+    <section class="panel panel--glass"><h2 class="panel__title">Vendas recentes no mercado</h2>
       <table class="tbl"><thead><tr><th>Item</th><th class="num">Preço</th><th>Situação</th></tr></thead><tbody>{s.sales.slice(-15).reverse().map((x) => <tr key={x.id}><td>{itemName(s, x.item)}</td><td class="num">{fmt(x.price)}</td><td>{x.suspicious ? <span class="warn">Excluída da referência: {x.suspicious}</span> : 'válida'}</td></tr>)}</tbody></table>
     </section>
   </div>);

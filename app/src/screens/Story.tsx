@@ -11,7 +11,7 @@ import { toast } from '@/ui/toast';
 import { META_CONFIG } from '@/meta/config.ts';
 import { seasonAt, eventPhase, castVote, tally, type GameEvent, type Vote, type VoteError } from '@/meta/seasons.ts';
 import { levelFromXp } from '@/meta/progression.ts';
-import { rewardsStore } from '@/battle/present';
+import { meStore } from '@/net/me';
 import { metaStore } from '@/meta-client/store';
 import { LocalTag, Tabs } from '@/meta-client/ui';
 
@@ -67,7 +67,7 @@ function Season() {
 }
 
 function Votes() {
-  const m = useStore(metaStore); const led = useStore(rewardsStore);
+  const m = useStore(metaStore); const me = useStore(meStore); const led = { orgXp: me.progress?.orgXp ?? 0 };
   const level = levelFromXp(led.orgXp).level; const now = Date.now();
   return (
     <div class="stack meta-root" style="gap:16px">

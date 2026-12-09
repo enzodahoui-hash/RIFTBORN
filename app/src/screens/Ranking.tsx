@@ -1,4 +1,6 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
+import { api } from '@/net/api';
+import { meStore } from '@/net/me';
 import { Btn, PageHead } from '@/ui/common';
 import { useStore } from '@/state/store';
 import { toast } from '@/ui/toast';
@@ -14,14 +16,36 @@ const R = META_CONFIG.ranked;
 const floorOf = (t: string) => { const i = TIER_IDS.indexOf(t as never); return i < 5 ? i * 4 * R.pointsPerDivision : t === 'mestre' ? R.mestreAt : R.lendaAt; };
 
 export default function Ranking() {
-  const [tab, setTab] = useState<'escada' | 'torneio' | 'replays'>('escada');
+  const [tab, setTab] = useState<'servidor' | 'escada' | 'torneio' | 'replays'>('servidor');
   return (
     <div class="screen">
-      <PageHead eyebrow="Competitivo" title="Ranking" em="e torneios" sub="Escada de treino local contra NPCs: regras reais do módulo 10, sem servidor, sem matchmaking online e sem valor competitivo." accent="#f1c768"><LocalTag /></PageHead>
-      <Tabs label="Seções do ranking" value={tab} onChange={setTab} tabs={[['escada', 'Escada'], ['torneio', 'Torneio'], ['replays', 'Replays']]} />
+      <PageHead eyebrow="Competitivo" title="Ranking" em="e torneios" sub="Ranking PvP do servidor local (partidas ranqueadas entre contas reais). A escada de treino, os torneios e os replays abaixo ainda são locais (demonstração)." accent="#f1c768" />
+      <Tabs label="Seções do ranking" value={tab} onChange={setTab} tabs={[['servidor', 'Ranqueada (servidor)'], ['escada', 'Escada de treino (local)'], ['torneio', 'Torneio (local)'], ['replays', 'Replays (local)']]} />
+      {tab === 'servidor' && <ServerLadder />}
       {tab === 'escada' && <Ladder />}
       {tab === 'torneio' && <Tournament />}
       {tab === 'replays' && <Replays />}
+    </div>
+  );
+}
+
+interface Entry { name: string; rp: number; rank: string; games: number; wins: number }
+function ServerLadder() {
+  const me = useStore(meStore);
+  const [rows, setRows] = useState<Entry[] | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  useEffect(() => { api<{ entries: Entry[] }>('GET', '/api/ranking').then((r) => setRows(r.entries)).catch((e) => setErr(String(e?.message ?? e))); }, []);
+  return (
+    <div class="stack" style="gap:16px" data-testid="server-ladder">
+      <section class="panel panel--glass"><h2 class="panel__title">Você</h2>
+        <p>{me.rating?.rank ?? 'Escória'} · <b class="num">{me.rating?.rp ?? 0}</b> pontos de rank · {me.rating?.games ?? 0} partidas ({me.rating?.wins ?? 0} V / {me.rating?.losses ?? 0} D / {me.rating?.draws ?? 0} E)</p>
+        <p class="tiny muted">Ranqueada: +30 por vitória, −20 por derrota, +5 por empate; MMR oculto (Elo, K=40 nas 10 primeiras partidas, depois 32) decide o pareamento. Faixas: Escória 0 · Iniciante 200 · Mediano 450 · Avançado 750 · Superior 1100 · Mestre 1500 · Lenda 2000 · Desafiante 2600. Só existe esta escada online nesta Alpha.</p>
+        <a class="btn btn--sm" href="#/battle">Jogar ranqueada</a></section>
+      <section class="panel panel--glass"><h2 class="panel__title">Classificação</h2>
+        {err ? <p class="validity warn">{err}</p> : !rows ? <p class="small muted">Carregando…</p> : rows.length === 0 ? <p class="small muted">Ninguém jogou ranqueada ainda neste servidor.</p> :
+          <table class="tbl"><thead><tr><th>#</th><th>Organização</th><th>Rank</th><th class="num">Pontos</th><th class="num">Partidas</th></tr></thead>
+            <tbody>{rows.map((r, i) => <tr key={r.name + i}><td class="num">{i + 1}</td><td>{r.name}</td><td>{r.rank}</td><td class="num">{r.rp}</td><td class="num">{r.games}</td></tr>)}</tbody></table>}
+      </section>
     </div>
   );
 }

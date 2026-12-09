@@ -5,11 +5,11 @@ import { toast } from '@/ui/toast';
 import { audio } from '@/audio/engine';
 import { RIFTBORN_ORIGINS } from '@/economy/catalog.ts';
 import { regionAvailability } from '@/economy/tables.ts';
-import { buyRelic, grantRelic, openRelic, craftEclipseRelic, type OpenResult } from '@/economy/inventory.ts';
-import { RELIC_TIERS, type RelicTier, type RelicItem, type AcqSource } from '@/economy/types.ts';
-import { ctx, ME, run, newOpKey, myBalance } from '@/econ-client/host';
+import type { OpenResult } from '@/economy/inventory.ts';
+import { RELIC_TIERS, type RelicTier, type RelicItem } from '@/economy/types.ts';
+import { ctx, ME, exec, newOpKey, myBalance } from '@/econ-client/host';
 import { useEcon } from '@/econ-client/useEcon';
-import { AssetImg, OddsModal, DemoBanner, RegionNote } from '@/econ-client/ui';
+import { AssetImg, OddsModal, RegionNote } from '@/econ-client/ui';
 import { Opening } from '@/econ-client/Opening';
 import { fmt, originName } from '@/econ-client/view';
 
@@ -21,13 +21,6 @@ const SOURCES: Record<string, string[]> = {
   lendario: ['Conquistas maiores', 'Progressão da organização', 'Compra com créditos'],
   eclipse: ['Grandes conquistas', 'Eventos especiais', 'Chance mínima após batalhas elegíveis', '10 fragmentos de Relicário Eclipse', 'Nunca vendido'],
 };
-const DEMO_SOURCES: { label: string; kind: 'recrutamento' | 'cosmetico'; tier: string; source: AcqSource }[] = [
-  { label: 'Concluir missão diária', kind: 'recrutamento', tier: 'comum', source: 'missao' },
-  { label: 'Derrotar chefão', kind: 'recrutamento', tier: 'epico', source: 'chefao' },
-  { label: 'Conquista maior', kind: 'recrutamento', tier: 'lendario', source: 'conquista' },
-  { label: 'Evento especial (Eclipse)', kind: 'recrutamento', tier: 'eclipse', source: 'evento' },
-  { label: 'Objetivo cosmético', kind: 'cosmetico', tier: 'raro', source: 'missao' },
-];
 
 export default function Relics() {
   const s = useEcon();
@@ -53,14 +46,17 @@ export default function Relics() {
   const assetId = feat.kind === 'cosmetico' ? `relic.cosmetico.${feat.tier}` : `relic.${feat.tier}`;
   const label = cfgR?.label ?? `Relicário Cosmético ${feat.tier}`;
 
-  const open = (r: RelicItem) => {
-    const key = newOpKey('open');
-    const res = run((st) => openRelic(st, ctx, key, ME, r.id));
+  const [busy, setBusy] = useState(false);
+  const open = async (r: RelicItem) => {
+    if (busy) return; setBusy(true);
+    // the server draws and persists the result BEFORE answering; the animation only shows it
+    const res = await exec<OpenResult>('relic.open', { relicId: r.id }, newOpKey('open'));
+    setBusy(false);
     if (!res.ok) { toast(res.message); return; }
     audio.sfx('select'); setOpening(res.value);
   };
-  const doBuy = () => {
-    const res = run((st) => buyRelic(st, ctx, buyKey, ME, (feat as { tier: RelicTier }).tier, region || undefined));
+  const doBuy = async () => {
+    const res = await exec('relic.buy', { tier: (feat as { tier: RelicTier }).tier, ...(region ? { region } : {}) }, buyKey);
     if (!res.ok) { toast(res.message); return; }
     toast(`${label} adicionado ao inventário.`); audio.sfx('coin'); setBuy(false); setBuyKey(newOpKey('buy'));
   };
@@ -103,7 +99,7 @@ export default function Relics() {
           </div>
           <div class="row"><Switch on={quick} onChange={setQuick} label="Abertura rápida" /><span class="small">Abertura rápida (vai direto ao resumo)</span></div>
           {feat.kind === 'recrutamento' && feat.tier === 'eclipse' && <div class="panel panel--flat"><p class="small">Fragmentos de Relicário Eclipse: <b class="num">{eclipseFrags}/{ctx.cfg.relicFragmentsToEclipse}</b></p>
-            <Btn size="sm" disabled={eclipseFrags < ctx.cfg.relicFragmentsToEclipse} onClick={() => { const k = newOpKey('eclipse'); const r = run((st) => craftEclipseRelic(st, ctx, k, ME)); toast(r.ok ? 'Relicário Eclipse forjado.' : r.message); }}>Forjar com fragmentos</Btn></div>}
+            <Btn size="sm" disabled={eclipseFrags < ctx.cfg.relicFragmentsToEclipse} onClick={async () => { const r = await exec('relic.craftEclipse', {}, newOpKey('eclipse')); toast(r.ok ? 'Relicário Eclipse forjado.' : r.message); }}>Forjar com fragmentos</Btn></div>}
         </section>
 
         <section class="panel panel--glass">
@@ -116,9 +112,9 @@ export default function Relics() {
         </section>
 
         <section class="panel panel--glass">
-          <h2 class="panel__title">Fontes simuladas <span class="demo-tag">Demo local</span></h2>
-          <DemoBanner>Em produção estas recompensas são concedidas pelo servidor ao concluir a atividade. Aqui os botões simulam o evento para demonstrar o fluxo.</DemoBanner>
-          <div class="row row--wrap">{DEMO_SOURCES.map((d) => <Btn key={d.label} size="sm" variant="secondary" onClick={() => { const k = newOpKey('grant'); const r = run((st) => grantRelic(st, ctx, k, ME, d.kind, d.tier as RelicTier, d.source)); toast(r.ok ? `Recebido: relicário ${d.kind === 'cosmetico' ? 'cosmético ' : ''}${d.tier}.` : r.message); }}>{d.label}</Btn>)}</div>
+          <h2 class="panel__title">Como ganhar relicários</h2>
+          <ul class="small"><li>Pacote inicial: 1 relicário comum.</li><li>Primeira partida (tutorial): 1 relicário comum.</li><li>Nível da organização: comum a cada 5 níveis, raro a cada 10.</li><li>Compra com créditos (abaixo).</li></ul>
+          <p class="tiny muted">Missões, campanha, eventos e passe ainda não entregam relicários nesta Alpha (rotulado como pendente).</p>
         </section>
       </div>
 

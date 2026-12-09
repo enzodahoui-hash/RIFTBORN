@@ -99,7 +99,7 @@ export const ECON_CONFIG: EconConfig = {
   },
   discard: { credits: pct([15, 30, 75, 150, 350, 0]), fragments: pct([5, 10, 20, 40, 80, 0]), perfectMultiplier: 1, protectRarityFrom: 'epico' },
   fees: { listing: 0.05, auction: 0.05, order: 0.05, minFee: 1 },
-  auction: { minIncrementPct: 0.05, antiSnipeMs: 2 * 60_000, maxDurationMs: 7 * 24 * 3600_000 },
+  auction: { minIncrementPct: 0.05, antiSnipeMs: 2 * 60_000, maxDurationMs: 24 * 3600_000 },   // V5 §3: leilões de até 24 h
   reference: { minSamples: 5, madK: 5, ivBands: [0, 50, 80, 95, 100] },
 };
 

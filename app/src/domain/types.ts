@@ -71,7 +71,7 @@ export interface CardUnit {
   history: HistoryEntry[];
   owners: OwnerEntry[];
   stats: { battles: number; wins: number };
-  demo: true; // every unit in this phase is demonstration data
+  demo: boolean; // true only for showcase/NPC cards; server-owned units are false
 }
 
 export interface MarketListing {

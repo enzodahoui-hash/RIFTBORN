@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Btn, PageHead } from '@/ui/common';
 import { Card } from '@/cards/Card';
 import { toCardView } from '@/cards/viewModel';
-import { DEMO_UNITS, UNIT_BY_ID } from '@/demo/units';
+import { useMyUnits, myUnit, isUsable, rawUnit } from '@/inventory/units';
 import { ORIGINS } from '@/config/universe';
 import { PROVISIONAL } from '@/config/provisional';
 import { decksStore, type SavedDeck } from '@/state/stores';
@@ -19,7 +19,8 @@ export default function Decks() {
   const st = useStore(decksStore);
   const deck = st.decks.find(d => d.id === st.activeId) ?? st.decks[0];
   const [filter, setFilter] = useState('');
-  const views = useMemo(() => DEMO_UNITS.map(toCardView), []);
+  const units = useMyUnits();
+  const views = useMemo(() => units.map(toCardView), [units]);
   const update = (d: SavedDeck) => decksStore.set(s => ({ ...s, decks: s.decks.map(x => (x.id === d.id ? d : x)) }));
   useEffect(() => { ensureStarterDeck(); }, []);
   if (!deck) return (
@@ -30,13 +31,14 @@ export default function Decks() {
   const used = deck.slots.filter(Boolean) as string[];
   const add = (key: string) => {
     if (used.includes(key)) { toast('Esta cópia já está no deck.'); return; }
-    const ch = UNIT_BY_ID[key]?.characterId;
-    if (used.some(k => UNIT_BY_ID[k]?.characterId === ch)) { toast('Este personagem já está no deck. Skins, acabamentos e IVs diferentes contam como o mesmo personagem.'); return; }
+    if (!isUsable(key)) { toast('Unidade travada (anunciada, em leilão ou em troca) ou de personagem legado.'); return; }
+    const ch = myUnit(key)?.characterId;
+    if (used.some(k => myUnit(k)?.characterId === ch)) { toast('Este personagem já está no deck. Skins, acabamentos e IVs diferentes contam como o mesmo personagem.'); return; }
     const i = deck.slots.indexOf(null); if (i < 0) { toast(`Deck cheio (limite provisório: ${PROVISIONAL.deckSize}).`); return; }
     const slots = [...deck.slots]; slots[i] = key; update({ ...deck, slots }); audio.sfx('select');
   };
   const remove = (i: number) => { const slots = [...deck.slots]; slots[i] = null; update({ ...deck, slots }); audio.sfx('deselect'); };
-  const cards = used.map(k => UNIT_BY_ID[k]).filter(Boolean);
+  const cards = used.map(k => myUnit(k)!).filter(Boolean);
   const dist = Object.keys(ORIGINS).map(o => ({ o, n: cards.filter(u => ORIGINS[(toCardView(u).origin)].id === o).length }));
   const avgIv = cards.length ? Math.round(cards.reduce((s, u) => s + toCardView(u).ivPct, 0) / cards.length) : 0;
   const stars = cards.reduce((s, u) => s + toCardView(u).stars, 0);
@@ -47,7 +49,7 @@ export default function Decks() {
   const filtered = views.filter(v => !filter || v.name.toLowerCase().includes(filter.toLowerCase()));
   return (
     <div class="screen decks">
-      <PageHead eyebrow="Estratégia" title="Seus" em="decks" sub="8 personagens distintos, cada um custando de 2 a 5 estrelas. O limite total depende da arena." />
+      <PageHead eyebrow="Estratégia" title="Seus" em="decks" sub="8 personagens distintos, cada um custando de 2 a 5 estrelas. O limite total depende da arena. Os decks ficam salvos no servidor; unidades vendidas ou trocadas saem do deck automaticamente." />
       <div class="row row--wrap arena-pick" role="radiogroup" aria-label="Arena" style="margin-bottom:12px">
         {MODE_LIST.filter(m => m.kind !== 'lab').map(m => <button key={m.id} role="radio" aria-checked={m.id === mode.id} class={`chip chip--btn ${m.id === mode.id ? 'is-on' : ''}`} onClick={() => { decksStore.set({ modeId: m.id }); audio.sfx('click'); }} title={m.note}>{m.name} · {m.starLimit}★{m.provisional ? '' : ' ✓'}</button>)}
       </div>
@@ -66,8 +68,8 @@ export default function Decks() {
       <div class="decks__layout">
         <section class="panel panel--glass">
           <h2 class="panel__title">Deck · {used.length}/{mode.deckSize}</h2>
-          <div class="slots">{deck.slots.map((k, i) => { const u = k ? UNIT_BY_ID[k] : null; return (
-            <div key={i} class={`slot ${u ? 'has' : ''}`}>{u ? <><Card view={toCardView(u)} variant="deck" /><button class="slot__x iconbtn" aria-label={`Remover ${toCardView(u).name}`} onClick={() => remove(i)}><Icon name="close" size={14} /></button></> : <span class="slot__empty"><Icon name="plus" size={20} /><small>Vaga {i + 1}</small></span>}</div>); })}</div>
+          <div class="slots">{deck.slots.map((k, i) => { const u = k ? myUnit(k) ?? null : null; return (
+            <div key={i} data-slot-unit={k ?? ''} class={`slot ${u ? 'has' : ''}`}>{u ? <><Card view={toCardView(u)} variant="deck" /><button class="slot__x iconbtn" aria-label={`Remover ${toCardView(u).name}`} onClick={() => remove(i)}><Icon name="close" size={14} /></button></> : <span class="slot__empty"><Icon name="plus" size={20} /><small>Vaga {i + 1}</small></span>}</div>); })}</div>
           <div class="deckstats">
             <div><span class="small muted">Estrelas</span><b class={`display ${stars > mode.starLimit ? 'is-bad' : ''}`}>{stars}<small class="muted">/{mode.starLimit}</small></b></div>
             <div><span class="small muted">IV médio</span><b class="display">{avgIv}%</b></div>
@@ -79,7 +81,7 @@ export default function Decks() {
         </section>
         <section class="panel panel--glass decks__pool">
           <div class="row"><h2 class="panel__title grow">Coleção</h2><input class="input" placeholder="Filtrar" value={filter} onInput={e => setFilter((e.target as HTMLInputElement).value)} aria-label="Filtrar cartas" style="max-width:180px" /></div>
-          <div class="pool">{filtered.map(v => <button key={v.key} class={`pool__item ${used.includes(v.key) ? 'is-used' : ''}`} onClick={() => add(v.key)} aria-label={`Adicionar ${v.name}`}><Card view={v} variant="deck" interactive={false} /><span class="pool__meta">{v.stars}★ · IV {v.ivPct}%{v.finish !== 'original' ? ` · ${v.finish}` : ''}</span></button>)}</div>
+          <div class="pool">{filtered.map(v => <button key={v.key} data-unit={v.key} class={`pool__item ${used.includes(v.key) ? "is-used" : ""}`} onClick={() => add(v.key)} aria-label={`Adicionar ${v.name}`}><Card view={v} variant="deck" interactive={false} /><span class="pool__meta">{v.stars}★ · Nv {rawUnit(v.key)?.level ?? 1} · IV {v.ivPct}%{isUsable(v.key) ? '' : ' · 🔒 travada'}</span></button>)}</div>
         </section>
       </div>
     </div>

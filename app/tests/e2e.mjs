@@ -5,6 +5,7 @@ import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright'); // Playwright is pre-installed globally in this environment
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { withSession } from './_session.mjs';
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5173';
 const OUT = new URL('../../docs/test-report/', import.meta.url).pathname; const SHOTS = OUT + 'screenshots/';
 mkdirSync(SHOTS, { recursive: true });
@@ -18,7 +19,7 @@ const VIEWPORTS = {
 };
 const results = []; const b = await chromium.launch();
 for (const [vname, opts] of Object.entries(VIEWPORTS)) {
-  const ctx = await b.newContext(opts); const p = await ctx.newPage(); const errs = [];
+  const ctx = await b.newContext(opts); await withSession(ctx, BASE); const p = await ctx.newPage(); const errs = [];
   p.on('console', m => { if (['error', 'warning'].includes(m.type())) errs.push(`[${m.type()}] ${m.text()}`); });
   p.on('pageerror', e => errs.push('[pageerror] ' + e.message));
   p.on('requestfailed', r => errs.push('[requestfailed] ' + r.url()));
@@ -50,7 +51,7 @@ for (const [vname, opts] of Object.entries(VIEWPORTS)) {
 }
 // frame-rate sample on the arena sequence (desktop) — headless software rendering, so only a lower bound
 {
-  const ctx = await b.newContext(VIEWPORTS.desktop); const p = await ctx.newPage();
+  const ctx = await b.newContext(VIEWPORTS.desktop); await withSession(ctx, BASE); const p = await ctx.newPage();
   await p.goto(BASE + '/#/found'); for (let i = 0; i < 5; i++) await p.getByRole('button', { name: /Continuar|Iniciar prólogo/ }).click();
   await p.getByRole('button', { name: /Abrir as portas/ }).click(); await p.goto(BASE + '/#/battle'); await p.waitForTimeout(800);
   const fps = await p.evaluate(() => new Promise(res => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(Math.round(n / ((performance.now() - t0) / 1000))); }; requestAnimationFrame(f); }));

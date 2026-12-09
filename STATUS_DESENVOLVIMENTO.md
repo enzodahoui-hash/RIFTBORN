@@ -1,8 +1,29 @@
-# RIFTBORN — Status de desenvolvimento (V4)
+# RIFTBORN — Status de desenvolvimento (V5)
 
-Atualizado em 2026-12-08 (após V4-2: servidor). Checkpoint anterior à V4: commit `3ae51c2`, tag `backup/pre-v4`.
+Atualizado em 2026-12-09 (após V5-2/V5-3). Backup pré-V5: `/home/user/backups/riftborn-backup-20261209.bundle` (git bundle) e o ZIP em `/home/user/backups/`.
 
-> **Mudança desde a auditoria:** agora existe um **servidor local autoritativo** (`app/server/`, ADR 0010) com SQLite, contas, comandos econômicos idempotentes, partidas NPC e PvP e ranking, coberto por 13 testes. **O cliente ainda não usa esse servidor:** as telas continuam nos hosts locais. Isso é a V4-3, a unificação do inventário.
+## V5 — situação atual (prevalece sobre as seções antigas abaixo)
+
+| Área | Estado | Evidência |
+|---|---|---|
+| Rodar com um comando (`npm run alpha`: migração + seed idempotente + servidor + cliente) | **Testada** | Executado em 2026-12-09: seed criou `alpha1`/`alpha2`; 2ª execução não duplicou; login pelo proxy ok. Guia: `COMO_RODAR.md` |
+| Login e cadastro no cliente | **Testada** | `tests/alpha-e2e.mjs` passos 1, 8, 11 |
+| Inventário único (unidades do servidor por `unitId` em Coleção, Decks, Arena, Galeria, Mercado, Oficina, Relicários, Inspeção, Início, Perfil) | **Testada** | e2e passos 4–10. `demo/units.ts` só sobra como visual de cartas do NPC/vitrine |
+| Decks no servidor (só `unitId` próprios; podados ao vender/trocar/descartar; unidade travada não entra) | **Testada** | e2e passos 2, 5, 9; `tests/server` |
+| Migração única dos saves locais pré-V5 (arquivados, nunca viram valor) | **Testada** | e2e passo 0 |
+| Partida contra NPC pelo servidor, recompensa e XP de unidade calculados no servidor | **Testada** | e2e passos 3 e 6 |
+| Tutorial (pacote inicial → 1ª partida → relicário do tutorial) | **Testada** | e2e passos 1–4 |
+| Mercado entre contas reais (anúncio, compra, taxa 5%, posse atualizada) | **Testada** | e2e passos 7–9 |
+| Leilão, ordens de compra e troca direta entre contas pela interface | **Implementada** | Comandos testados em `tests/server`; telas convertidas, **sem teste de navegador próprio** |
+| PvP casual com reconexão (recarregar no meio e retomar) | **Testada** | e2e passo 12 |
+| PvP ranqueada + tela de ranking do servidor | **Implementada** | Ranking/Elo testados em `tests/server`; a fila ranqueada usa o mesmo caminho do casual, sem e2e próprio |
+| Campanha da Temporada 1, missões, calendário, passe de 50 níveis, clãs, torneios no servidor | **Não iniciada** | Telas continuam locais e rotuladas "Local · não ligado ao servidor"; não concedem valor |
+| Fontes de fragmentos Eclipse (V5 §3), desbloqueio de regiões por nível, teto de 10 min no anti-snipe | **Não iniciada** | Parâmetros em `ECONOMIA.md` |
+| Simulações V5 (10 mil partidas, economia de 90 dias) | **Não iniciada** | Veredito: INCONCLUSIVO |
+| Backup/restauração do banco SQLite | **Não iniciada** | Só existe backup do repositório (bundle + ZIP) |
+| Estética V3 (molduras, Neo Arena etc.) | **Em desenvolvimento** (parado) | Depois da integração, pela ordem da V5 |
+
+> Histórico (V4): o texto abaixo descreve a auditoria de 2026-12-08, quando o cliente ainda rodava a economia no navegador.
 
 **Classificação usada:**
 - **Não iniciada**

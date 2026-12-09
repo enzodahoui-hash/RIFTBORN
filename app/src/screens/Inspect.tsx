@@ -2,8 +2,8 @@ import { useMemo, useState } from 'preact/hooks';
 import { Btn, DemoTag } from '@/ui/common';
 import { Card, type CardVariant } from '@/cards/Card';
 import { toCardView, IV_LABELS, abilitiesOf, originBonusText } from '@/cards/viewModel';
-import { anyUnit } from '@/demo/world';
-import { DEMO_UNITS, charOf } from '@/demo/units';
+import { useMyUnits, rawUnit, toCardUnit } from '@/inventory/units';
+import type { CardUnit } from '@/domain/types';
 import { CHAR_BY_ID, SKINS } from '@/demo/characters';
 import { FINISHES, ORIGINS, RARITIES } from '@/config/universe';
 import { PROVISIONAL } from '@/config/provisional';
@@ -14,15 +14,22 @@ import { useStore } from '@/state/store';
 import { audio } from '@/audio/engine';
 
 export default function Inspect({ params }: { params: string[] }) {
-  const unit = anyUnit(params[0]) ?? DEMO_UNITS[0];
+  const mine = useMyUnits();
+  const raw = rawUnit(params[0] ?? '');
+  const unit = raw ? toCardUnit(raw) : mine[0];
+  if (!unit) return <div class="screen"><div class="empty"><p>Unidade não encontrada no seu inventário.</p><a class="btn" href="#/collection">Voltar à coleção</a></div></div>;
+  return <InspectUnit key={unit.id} unit={unit} mine={mine} />;
+}
+
+function InspectUnit({ unit, mine }: { unit: CardUnit; mine: CardUnit[] }) {
   const view = useMemo(() => toCardView(unit), [unit.id]);
   const c = CHAR_BY_ID[unit.characterId]; const sk = SKINS[unit.cosmetic.skin]; const fin = FINISHES[unit.cosmetic.finish];
   const [tab, setTab] = useState<'info' | 'iv' | 'hist'>('info');
   const [breakFrame, setBreak] = useState(true);
   const lib = useStore(libraryStore);
   const fav = lib.favorites.includes(unit.id);
-  const idx = DEMO_UNITS.findIndex(u => u.id === unit.id);
-  const go = (d: number) => { const n = DEMO_UNITS[(idx + d + DEMO_UNITS.length) % DEMO_UNITS.length]; audio.sfx('nav'); location.hash = `#/inspect/${n.id}`; };
+  const idx = Math.max(0, mine.findIndex(u => u.id === unit.id));
+  const go = (d: number) => { if (!mine.length) return; const n = mine[(idx + d + mine.length) % mine.length]; audio.sfx('nav'); location.hash = `#/inspect/${n.id}`; };
   const o = ORIGINS[c.origin]; const r = RARITIES[c.rarity]; const sr = RARITIES[sk.rarity];
   return (
     <div class="screen screen--bleed inspect" style={`--o1:${o.primary};--o2:${o.glow};--odark:${o.dark}`}>

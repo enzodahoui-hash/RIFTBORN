@@ -8,12 +8,11 @@ import { META_CONFIG } from '@/meta/config.ts';
 import { applyResult, buildReplay, type Replay, type Rated } from '@/meta/ranked.ts';
 import { emptyPass, type PassState } from '@/meta/pass.ts';
 import { emptyNarrative, seasonAt, type NarrativeState, type VoteBook } from '@/meta/seasons.ts';
-import { levelFromXp, pendingLevelRewards, refreshBank, markAttendance, type MissionBank } from '@/meta/progression.ts';
+import { levelFromXp, refreshBank, markAttendance, type MissionBank } from '@/meta/progression.ts';
 import type { Clan } from '@/meta/clans.ts';
 import type { MatchState, Side } from '@/combat/types.ts';
 import { rewardsStore } from '@/battle/present';
-import { run, ME, ctx } from '@/econ-client/host';
-import { grantLevelReward } from '@/economy/inventory.ts';
+import { meStore } from '@/net/me';
 import { stream } from '@/combat/rng.ts';
 
 export interface RankedEntry { matchId: string; won: boolean; delta: number; points: number; opp: string; at: number }
@@ -64,21 +63,8 @@ export function recordFinishedMatch(m: MatchState, me: Side) {
   return entry;
 }
 
-/** Organization level from the XP actually granted by local matches (demo rewards store). */
-export const orgLevel = () => levelFromXp(rewardsStore.get().orgXp);
-
-/** Claims every reached level reward through the economy host (idempotent per level inside the core). */
-export function claimLevelRewards() {
-  const lv = orgLevel().level;
-  const pend = pendingLevelRewards(lv, metaStore.get().levelClaims);
-  const done: string[] = []; let credits = 0, relics = 0; const errors: string[] = [];
-  for (const r of pend) {
-    const o = run((st) => grantLevelReward(st, ctx, ME, r.level));
-    if (o.ok) { done.push(r.key); credits += o.value.credits; relics += o.value.relicIds.length; } else errors.push(o.message);
-  }
-  if (done.length) metaStore.set((s) => ({ ...s, levelClaims: [...s.levelClaims, ...done] }));
-  return { levels: done.length, credits, relics, errors };
-}
+/** Organization level as computed by the server (display only). */
+export const orgLevel = () => levelFromXp(meStore.get().progress?.orgXp ?? 0);
 
 /** Daily visit: accumulates missions (no penalty for absence) and marks the cumulative calendar. */
 export function dailyVisit(now = Date.now()) {

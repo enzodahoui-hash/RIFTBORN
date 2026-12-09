@@ -2,6 +2,31 @@
 
 Só entram aqui resultados realmente executados, com comando e data. Falhas são registradas como falhas.
 
+## 2026-12-09 — V5 (cliente ligado ao servidor)
+| Suíte | Comando (em `app/`) | Resultado |
+|---|---|---|
+| Tipos (cliente / servidor) | `npx tsc --noEmit` · `npm run typecheck:server` | sem erros |
+| Combate | `npm run test:combat` | 76 ok / 0 falhas |
+| Economia | `npm run test:economy` | 56 ok / 0 falhas |
+| Meta | `npm run test:meta` | 23 ok / 0 falhas |
+| Arte e catálogo | `npm run test:riftborn` | 17 ok / 0 falhas |
+| Servidor | `npm run test:server` | 15 ok / 0 falhas |
+| Build | `npm run build` | ok |
+| **Ponta a ponta V5 §1.5** | `npm run test:alpha-e2e` | **14/14 passos ok**, executado 3 vezes (as duas primeiras acharam 2 problemas reais, corrigidos: deck com 7 unidades após a venda precisava ser completado antes do PvP — comportamento correto, teste ajustado; botão "Retomar partida" coberto pelo cabeçalho — corrigido). Capturas em `app/test-results/alpha-e2e/` |
+| Navegador: RIFTBORN | `BASE=… node tests/riftborn.mjs` (com sessão real) | 103 ok / 0 falhas |
+| Navegador: meta | `node tests/meta.mjs <url>` | 64 ok / 0 falhas (expectativas atualizadas: perfil sem resgate no cliente; passe não concede créditos) |
+| Navegador: rotas × telas | `node tests/e2e.mjs <url>` | 80 combinações, 0 erros, 0 overflow (1 overflow novo no Perfil em celular foi corrigido), 20 alvos pequenos já conhecidos |
+| `npm run alpha` | execução real | seed criou 2 contas; 2ª execução: "criadas [—], já existiam [alpha1, alpha2]"; login pelo proxy ok |
+
+**Arquivadas:** `tests/legacy-local/battle.mjs` e `economy.mjs` testavam a economia e as partidas dentro do navegador, que não existem mais (ver o README da pasta).
+
+**Não testado:**
+- leilão, ordem de compra e troca direta **pela interface** (só os comandos, em `tests/server`);
+- fila ranqueada pela interface;
+- carga, concorrência entre processos, fuzzing;
+- backup e restauração do SQLite;
+- navegadores além do Chromium headless.
+
 ## 2026-12-08 — V4-2 servidor autoritativo
 | Suíte | Comando (em `app/`) | Resultado |
 |---|---|---|

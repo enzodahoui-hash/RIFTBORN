@@ -2,7 +2,9 @@ import { useMemo } from 'preact/hooks';
 import { Btn, DemoTag, Meter } from '@/ui/common';
 import { Card } from '@/cards/Card';
 import { toCardView } from '@/cards/viewModel';
-import { DEMO_UNITS, isDiscovered, charOf } from '@/demo/units';
+import { makeUnit } from '@/demo/units';
+import { useMyUnits, ownedCharacters } from '@/inventory/units';
+import { CHAR_BY_ID } from '@/demo/characters';
 import { CHAPTERS, MISSIONS, NEWS, TIMELINE } from '@/demo/world';
 import { Emblem } from '@/art/emblems';
 import { OriginSymbol } from '@/art/emblems';
@@ -14,11 +16,14 @@ import { MainMenu } from './MainMenu';
 
 export default function Home() {
   const p = useStore(profileStore);
-  const hero = useMemo(() => toCardView(DEMO_UNITS.find(u => u.cosmetic.finish === 'prisma' && u.characterId === 'o-exilado') ?? DEMO_UNITS.find(u => RARITIES[charOf(u).rarity].tier >= 5)!), []);
-  const highlights = useMemo(() => [...DEMO_UNITS].sort((a, b) => RARITIES[charOf(b).rarity].tier - RARITIES[charOf(a).rarity].tier || (b.cosmetic.limited ? 1 : 0) - (a.cosmetic.limited ? 1 : 0)).slice(0, 6).map(toCardView), []);
+  const units = useMyUnits();
+  const tier = (id: string) => RARITIES[CHAR_BY_ID[id].rarity].tier;
+  const sorted = useMemo(() => [...units].sort((a, b) => tier(b.characterId) - tier(a.characterId)), [units]);
+  const hero = useMemo(() => toCardView(sorted[0] ?? { ...makeUnit(CHAR_BY_ID.zed, 1, 0, true), demo: true }), [sorted]);
+  const highlights = useMemo(() => sorted.slice(0, 6).map(toCardView), [sorted]);
   const chapter = CHAPTERS.find(c => c.status === 'atual')!;
   const done = chapter.objectives.filter(o => o.done).length;
-  const found = CHARACTERS.filter(c => isDiscovered(c.id)).length;
+  const found = ownedCharacters().size;
   const live = TIMELINE.find(t => t.status === 'atual')!;
   const hot = ORIGINS[hero.origin];
   return (
@@ -45,7 +50,7 @@ export default function Home() {
         </section>
         <section class="panel panel--glass">
           <h2 class="panel__title">Coleção</h2>
-          <div class="stat-row"><div><b class="display">{DEMO_UNITS.length}</b><span class="small muted">cartas</span></div><div><b class="display">{found}/{CHARACTERS.length}</b><span class="small muted">personagens</span></div></div>
+          <div class="stat-row"><div><b class="display">{units.length}</b><span class="small muted">unidades</span></div><div><b class="display">{found}/{CHARACTERS.length}</b><span class="small muted">personagens</span></div></div>
           <div class="origins-row">{Object.values(ORIGINS).map(o => <span key={o.id} title={o.name} style={`color:${o.primary}`}><OriginSymbol origin={o.id} size={26} color={o.primary} /></span>)}</div>
           <Btn size="sm" variant="secondary" href="#/collection" icon="collection">Abrir coleção</Btn>
         </section>

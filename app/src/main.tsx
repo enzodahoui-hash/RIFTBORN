@@ -1,3 +1,4 @@
+import './net/migrate-run';   // must stay first: archives pre-V5 local saves before stores load
 import { render } from 'preact';
 import '@fontsource-variable/big-shoulders-display';
 import '@fontsource/barlow/500.css';

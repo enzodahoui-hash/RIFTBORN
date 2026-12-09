@@ -6,8 +6,6 @@ import { audio } from '@/audio/engine';
 import { META_CONFIG } from '@/meta/config.ts';
 import { passTiers, tierFromXp, claimTier, unlockPremium, DEMO_SHOP, validateShop, buyShopItem, type ClaimError } from '@/meta/pass.ts';
 import { metaStore } from '@/meta-client/store';
-import { run, ME } from '@/econ-client/host';
-import { grantPassCredits } from '@/economy/inventory.ts';
 import { LocalTag, OffTag, Tabs } from '@/meta-client/ui';
 
 const MSG: Record<ClaimError, string> = { LOCKED: 'Nível do passe ainda não alcançado.', NO_PREMIUM: 'Trilha premium bloqueada.', ALREADY: 'Já resgatado.', EMPTY: 'Sem recompensa neste nível.', BAD_TIER: 'Nível inválido.' };
@@ -17,6 +15,7 @@ export default function Pass() {
   return (
     <div class="screen">
       <PageHead eyebrow="Cosméticos" title="Passe" em="e loja" sub="Monetização apenas cosmética. Pagamentos DESATIVADOS nesta etapa: nada aqui cobra dinheiro, e relicários competitivos nunca são vendidos." accent="#c08bff"><LocalTag /></PageHead>
+      <p class="validity warn" role="note">Pendente de integração com o servidor (V5): o XP do passe e os resgates ficam só neste aparelho e não concedem créditos.</p>
       <p class="validity warn" role="note" data-testid="payments-off">Pagamentos desativados · nenhuma compra com dinheiro real ou moeda premium é possível nesta versão.</p>
       <Tabs label="Seções" value={tab} onChange={setTab} tabs={[['passe', 'Passe da temporada'], ['loja', 'Loja cosmética'], ['assinatura', 'Assinatura']]} />
       {tab === 'passe' && <PassTrack />}
@@ -33,12 +32,11 @@ function PassTrack() {
     const r = claimTier(p, tier, track);
     if (!r.ok) { toast(MSG[r.error]); return; }
     if (r.reward.kind === 'credits') {
-      // credits from the FREE track go through the local economy (key derived in the core per season/tier)
-      const o = run((s) => grantPassCredits(s, ME, p.season, tier));
-      if (!o.ok) { toast(o.message); return; }
+      // V5: currency can only be granted by the server; the pass is not integrated there yet (no client-side faucet)
+      toast('Créditos do passe: pendente de integração com o servidor. Nada foi concedido.'); return;
     }
     metaStore.set((s) => ({ ...s, pass: r.state })); audio.sfx('select');
-    toast(r.reward.kind === 'credits' ? `+${r.reward.amount} créditos na economia local (demo).` : `${r.reward.label}: registrado (arte pendente).`);
+    toast(`${r.reward.label}: registrado só neste aparelho (cosmético, arte pendente).`);
   };
   return (
     <div class="stack meta-root" style="gap:12px">

@@ -1,9 +1,10 @@
 // Functional flow checks in real Chromium. Each check records PASS/FAIL with evidence. Run: node tests/flows.mjs
 import { createRequire } from 'node:module'; import { writeFileSync } from 'node:fs';
+import { withSession } from './_session.mjs';
 const require = createRequire(import.meta.url); const { chromium } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const BASE = process.argv[2] ?? 'http://127.0.0.1:5173'; const res = []; const errs = [];
 const ok = (name, pass, ev = '') => { res.push({ name, pass: !!pass, evidence: String(ev) }); console.log(pass ? 'PASS' : 'FAIL', name, ev); };
-const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); const p = await ctx.newPage();
+const b = await chromium.launch(); const ctx = await b.newContext({ viewport: { width: 1280, height: 800 } }); await withSession(ctx, BASE); const p = await ctx.newPage();
 p.on('console', m => { if (['error', 'warning'].includes(m.type())) errs.push(m.text()); }); p.on('pageerror', e => errs.push(e.message));
 p.on('dialog', d => d.accept());
 // 1. first visit redirects to founding

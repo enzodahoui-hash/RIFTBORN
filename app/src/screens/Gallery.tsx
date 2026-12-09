@@ -2,12 +2,12 @@ import { useMemo, useState } from 'preact/hooks';
 import { Btn, Modal, PageHead } from '@/ui/common';
 import { Icon } from '@/art/icons';
 import { toast } from '@/ui/toast';
-import { discardUnit, discardNeedsAck, discardValue, setProtected, craftUnitFromFragments, grantBoundEdition } from '@/economy/inventory.ts';
+import { discardNeedsAck, discardValue } from '@/economy/inventory.ts';
 import { inspectUnit } from '@/economy/scarcity.ts';
 import { COMP_RARITIES, type CompRarity, type Unit } from '@/economy/types.ts';
-import { ctx, ME, run, newOpKey, myBalance, playerName } from '@/econ-client/host';
+import { ctx, ME, exec, newOpKey, myBalance, playerName } from '@/econ-client/host';
 import { useEcon } from '@/econ-client/useEcon';
-import { UnitCard, IvBadge, Locks, DemoBanner } from '@/econ-client/ui';
+import { UnitCard, IvBadge, Locks } from '@/econ-client/ui';
 import { summarizeUnit, RARITY_PT, charOfEcon, originName, finishName, skinName, fmt } from '@/econ-client/view';
 
 type Sort = 'recentes' | 'iv' | 'raridade' | 'personagem';
@@ -31,7 +31,7 @@ export default function Gallery({ params }: { params: string[] }) {
   return (
     <div class="screen gallery">
       <PageHead eyebrow="Sede · Galeria" title="Galeria da" em="Coleção" sub="Unidades individuais obtidas na economia local (relicários, fragmentos, mercado, trocas)." accent="#d9a441" />
-      <DemoBanner>Universo econômico LOCAL de demonstração (este navegador). A coleção das Etapas 01–02 continua em “Coleção”.</DemoBanner>
+      <p class="small muted">Unidades registradas no servidor local (Alpha). Mesmo inventário da Coleção, dos Decks e do Mercado.</p>
       <div class="filterbar">
         <input class="input" placeholder="Buscar personagem" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="Buscar personagem" />
         <select class="select" value={rar} onChange={(e) => setRar((e.target as HTMLSelectElement).value as CompRarity)} aria-label="Raridade"><option value="">Todas as raridades</option>{COMP_RARITIES.map((r) => <option key={r} value={r}>{RARITY_PT[r]}</option>)}</select>
@@ -46,7 +46,7 @@ export default function Gallery({ params }: { params: string[] }) {
       {fragChars.length > 0 && <section class="panel panel--glass" style="margin-top:20px"><h2 class="panel__title">Fragmentos de personagem (aquisição direcionada)</h2>
         <p class="small muted">Previsível e sem pity oculto. A unidade criada tem IV sorteado normalmente — não garante perfeição.</p>
         <table class="tbl"><thead><tr><th>Personagem</th><th class="num">Fragmentos</th><th class="num">Custo</th><th /></tr></thead><tbody>{fragChars.map((c) => { const have = myBalance(`charFrag:${c.id}`), cost = ctx.cfg.fragmentsToUnit[c.rarity]; return (
-          <tr key={c.id}><td>{c.name} <span class="small muted">{RARITY_PT[c.rarity]}</span></td><td class="num">{have}</td><td class="num">{cost}</td><td><Btn size="sm" disabled={have < cost} onClick={() => { const k = newOpKey('craft'); const r = run((st) => craftUnitFromFragments(st, ctx, k, ME, c.id)); toast(r.ok ? `${c.name} recrutado.` : r.message); }}>Recrutar</Btn></td></tr>); })}</tbody></table></section>}
+          <tr key={c.id}><td>{c.name} <span class="small muted">{RARITY_PT[c.rarity]}</span></td><td class="num">{have}</td><td class="num">{cost}</td><td><Btn size="sm" disabled={have < cost} onClick={async () => { const r = await exec('unit.craft', { characterId: c.id }, newOpKey('craft')); toast(r.ok ? `${c.name} recrutado.` : r.message); }}>Recrutar</Btn></td></tr>); })}</tbody></table></section>}
       {cur && <UnitModal unit={cur} onClose={() => setSel(null)} />}
     </div>
   );
@@ -62,9 +62,9 @@ function UnitModal({ unit, onClose }: { unit: Unit; onClose: () => void }) {
   const prot = unit.locks.includes('protected');
   const why = discardNeedsAck(ctx, unit);
   const owner = unit.owner === ME;
-  const doDiscard = () => {
+  const doDiscard = async () => {
     if (!discard) return;
-    const r = run((st) => discardUnit(st, ctx, key, ME, unit.id, discard, why.length ? unit.id : undefined));
+    const r = await exec<{ value: number }>('unit.discard', { unitId: unit.id, to: discard, ...(why.length ? { ack: unit.id } : {}) }, key);
     if (!r.ok) { toast(r.message); return; }
     toast(`Unidade descartada: +${r.value.value} ${discard === 'credits' ? 'créditos' : 'fragmentos'}.`); onClose();
   };
@@ -77,21 +77,20 @@ function UnitModal({ unit, onClose }: { unit: Unit; onClose: () => void }) {
           <p><span class={`rbadge r-${c.rarity}`}>{RARITY_PT[c.rarity]}</span> {originName(c.origin)} · {finishName(unit.finishId)} · <IvBadge pct={ins.ivPct} perfect={ins.perfect} zero={ins.zero} /> <Locks locks={unit.locks} /></p>
           <div>{([['Força', unit.iv.forca], ['Impacto', unit.iv.impacto], ['Técnica', unit.iv.tecnica]] as const).map(([k, v]) => <div key={k} class="ivrow"><span>{k}</span><div class="ivbar"><i style={`--v:${(v / 15) * 100}%`} /></div><b class="num">{v}/15</b></div>)}</div>
           <dl class="kv small">
-            <dt>ID</dt><dd>{unit.id}</dd><dt>Padrão (semente)</dt><dd class="num">{unit.patternSeed}</dd><dt>Nível · treino · maestria</dt><dd>{unit.level} · {unit.training} · {unit.mastery} <span class="muted">(fórmulas não definidas)</span></dd>
+            <dt>ID</dt><dd>{unit.id}</dd><dt>Padrão (semente)</dt><dd class="num">{unit.patternSeed}</dd><dt>Nível · treino · maestria</dt><dd>{unit.level} · {unit.training} · {unit.mastery} <span class="muted">({unit.xp ?? 0} XP; treino ainda não implementado)</span></dd>
             <dt>Skin</dt><dd>{unit.bound ? `${skinName(unit.bound.skinDefId)} (vinculada, nº ${unit.bound.serial}${ins.editionCap ? `/${ins.editionCap}` : ''})` : unit.equippedSkin ? skinName(s.cosmetics[unit.equippedSkin]?.defId ?? '') : 'Original'}</dd>
             <dt>Origem da aquisição</dt><dd>{unit.source}{unit.relicId ? ` · relicário ${unit.relicId}` : ''}{unit.tableVersion ? ` · tabela ${unit.tableVersion}` : ''}</dd><dt>Emitida em</dt><dd>{new Date(unit.createdAt).toLocaleString('pt-BR')}</dd>
           </dl>
           <h3 class="panel__title">Escassez estatística</h3>
-          <p class="small muted">{ins.disclaimer}</p>
+          <p class="small muted">{ins.disclaimer} Nesta Alpha os números contam apenas as unidades que o servidor mostra para você (suas e as do mercado), não o total do jogo.</p>
           <dl class="kv small"><dt>Emitidas</dt><dd class="num">{sc.issued}</dd><dt>Existentes</dt><dd class="num">{sc.existing}</dd><dt>Destruídas</dt><dd class="num">{sc.destroyed}</dd><dt>Perfeitas (existentes)</dt><dd class="num">{sc.perfectExisting}</dd>
             <dt>Mesmo acabamento</dt><dd class="num">{ins.sameFinishExisting}</dd>{ins.editionIssued != null && <><dt>Edição emitida</dt><dd class="num">{ins.editionIssued}{ins.editionCap ? ` / teto ${ins.editionCap}` : ''}</dd></>}</dl>
           <div class="ivhist" aria-label="Distribuição de IV das unidades existentes">{Object.entries(sc.ivHistogram).map(([b, n]) => <div key={b} class="ivhist__bar"><i style={`--h:${sc.existing ? (n / sc.existing) * 100 : 0}%`} /><span>{b}</span><b class="num">{n}</b></div>)}</div>
           <h3 class="panel__title">Histórico de posse</h3>
           <ol class="small hist">{unit.history.map((h, i) => <li key={i}>{new Date(h.at).toLocaleString('pt-BR')} — {h.text}{h.to ? ` → ${playerName(h.to)}` : ''}</li>)}</ol>
           {owner && <div class="row row--wrap">
-            <Btn size="sm" variant="secondary" icon={prot ? 'unlock' : 'lock'} onClick={() => { const k = newOpKey('protect'); const r = run((st) => setProtected(st, k, ME, unit.id, !prot)); if (!r.ok) toast(r.message); }}>{prot ? 'Remover proteção' : 'Proteger'}</Btn>
+            <Btn size="sm" variant="secondary" icon={prot ? 'unlock' : 'lock'} onClick={async () => { const r = await exec('unit.protect', { unitId: unit.id, on: !prot }, newOpKey('protect')); if (!r.ok) toast(r.message); }}>{prot ? 'Remover proteção' : 'Proteger'}</Btn>
             <Btn size="sm" variant="secondary" href={`#/market/vender/${unit.id}`} icon="market">Vender…</Btn>
-            {!unit.bound && ctx.cat.skins.some((x) => x.characterId === unit.characterId && x.binding === 'vinculada') && <Btn size="sm" variant="ghost" title="Simulação de concessão de evento (demo)" onClick={() => { const k = newOpKey('ed'); const sk = ctx.cat.skins.find((x) => x.characterId === unit.characterId && x.binding === 'vinculada')!; const r = run((st) => grantBoundEdition(st, ctx, k, ME, unit.id, sk.id)); toast(r.ok ? `Edição vinculada nº ${r.value.serial}.` : r.message); }}>Simular edição de evento (demo)</Btn>}
             <span class="grow" />
             <Btn size="sm" variant="danger" disabled={prot || unit.locks.length > 0} onClick={() => setDiscard('credits')}>Descartar…</Btn>
           </div>}

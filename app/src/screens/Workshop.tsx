@@ -6,9 +6,8 @@ import { audio } from '@/audio/engine';
 import { settingsStore } from '@/state/stores';
 import { useStore } from '@/state/store';
 import { useFx } from '@/state/fx';
-import { activateSkin, transformFragments, disenchantFragment, equipSkin } from '@/economy/inventory.ts';
 import type { CosmeticItem, CosmeticKind } from '@/economy/types.ts';
-import { ctx, ME, run, newOpKey, myBalance } from '@/econ-client/host';
+import { ctx, ME, exec, newOpKey, myBalance } from '@/econ-client/host';
 import { useEcon } from '@/econ-client/useEcon';
 import { AssetImg, TransformOddsModal, DemoBanner, UnitCard } from '@/econ-client/ui';
 import { charOfEcon, cosmeticLabel, skinDefOf, tierName, fmt } from '@/econ-client/view';
@@ -43,11 +42,11 @@ export default function Workshop() {
   const reset = () => { setSlots([null, null, null]); setPhase('idle'); setResult(null); setOpKey(newOpKey('forge')); };
   const switchMode = (m: Mode) => { setMode(m); setSlots([null, null, null]); setPhase('idle'); setResult(null); };
 
-  const confirm = () => {
-    // Result is computed and persisted FIRST; the fusion animation only presents it.
-    const r = mode === 'transformar' ? run((st) => transformFragments(st, ctx, opKey, ME, filled))
-      : mode === 'ativar' ? run((st) => activateSkin(st, ctx, opKey, ME, filled[0]))
-      : run((st) => disenchantFragment(st, ctx, opKey, ME, filled[0]));
+  const confirm = async () => {
+    // Result is computed and persisted by the SERVER first; the fusion animation only presents it.
+    const r = mode === 'transformar' ? await exec('workshop.transform', { ids: filled }, opKey)
+      : mode === 'ativar' ? await exec('workshop.activate', { fragmentId: filled[0] }, opKey)
+      : await exec('workshop.disenchant', { fragmentId: filled[0] }, opKey);
     if (!r.ok) { toast(r.message); return; }
     if (mode === 'desencantar') { toast(`+${r.value as number} essência.`); audio.sfx('coin'); reset(); return; }
     setResult(r.value as CosmeticItem);
@@ -133,7 +132,7 @@ function EquipModal({ item, onClose }: { item: CosmeticItem; onClose: () => void
     <Modal title={`Equipar ${d.name}`} onClose={onClose}>
       {units.length === 0 ? <p>Você ainda não possui {charOfEcon(d.characterId).name}. A skin fica guardada e poderá ser equipada quando adquirir o personagem.</p> : (
         <div class="equip-grid">{units.map((u) => <div key={u.id} class="equip-opt"><UnitCard unit={u} /><span class="small">Emissão #{u.serial}{u.bound ? ' · edição vinculada' : ''}</span>
-          <Btn size="sm" disabled={!!u.bound || u.equippedSkin === item.id} onClick={() => { const k = newOpKey('equip'); const r = run((st) => equipSkin(st, ctx, k, ME, u.id, item.id)); toast(r.ok ? 'Skin equipada. Ela continua sua mesmo se a unidade for vendida.' : r.message); if (r.ok) onClose(); }}>{u.equippedSkin === item.id ? 'Equipada' : 'Equipar aqui'}</Btn></div>)}</div>)}
+          <Btn size="sm" disabled={!!u.bound || u.equippedSkin === item.id} onClick={async () => { const r = await exec('skin.equip', { unitId: u.id, skinItemId: item.id }, newOpKey('equip')); toast(r.ok ? 'Skin equipada. Ela continua sua mesmo se a unidade for vendida.' : r.message); if (r.ok) onClose(); }}>{u.equippedSkin === item.id ? 'Equipada' : 'Equipar aqui'}</Btn></div>)}</div>)}
     </Modal>
   );
 }

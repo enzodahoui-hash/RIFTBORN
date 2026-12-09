@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { recordFinishedMatch, type RankedEntry } from '@/meta-client/store';
 import { Btn, PageHead } from '@/ui/common';
 import { Card } from '@/cards/Card';
 import { ParticleCanvas, type ParticleHandle } from '@/cards/Particles';
@@ -9,80 +8,119 @@ import { ORIGINS } from '@/config/universe';
 import { audio } from '@/audio/engine';
 import { useFx } from '@/state/fx';
 import { useStore } from '@/state/store';
-import { decksStore, profileStore } from '@/state/stores';
+import { decksStore } from '@/state/stores';
 import { toast } from '@/ui/toast';
 import { MODE_LIST } from '@/combat/modes.ts';
 import { arenaBg } from '@/config/assetCatalog';
 import { RULESET } from '@/combat/content.ts';
-import { DIFFICULTIES, PERSONALITIES, type Difficulty, type Personality } from '@/combat/ai.ts';
-import { computeRewards, type RewardGrant } from '@/combat/rewards.ts';
+import { DIFFICULTIES, type Difficulty } from '@/combat/ai.ts';
 import type { PlayerView, PlayerPublic } from '@/combat/protocol.ts';
 import type { RoundRecord, Side, Fighter, OriginStatus } from '@/combat/types.ts';
-import { deckReport, ensureStarterDeck, modeOf, playerEntry } from '@/battle/bridge';
-import { LocalMatchHost } from '@/battle/localHost';
-import { applyGrant, fighterView, modText, resultText, tieText, charName, rewardsStore } from '@/battle/present';
+import { deckReport, ensureStarterDeck, modeOf } from '@/battle/bridge';
+import { RemoteMatchHost, startNpcMatch, resumeMatch, type Settlement } from '@/battle/remoteHost';
+import { fighterView, modText, resultText, tieText, charName } from '@/battle/present';
+import { api, ApiError } from '@/net/api';
+import { saveDecksNow } from '@/net/decks';
+import { refresh } from '@/econ-client/host';
+import { useMyUnits } from '@/inventory/units';
+const confirmDialog = (m: string) => (typeof window !== 'undefined' ? window.confirm(m) : true);
 
 /* ====================================================================== setup */
-interface Setup { modeId: string; deckId: string; difficulty: Difficulty; personality: Personality; seed?: number }
+type MatchKindUi = 'npc' | 'casual' | 'ranqueada';
+interface Setup { kind: MatchKindUi; modeId: string; deckId: string; difficulty: Difficulty }
 
 export default function Arena() {
-  const [run, setRun] = useState<{ cfg: Setup; key: number } | null>(null);
-  if (run) return <Battle key={run.key} cfg={run.cfg} onExit={() => setRun(null)} onAgain={(c) => setRun({ cfg: c, key: run.key + 1 })} />;
-  return <SetupScreen onStart={cfg => setRun({ cfg, key: Date.now() })} />;
+  const [run, setRun] = useState<{ host: RemoteMatchHost; cfg: Setup; key: number } | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [resume, setResume] = useState<string | null>(null);
+  const cancelQ = useRef(false);
+  useEffect(() => { api<{ activeMatch: string | null }>('GET', '/api/me').then(r => setResume(r.activeMatch)).catch(() => {}); }, [run]);
+  async function start(cfg: Setup) {
+    const deck = decksStore.get().decks.find(d => d.id === cfg.deckId);
+    if (!deck) return;
+    await saveDecksNow().catch(() => {});
+    const ids = deck.slots.filter(Boolean) as string[];
+    try {
+      if (cfg.kind === 'npc') { setBusy('Criando partida no servidor…'); const host = await startNpcMatch(ids, cfg.difficulty); setRun({ host, cfg, key: Date.now() }); return; }
+      cancelQ.current = false; setBusy('Procurando oponente (mesmo modo, MMR próximo)…');
+      let r = await api<{ status: string; matchId?: string }>('POST', '/api/match/queue', { deck: ids, kind: cfg.kind, mode: cfg.modeId });
+      while (r.status !== 'matched' && !cancelQ.current) {
+        await new Promise(res => setTimeout(res, 1500));
+        const q = await api<{ queued: boolean; matchId: string | null }>('GET', '/api/match/queue');
+        if (q.matchId) r = { status: 'matched', matchId: q.matchId };
+        else if (!q.queued) r = await api('POST', '/api/match/queue', { deck: ids, kind: cfg.kind, mode: cfg.modeId });   // window widened: retry
+      }
+      if (cancelQ.current) return;
+      const host = await resumeMatch(r.matchId!); setRun({ host, cfg, key: Date.now() });
+    } catch (e) { toast(e instanceof ApiError ? e.message : 'Falha ao iniciar a partida.'); }
+    finally { setBusy(null); }
+  }
+  async function doResume() {
+    if (!resume) return;
+    try { const host = await resumeMatch(resume); setRun({ host, cfg: { kind: 'npc', modeId: host.view().mode.id, deckId: decksStore.get().activeId ?? '', difficulty: 'normal' }, key: Date.now() }); }
+    catch (e) { toast(e instanceof ApiError ? e.message : 'Não foi possível retomar.'); setResume(null); }
+  }
+  if (run) return <Battle key={run.key} host={run.host} cfg={run.cfg} onExit={() => setRun(null)} onAgain={(c) => { setRun(null); void start(c); }} />;
+  return <>
+    {busy && <div class="overlay"><div class="modal panel stack" role="dialog" aria-label="Aguarde"><b>{busy}</b>
+      {busy.startsWith('Procurando') && <><p class="small muted">Somente jogadores reais. Nunca um bot se passando por humano. A janela de MMR começa em ±100 e cresce +50 a cada 10 s (até ±400).</p>
+      <Btn variant="ghost" onClick={() => { cancelQ.current = true; api('DELETE', '/api/match/queue').catch(() => {}); setBusy(null); }}>Cancelar busca</Btn></>}</div></div>}
+    <SetupScreen onStart={cfg => void start(cfg)} banner={resume ? <div class="validity warn" role="status" style="margin-bottom:16px"><Icon name="info" size={16} /><span>Você tem uma partida em andamento no servidor. Ela continua de onde parou.</span> <Btn size="sm" onClick={doResume}>Retomar partida</Btn></div> : null} />
+  </>;
 }
 
-function SetupScreen({ onStart }: { onStart: (c: Setup) => void }) {
+function SetupScreen({ onStart, banner }: { onStart: (c: Setup) => void; banner?: preact.JSX.Element | null }) {
   useMemo(() => ensureStarterDeck(), []);
   const st = useStore(decksStore);
-  const mode = modeOf(st.modeId);
+  useMyUnits();
+  const [kind, setKind] = useState<MatchKindUi>('npc');
+  const pvpModes = MODE_LIST.filter(m => m.kind === 'pvp');
+  const mode = kind === 'npc' ? modeOf('pve-treino') : modeOf(pvpModes.some(m => m.id === st.modeId) ? st.modeId : 'imperial');
   const [deckId, setDeckId] = useState(st.activeId ?? st.decks[0]?.id ?? '');
   const [difficulty, setDiff] = useState<Difficulty>('normal');
-  const [personality, setPers] = useState<Personality>('equilibrada');
-  const [seedTxt, setSeedTxt] = useState('');
-  const deck = st.decks.find(d => d.id === deckId);
+  const deck = st.decks.find(d => d.id === deckId) ?? st.decks[0];
   const rep = deckReport(deck, mode);
-  const npcPossible = mode.starLimit >= 21; // cheapest legal 8-character deck with the current roster costs 21★
-  const seed = seedTxt.trim() ? Number(seedTxt) >>> 0 : undefined;
   return (
     <div class="screen battle-setup">
-      <PageHead eyebrow="Partida local contra NPC" title="Arena" em="de duelo" sub="Combate real do motor. Partida offline contra a IA: não é multiplayer online." />
+      <PageHead eyebrow="Partidas no servidor local" title="Arena" em="de duelo" sub="O servidor decide tudo: sorteios, resolução, cronômetro, resultado e recompensas. O cliente só envia a sua escolha." />
+      {banner}
       <div class="setup-grid">
         <section class="panel panel--glass stack">
-          <h2 class="panel__title">1 · Arena</h2>
-          <div class="row row--wrap" role="radiogroup" aria-label="Arena">
-            {MODE_LIST.filter(m => m.kind !== 'lab').map(m => <button key={m.id} role="radio" aria-checked={m.id === mode.id} class={`chip chip--btn ${m.id === mode.id ? 'is-on' : ''}`} onClick={() => decksStore.set({ modeId: m.id })}>{m.name} · {m.starLimit}★</button>)}
+          <h2 class="panel__title">1 · Tipo de partida</h2>
+          <div class="seg" role="group" aria-label="Tipo de partida">
+            <button aria-pressed={kind === 'npc'} onClick={() => setKind('npc')}>Contra NPC</button>
+            <button aria-pressed={kind === 'casual'} onClick={() => setKind('casual')}>PvP casual</button>
+            <button aria-pressed={kind === 'ranqueada'} onClick={() => setKind('ranqueada')}>PvP ranqueada</button>
           </div>
+          {kind !== 'npc' && <div class="row row--wrap" role="radiogroup" aria-label="Arena">
+            {pvpModes.map(m => <button key={m.id} role="radio" aria-checked={m.id === mode.id} class={`chip chip--btn ${m.id === mode.id ? 'is-on' : ''}`} onClick={() => decksStore.set({ modeId: m.id })}>{m.name} · {m.starLimit}★</button>)}
+          </div>}
           {(() => { const bg = arenaBg(mode.id); return bg && (
             <figure class="arena-preview"><img src={bg.src} width={bg.width} height={bg.height} alt={`Cenário provisório da ${mode.name}`} loading="lazy" decoding="async" />
-              <figcaption class="tiny muted">Cenário provisório (recorte de prancha V2, tamanho nativo) — só fundo, não altera regras.</figcaption></figure>); })()}
+              <figcaption class="tiny muted">Cenário provisório — só fundo, não altera regras.</figcaption></figure>); })()}
           <dl class="kv small">
+            <dt>Arena</dt><dd>{mode.name} · {mode.starLimit}★</dd>
             <dt>Vida / Energia</dt><dd class="num">{mode.startLife} / {mode.startEnergy}</dd>
             <dt>Rodadas</dt><dd class="num">{mode.rounds} · {mode.decisionSeconds}s por decisão</dd>
-            <dt>Efeitos de arena</dt><dd>{mode.arenaEffects.length ? mode.arenaEffects.map(e => `${e.name}: ${e.text}`).join(' ') : 'Nenhum'}</dd>
-            {mode.bannedCharacters?.length ? <><dt>Banidos</dt><dd>{mode.bannedCharacters.map(charName).join(', ')}</dd></> : null}
-            <dt>Status</dt><dd>{mode.note}{mode.provisional ? ' (nome e números provisórios)' : ''}</dd>
+            <dt>Recompensas</dt><dd>{kind === 'npc' ? 'Créditos 60/35/20 (vitória/empate/derrota), créditos só nas primeiras partidas do dia contra NPC; XP sempre.' : 'Créditos 75/44/25; XP ×1,25 nas unidades.'} Primeira vitória do dia: +100. Quem abandona não recebe nada.</dd>
+            {kind === 'ranqueada' && <><dt>Ranking</dt><dd>MMR oculto (Elo) + pontos de rank visíveis (+30 / −20 / +5).</dd></>}
           </dl>
-          {!npcPossible && <p class="validity warn"><Icon name="info" size={16} />Com o elenco atual, nenhum deck de 8 personagens distintos cabe em {mode.starLimit}★ (mínimo: 21★). Esta arena fica indisponível até existirem mais personagens de 2★.</p>}
         </section>
         <section class="panel panel--glass stack">
           <h2 class="panel__title">2 · Deck</h2>
-          {st.decks.length ? <select class="select" value={deckId} onChange={e => setDeckId((e.target as HTMLSelectElement).value)} aria-label="Deck">{st.decks.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select> : <p class="muted">Nenhum deck salvo.</p>}
+          {st.decks.length ? <select class="select" value={deck?.id} onChange={e => setDeckId((e.target as HTMLSelectElement).value)} aria-label="Deck">{st.decks.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}</select> : <p class="muted">Nenhum deck salvo.</p>}
           <div class={`validity ${rep.ok ? 'ok' : 'warn'}`} role="status"><Icon name={rep.ok ? 'check' : 'info'} size={16} />
             <span>{rep.ok ? `Deck válido · ${rep.stars}/${mode.starLimit}★` : rep.messages.map((m, i) => <span key={i} style="display:block">{m}</span>)}</span></div>
           <a class="btn btn--secondary btn--sm" href="#/decks"><Icon name="decks" size={16} />Editar decks</a>
         </section>
         <section class="panel panel--glass stack">
-          <h2 class="panel__title">3 · Oponente (NPC)</h2>
-          <div class="seg" role="group" aria-label="Dificuldade">{DIFFICULTIES.map(d => <button key={d.id} aria-pressed={difficulty === d.id} onClick={() => setDiff(d.id)} title={d.text}>{d.name}</button>)}</div>
-          <p class="small muted">{DIFFICULTIES.find(d => d.id === difficulty)?.text}</p>
-          <label class="field"><span class="label">Personalidade</span>
-            <select class="select" value={personality} onChange={e => setPers((e.target as HTMLSelectElement).value as Personality)}>{PERSONALITIES.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
-          <p class="small muted">{PERSONALITIES.find(p => p.id === personality)?.text}</p>
-          <details class="small"><summary>Avançado</summary>
-            <label class="field"><span class="label">Semente (opcional, reproduz sorteios)</span><input class="input" inputMode="numeric" value={seedTxt} placeholder="aleatória" onInput={e => setSeedTxt((e.target as HTMLInputElement).value.replace(/\D/g, '').slice(0, 10))} /></label>
-          </details>
-          <p class="small muted">O NPC decide só com as informações públicas: mãos, vida, energia, bônus e rodadas anteriores. Nunca vê a sua escolha secreta. Partidas ilimitadas.</p>
-          <Btn class="btn--cta" size="lg" icon="battle" disabled={!rep.ok || !npcPossible || !deck} onClick={() => deck && onStart({ modeId: mode.id, deckId: deck.id, difficulty, personality, seed })}>Iniciar partida</Btn>
+          <h2 class="panel__title">3 · {kind === 'npc' ? 'Oponente (NPC)' : 'Fila'}</h2>
+          {kind === 'npc' ? <>
+            <div class="seg" role="group" aria-label="Dificuldade">{DIFFICULTIES.map(d => <button key={d.id} aria-pressed={difficulty === d.id} onClick={() => setDiff(d.id)} title={d.text}>{d.name}</button>)}</div>
+            <p class="small muted">{DIFFICULTIES.find(d => d.id === difficulty)?.text}</p>
+            <p class="small muted">O NPC roda no servidor e decide só com as informações públicas. Nunca vê a sua escolha secreta.</p>
+          </> : <p class="small muted">Pareamento com outro jogador conectado neste servidor, no mesmo modo e com MMR próximo. Para testar sozinho, abra uma segunda janela anônima com outra conta.</p>}
+          <Btn class="btn--cta" size="lg" icon="battle" disabled={!rep.ok || !deck} onClick={() => deck && onStart({ kind, modeId: mode.id, deckId: deck.id, difficulty })}>{kind === 'npc' ? 'Iniciar partida' : 'Entrar na fila'}</Btn>
         </section>
       </div>
     </div>
@@ -94,18 +132,8 @@ type Disp = Record<Side, { life: number; energy: number }>;
 interface Stage { mine?: Fighter; theirs?: Fighter; theirsDown: boolean; mineDown: boolean; atk?: Record<Side, number>; base?: Record<Side, { p: number; e: number }>; anim: Record<Side, string>; winner?: Side }
 interface Floater { id: number; side: Side; text: string; kind: 'dmg' | 'heal' | 'block' | 'text' | 'energy' }
 
-const OPP_NAMES = ['Ordem do Pêndulo', 'Casa Marfim', 'Fio Solto', 'Lanterna Azul', 'Os Sem Bandeira'];
-
-function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAgain: (c: Setup) => void }) {
+function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Setup; onExit: () => void; onAgain: (c: Setup) => void }) {
   const fx = useFx();
-  const prof = useStore(profileStore);
-  const host = useMemo(() => {
-    const mode = modeOf(cfg.modeId);
-    const deck = decksStore.get().decks.find(d => d.id === cfg.deckId)!;
-    const seed = cfg.seed;
-    const name = OPP_NAMES[((seed ?? Date.now()) >>> 0) % OPP_NAMES.length];
-    return new LocalMatchHost({ mode, player: playerEntry(deck, prof.orgName), npc: { difficulty: cfg.difficulty, personality: cfg.personality, name }, seed }, Date.now());
-  }, []);
   const [v, setV] = useState<PlayerView>(() => host.view());
   const [now, setNow] = useState(Date.now());
   const [sel, setSel] = useState<number | null>(null);
@@ -117,7 +145,7 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
   const [banner, setBanner] = useState<{ text: string; side?: Side; tone?: string } | null>(null);
   const [finisher, setFinisher] = useState<{ origin: string; color: string } | null>(null);
   const [showResult, setShowResult] = useState(false);
-  const [reward, setReward] = useState<{ g: RewardGrant; fresh: boolean; ranked?: RankedEntry | null } | null>(null);
+  const [reward, setReward] = useState<Settlement | null | 'loading'>(null);
   const [inspect, setInspect] = useState<Fighter | null>(null);
   const [histOpen, setHistOpen] = useState(false);
   const [flash, setFlash] = useState<string | null>(null);
@@ -127,15 +155,19 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
   const slot = { p1: useRef<HTMLDivElement>(null), p2: useRef<HTMLDivElement>(null) };
   const alive = useRef(true); useEffect(() => () => { alive.current = false; }, []);
   const skip = useRef(false);
+  const finished = useRef(false);
+  const presentingRef = useRef(false);
   const fid = useRef(0);
   const reduced = fx.reduced;
   const me: Side = 'p1', opp: Side = 'p2';
 
   /* host wiring */
   useEffect(() => {
+    host.onError = (msg) => toast(`Servidor: ${msg}`);
     const off = host.on(e => {
       if (!alive.current) return;
       setV(host.view());
+      if (e === 'update' && host.view().result && !finished.current && !presentingRef.current) finish(host.view());
       if (e === 'opponentConfirmed') audio.sfx('deselect');
       if (e === 'reveal') { const vv = host.view(); present(vv.rounds[vv.rounds.length - 1], vv); }
     });
@@ -164,6 +196,10 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
 
   /** Presentation of a resolved RoundRecord. Reads numbers only; never decides anything. */
   async function present(rec: RoundRecord, vv: PlayerView) {
+    presentingRef.current = true;
+    try { await presentRound(rec, vv); } finally { presentingRef.current = false; }
+  }
+  async function presentRound(rec: RoundRecord, vv: PlayerView) {
     skip.current = false;
     setPresenting(rec);
     const mine = vv.players[me].hand[rec.actions[me].slot], theirs = vv.players[opp].hand[rec.actions[opp].slot];
@@ -244,13 +280,9 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
     await sleep(1500); setFinisher(null);
   }
   function finish(after: PlayerView) {
-    const audit = host.auditLog();
-    if (audit) {
-      const g = computeRewards(audit, me, cfg.difficulty, false);
-      const fresh = applyGrant(g);
-      const ranked = recordFinishedMatch(audit, me);
-      setReward({ g, fresh, ranked });
-    }
+    if (finished.current) return; finished.current = true;
+    setReward('loading');
+    host.settlement().then(st => { if (alive.current) setReward(st); refresh().catch(() => {}); });
     const r = resultText(after.result!, me);
     audio.sfx(r.tone === 'win' ? 'victory' : r.tone === 'loss' ? 'defeat' : 'reveal-3');
     if (r.tone === 'win') { const a = arena.current?.getBoundingClientRect(); if (a) for (let i = 0; i < 3; i++) sys()?.burst(a.width / 2 + (i - 1) * 140, a.height / 3, n(40), ['#ffe08a', '#f1c768', '#fff3d0'][i], { kind: 'sparkles', speed: 380, life: 1.6, size: 2.6, g: 160 }); }
@@ -267,11 +299,12 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
   const selecting = v.status === 'selecting' || v.status === 'waiting';
   const locked = !!v.myPending;
   const selF = sel !== null ? P.hand[sel] : null;
-  const confirm = () => {
+  const confirm = async () => {
     if (sel === null) { toast('Escolha uma carta.'); return; }
-    const err = host.submit(sel, energy, Date.now());
-    if (err) toast(`Ação recusada pelo motor: ${err}`); else audio.sfx('select');
+    const err = await host.submit(sel, energy);
+    if (err) toast(`Ação recusada pelo servidor: ${err}`); else audio.sfx('select');
   };
+  const forfeit = async () => { if (confirmDialog('Abandonar a partida? Quem abandona não recebe recompensa e perde a partida.')) await host.forfeit(); };
 
   return (
     <div class={`screen battle ${shake ? 'is-shaking' : ''}`} data-status={v.status}>
@@ -331,13 +364,15 @@ function Battle({ cfg, onExit, onAgain }: { cfg: Setup; onExit: () => void; onAg
           {selecting && locked && <div class="b-wait"><Icon name="lock" size={18} /> Escolha travada: {charName(P.hand[v.myPending!.slot].characterId)} com {v.myPending!.energy} de energia. {O.confirmed ? 'Revelando…' : 'Aguardando o oponente.'}</div>}
           {!selecting && !showResult && v.status !== 'intro' && <div class="b-wait muted">Resolvendo a rodada…</div>}
           <button class="btn btn--ghost btn--sm" onClick={() => setHistOpen(o => !o)} aria-expanded={histOpen}><Icon name="scroll" size={16} />Histórico ({v.rounds.length})</button>
+          {!v.result && <button class="btn btn--ghost btn--sm" onClick={forfeit}><Icon name="close" size={16} />Abandonar</button>}
+          {host.connection === 'reconnecting' && <span class="chip" role="status">Reconectando ao servidor…</span>}
         </div>
         {histOpen && <History rounds={v.rounds} v={v} />}
       </div>
 
       {inspect && <InspectFighter f={inspect} onClose={() => setInspect(null)} />}
-      {showResult && v.result && <ResultPanel v={v} reward={reward} onExit={onExit} onAgain={() => onAgain({ ...cfg, seed: undefined })} onReplay={() => onAgain({ ...cfg, seed: v.seed })} />}
-      <p class="b-disclaimer small muted">Partida local contra NPC (offline). Resultados calculados pelo motor de regras {v.rulesetId}/{v.engineVersion}; animações só apresentam o resultado.</p>
+      {showResult && v.result && <ResultPanel v={v} reward={reward} onExit={onExit} onAgain={() => onAgain(cfg)} />}
+      <p class="b-disclaimer small muted">Partida no servidor local (ID {v.matchId.slice(0, 10)}…). Resultado calculado pelo servidor com o motor {v.rulesetId}/{v.engineVersion}; as animações só apresentam o resultado.</p>
     </div>
   );
 }
@@ -443,9 +478,8 @@ function InspectFighter({ f, onClose }: { f: Fighter; onClose: () => void }) {
   );
 }
 
-function ResultPanel({ v, reward, onExit, onAgain, onReplay }: { v: PlayerView; reward: { g: RewardGrant; fresh: boolean; ranked?: RankedEntry | null } | null; onExit: () => void; onAgain: () => void; onReplay: () => void }) {
+function ResultPanel({ v, reward, onExit, onAgain }: { v: PlayerView; reward: Settlement | null | 'loading'; onExit: () => void; onAgain: () => void }) {
   const r = resultText(v.result!, 'p1');
-  const led = useStore(rewardsStore);
   return (
     <div class="overlay b-result-wrap">
       <div class={`modal panel b-result b-result--${r.tone}`} role="dialog" aria-modal="true" aria-label={r.title}>
@@ -456,17 +490,24 @@ function ResultPanel({ v, reward, onExit, onAgain, onReplay }: { v: PlayerView; 
           <dt>Vida final</dt><dd class="num">{v.players.p1.life} × {v.players.p2.life}</dd>
           <dt>Energia restante</dt><dd class="num">{v.players.p1.energy} × {v.players.p2.energy}</dd>
           <dt>Rodadas vencidas</dt><dd class="num">{v.players.p1.roundsWon} × {v.players.p2.roundsWon}</dd>
-          <dt>Semente</dt><dd class="num">{v.seed} <span class="muted">(revelada após o fim, para auditoria e replay)</span></dd>
+          {v.seed !== undefined && <><dt>Semente</dt><dd class="num">{v.seed} <span class="muted">(revelada após o fim, para auditoria)</span></dd></>}
         </dl>
-        {reward && <div class="b-reward">
-          <span class="label">Recompensas (valores demonstrativos)</span>
-          <div class="row row--wrap"><span class="chip">+{reward.g.orgXp} XP da organização</span><span class="chip">+{reward.g.coins} moedas</span>{reward.g.fragments ? <span class="chip">+{reward.g.fragments} fragmento</span> : null}<span class="chip">XP por personagem usado: {Object.values(reward.g.charXp)[0] ?? 0}</span></div>
-          <p class="small muted">{reward.fresh ? 'Creditado uma única vez neste dispositivo.' : 'Já creditado antes: nada foi duplicado.'} Total demo acumulado: {led.orgXp} XP · {led.coins} moedas. Não altera a economia real (inexistente).</p>
-          {reward.ranked && <p class="small" data-testid="ranked-delta">Escada de treino local: {reward.ranked.delta >= 0 ? '+' : ''}{reward.ranked.delta} pontos vs {reward.ranked.opp} → {reward.ranked.points}. <a href="#/ranking">Ver ranking</a> <span class="muted">(sem valor competitivo)</span></p>}
-        </div>}
+        <div class="b-reward" data-testid="settlement">
+          <span class="label">Recompensa calculada pelo servidor (paga uma única vez)</span>
+          {reward === 'loading' ? <p class="small muted">Consultando o servidor…</p> : !reward ? <p class="small muted">Sem recompensa registrada para esta partida.</p> : <>
+            <div class="row row--wrap">
+              <span class="chip">+{reward.credits} créditos</span>{reward.bonus ? <span class="chip">+{reward.bonus} 1ª vitória do dia</span> : null}
+              <span class="chip">+{reward.orgXp} XP da organização</span><span class="chip">+{reward.unitXp} XP em {reward.units.length} unidades</span>
+              {reward.units.some(u => u.leveledUp) ? <span class="chip">{reward.units.filter(u => u.leveledUp).length} unidade(s) subiram de nível</span> : null}
+              {reward.levelUps.length ? <span class="chip">Organização: nível {reward.levelUps[reward.levelUps.length - 1]} (recompensa de nível paga)</span> : null}
+              {reward.tutorialRelic ? <span class="chip">Relicário do tutorial recebido</span> : null}
+              {reward.rp ? <span class="chip" data-testid="ranked-delta">Pontos de rank: {reward.rp.after - reward.rp.before >= 0 ? '+' : ''}{reward.rp.after - reward.rp.before} → {reward.rp.after}</span> : null}
+            </div>
+            {reward.note && <p class="small muted">{reward.note}</p>}
+          </>}
+        </div>
         <div class="row row--wrap">
-          <Btn icon="refresh" onClick={onAgain}>Revanche</Btn>
-          <Btn variant="secondary" icon="rotate" onClick={onReplay} title="Mesma semente: mesmas mãos e sorteios">Mesma semente</Btn>
+          <Btn icon="refresh" onClick={onAgain}>Jogar de novo</Btn>
           <Btn variant="ghost" icon="back" onClick={onExit}>Voltar</Btn>
         </div>
       </div>

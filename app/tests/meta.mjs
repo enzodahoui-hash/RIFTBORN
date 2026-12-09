@@ -5,6 +5,7 @@
  */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
+import { withSession } from './_session.mjs';
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require(process.env.PLAYWRIGHT_MODULE ?? 'playwright');
 const BASE = process.argv[2] ?? process.env.BASE ?? 'http://127.0.0.1:5174';
@@ -13,11 +14,12 @@ mkdirSync(OUT, { recursive: true });
 
 let pass = 0, fail = 0; const results = [];
 const check = (name, ok, extra = '') => { (ok ? pass++ : fail++); results.push(`${ok ? 'ok  ' : 'FAIL'} ${name}${extra ? ' — ' + extra : ''}`); };
-const credits = (p) => p.evaluate(() => { const s = JSON.parse(localStorage.getItem('conclave.v0.econ')).state; return s.balances['p:me']?.credits ?? 0; });
+// V5: the balance lives on the server; read it through the API with the page's own session
+const credits = (p) => p.evaluate(async () => { const t = JSON.parse(localStorage.getItem('conclave.v0.session')).token; const r = await (await fetch('/api/state', { headers: { Authorization: `Bearer ${t}` } })).json(); return r.state.balances[`p:${r.me}`]?.credits ?? 0; });
 
 async function run(label, ctxOpts) {
   const b = await chromium.launch();
-  const ctx = await b.newContext(ctxOpts);
+  const ctx = await b.newContext(ctxOpts); await withSession(ctx, BASE);
   await ctx.addInitScript(() => {
     if (!localStorage.getItem('conclave.v0.profile')) localStorage.setItem('conclave.v0.profile', JSON.stringify({ founded: true, orgName: 'Teste E2E', leaderName: 'Testadora' }));
     localStorage.setItem('conclave.v0.settings', JSON.stringify({ reduceMotion: 'on', heavyFx: false, muted: true }));
@@ -33,11 +35,13 @@ async function run(label, ctxOpts) {
 
   // --- Ranking
   await go('ranking');
+  check(L('ranking: aba do servidor (ranqueada real) abre primeiro'), await p.getByTestId('server-ladder').isVisible());
+  await p.getByRole('tab', { name: 'Escada de treino (local)' }).click(); await p.waitForTimeout(200);
   check(L('ranking: minha faixa visível'), await p.getByTestId('my-rank').isVisible());
   const embs = await p.evaluate(() => [...document.querySelectorAll('img.meta-emb')].map((i) => [i.getBoundingClientRect().width, i.naturalWidth]));
   check(L('ranking: 9 emblemas V2 (8 faixas + a sua)'), embs.length === 9, String(embs.length));
   check(L('ranking: emblemas nunca ampliados'), embs.every(([w, n]) => n === 0 || w <= n + 0.5), JSON.stringify(embs.slice(0, 3)));
-  check(L('ranking: rotulado como local/sem valor competitivo'), /sem valor competitivo/i.test(await p.locator('.screen').innerText()));
+  check(L('ranking: escada de treino rotulada como local'), /local/i.test(await p.locator('.screen').innerText()));
   check(L('ranking: sem overflow horizontal'), !(await overflow()));
   await shot('ranking');
   await p.getByRole('tab', { name: 'Torneio' }).click(); await p.waitForTimeout(200);
@@ -47,19 +51,11 @@ async function run(label, ctxOpts) {
   await p.getByRole('tab', { name: 'Replays' }).click(); await p.waitForTimeout(200);
   check(L('replays: estado vazio honesto'), /Nenhum replay|Últimas/.test(await p.locator('.screen').innerText()));
 
-  // --- Profile: level rewards claimed once through the local economy
-  await p.evaluate(() => { const k = 'conclave.v0.rewards-demo'; const r = JSON.parse(localStorage.getItem(k) || '{"granted":[],"orgXp":0,"coins":0,"fragments":0,"charXp":{}}'); r.orgXp = 1500; localStorage.setItem(k, JSON.stringify(r)); });
+  // --- Profile (V5): level and rewards come from the server; the client has no claim button (no client-side faucet)
   await go('profile');
-  check(L('perfil: nível vem do XP real'), /Nível \d+/.test(await p.getByTestId('org-level').innerText()));
-  const c0 = await credits(p);
-  const claimBtn = p.getByTestId('progression').getByRole('button', { name: 'Resgatar' });
-  const canClaim = await claimBtn.isEnabled();
-  if (canClaim) await claimBtn.click(); await p.waitForTimeout(300);
-  const c1 = await credits(p);
-  check(L('perfil: resgate de nível credita na economia local'), canClaim && c1 > c0, `${c0}→${c1}`);
-  await p.evaluate(() => { const k = 'conclave.v0.meta-demo'; const m = JSON.parse(localStorage.getItem(k)); m.levelClaims = []; localStorage.setItem(k, JSON.stringify(m)); });
-  await go('profile'); await p.getByTestId('progression').getByRole('button', { name: 'Resgatar' }).click(); await p.waitForTimeout(300);
-  check(L('perfil: repetir o resgate (estado local apagado) não duplica'), (await credits(p)) === c1, String(await credits(p)));
+  check(L('perfil: nível vem do servidor'), /Nível \d+/.test(await p.getByTestId('org-level').innerText()));
+  check(L('perfil: sem botão de resgate no cliente'), (await p.getByTestId('progression').getByRole('button', { name: 'Resgatar' }).count()) === 0);
+  check(L('perfil: explica que o servidor paga os níveis'), /servidor/i.test(await p.getByTestId('progression').innerText()));
   await shot('perfil');
 
   // --- Missions
@@ -85,11 +81,8 @@ async function run(label, ctxOpts) {
   const first = p.locator('.pass-row').nth(1).locator('.pass-cell').first().getByRole('button');
   await first.click(); await p.waitForTimeout(200);
   const b1 = await credits(p);
-  check(L('passe: nível 1 gratuito credita uma vez'), b1 > b0, `${b0}→${b1}`);
-  check(L('passe: botão vira "Resgatado"'), /resgatado/i.test(await first.innerText()));
-  await p.evaluate(() => { const k = 'conclave.v0.meta-demo'; const m = JSON.parse(localStorage.getItem(k)); m.pass.claimed = []; localStorage.setItem(k, JSON.stringify(m)); });
-  await go('pass'); await p.locator('.pass-row').nth(1).locator('.pass-cell').first().getByRole('button').click(); await p.waitForTimeout(200);
-  check(L('passe: repetir resgate não duplica créditos'), (await credits(p)) === b1);
+  check(L('passe: cliente não concede créditos (pendente no servidor)'), b1 === b0, `${b0}→${b1}`);
+  check(L('passe: aviso de integração pendente'), /Pendente de integração/i.test(await p.locator('.screen').innerText()));
   check(L('passe: trilha premium bloqueada'), await p.locator('.pass-row').nth(1).locator('.pass-cell').nth(1).getByRole('button').isDisabled());
   await p.getByRole('button', { name: 'Desbloquear premium' }).click(); await p.waitForTimeout(150);
   check(L('passe: premium não desbloqueia'), await p.locator('.pass-row').nth(1).locator('.pass-cell').nth(1).getByRole('button').isDisabled());

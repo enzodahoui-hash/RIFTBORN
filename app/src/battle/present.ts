@@ -3,19 +3,21 @@ import { RULESET } from '@/combat/content.ts';
 import type { RewardGrant } from '@/combat/rewards.ts';
 import { grantOnce } from '@/combat/rewards.ts';
 import { toCardView, type CardView } from '@/cards/viewModel';
-import { UNIT_BY_ID, makeUnit } from '@/demo/units';
+import { makeUnit } from '@/demo/units';
+import { econ } from '@/econ-client/host';
+import { toCardUnit } from '@/inventory/units';
 import { CHAR_BY_ID } from '@/demo/characters';
 import { createStore } from '@/state/store';
 
 /** Presentation only: text and card views derived from engine records. No rule lives here. */
 const npcViews = new Map<string, CardView>();
 export function fighterView(f: Fighter): CardView {
-  const own = UNIT_BY_ID[f.unitId];
-  if (own) return toCardView(own);
+  const own = econ().units[f.unitId];            // my server unit (opponent units are not in my replica)
+  if (own) return toCardView(toCardUnit(own));
   let v = npcViews.get(f.unitId);
   if (!v) {
-    const u = makeUnit(CHAR_BY_ID[f.characterId], 31, 0, true);
-    v = toCardView({ ...u, id: f.unitId });
+    const u = makeUnit(CHAR_BY_ID[f.characterId], 31, 0, true);   // neutral look for cards I can't see the cosmetics of
+    v = toCardView({ ...u, id: f.unitId, demo: false });
     npcViews.set(f.unitId, v);
   }
   return v;

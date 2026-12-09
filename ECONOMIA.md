@@ -67,3 +67,21 @@ Todos os valores são **propostas provisórias** em `app/src/economy/tables.ts`;
 **Nível da organização:** calculado com o XP guardado no servidor, e o próprio servidor concede as recompensas (fecha o achado D-S2 nesse caminho).
 
 **Pendente:** simular o fluxo de créditos por jogador/dia com esses valores (Monte Carlo com semente) antes de qualquer ajuste. Hoje o veredito é **INCONCLUSIVO**.
+
+## econ-0.8.0-exp — parâmetros V5 (2026-12-09)
+Fonte: diretiva V5 §2–§3. Implementados em `app/src/economy/tables.ts`, `app/src/meta/config.ts` e liquidação em `app/server/match.ts`.
+
+| Item | Valor |
+|---|---|
+| Pacote inicial | 10 personagens + 600 créditos + 1 relicário comum; relicário comum do tutorial ao fim da 1ª partida |
+| Créditos por partida | NPC 60/35/20 (vitória/empate/derrota), só nas 30 primeiras do dia; PvP 75/44/25 |
+| 1ª vitória do dia | +100 créditos |
+| XP de unidade | 30/20/12 + 2 por rodada (máx. +8), ×1,25 em PvP; níveis em 0/100/300/700/1500; maestria a cada 500 depois disso |
+| Organização | XP 40/25/15; próximo nível = 100 + 40(n−1) + 5(n−1)²; 100 créditos por nível, relicário comum a cada 5, raro a cada 10 (o mais raro substitui) |
+| Relicários | 150 / 450 / 1100 / 3000 créditos; 1–5 personagens; pity: raro garantido após 20 aberturas sem raro |
+| Mercado | taxa 5%, preço mínimo 10, troca direta sem taxa e sem créditos |
+| Abandono | quem abandona não recebe nada; abandono antes de 2 rodadas não paga ninguém |
+
+**Pendentes da V5 (não implementados):** fontes de fragmentos Eclipse, custos da oficina cosmética V5, teto de 10 min para a prorrogação anti-snipe (o leilão de até 24 h e a prorrogação de 2 min já valem), desbloqueio de regiões por nível.
+
+**Simulação:** nenhuma simulação foi rodada com os números V5 (nem as 10 mil partidas nem a economia de 90 dias). Veredito: **INCONCLUSIVO**. Os valores são da diretiva, não validados por evidência.

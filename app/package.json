@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 0.0.0.0",
+    "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "build:lab": "VITE_ENABLE_LAB=true vite build",
     "preview": "vite preview --host 0.0.0.0",
@@ -19,7 +19,9 @@
     "test:meta": "node --test 'tests/meta/*.test.ts'",
     "test:server": "node --test 'tests/server/*.test.ts'",
     "server": "node server/main.ts",
-    "typecheck:server": "tsc --noEmit -p tsconfig.server.json"
+    "typecheck:server": "tsc --noEmit -p tsconfig.server.json",
+    "alpha": "node scripts/alpha.mjs",
+    "test:alpha-e2e": "node tests/alpha-e2e.mjs"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",
@@ -31,5 +33,8 @@
     "@fontsource-variable/big-shoulders-display": "^5.3.1",
     "@fontsource/barlow": "^5.3.1",
     "preact": "^11.3.0"
+  },
+  "engines": {
+    "node": ">=22.18"
   }
 }

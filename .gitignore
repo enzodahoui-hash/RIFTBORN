@@ -4,3 +4,4 @@ app/docs-shots/
 *.log
 .DS_Store
 app/server/data/
+app/test-results/

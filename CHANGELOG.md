@@ -2,7 +2,19 @@
 
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
-## [Não publicado] V4 — em andamento
+## [Não publicado] V5 — Alpha local jogável
+- V5-1 (`f9ee14d`) · econ-0.8.0-exp · r0.5.0-exp: parâmetros da V5 (pacote inicial 600 créditos, recompensas 60/35/20 e 75/44/25, 1ª vitória do dia +100, preços de relicários 150/450/1100/3000, pity raro em 20, XP de unidade 30/20/12 + 2 por rodada, curva da organização 100+40(n−1)+5(n−1)², IV ≤ +3% de ataque, bônus Eclipse −6).
+- V5-2 · cliente ligado ao servidor:
+  - login/cadastro; a economia do navegador foi removida (o cliente só envia comandos nomeados com chave de idempotência);
+  - inventário único por `unitId` em todas as telas; decks salvos no servidor;
+  - Arena: partidas NPC e PvP (casual/ranqueada) pelo servidor, retomada após queda, recompensa mostrada a partir da liquidação do servidor;
+  - mercado e troca direta entre contas reais (negociantes simulados removidos);
+  - removidos do cliente: concessões simuladas de relicário, "simular edição de evento", resgate de nível, créditos do passe, semente escolhida pelo cliente;
+  - migração única dos saves locais antigos (arquivados neste aparelho, sem virar valor);
+  - aba "Ranqueada (servidor)" no Ranking; telas ainda locais rotuladas "Local · não ligado ao servidor".
+- V5-3: `npm run alpha` (migração + seed idempotente + servidor + cliente), `COMO_RODAR.md`, teste ponta a ponta `tests/alpha-e2e.mjs` (14 passos), revisão `docs/reviews/security-review-v5.md`; `vite dev` só em 127.0.0.1.
+
+## V4
 - Auditoria V4: STATUS_DESENVOLVIMENTO.md e documentos de acompanhamento; conflitos entre V1, V2, V3 e V4 registrados.
 - V4-1 (`b2362bc`) · r0.4.0-exp · cat-riftborn-0.7.0: elenco oficial de 70 com propostas provisórias (ADR 0011).
 - V4-2 · econ-0.7.0-exp: servidor local autoritativo em `app/server/` (ADR 0010).
