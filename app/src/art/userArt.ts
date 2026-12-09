@@ -95,4 +95,8 @@ export const USER_ART: UserArt[] = [
     sha256: '435b68e859e3e089fc210094fa8a7b8d845f1c2cea3f5ff34fdcde9b358c4d46', originalSha256: '4d05ac20a822db9de424861298884cb22cf3e24a26c5bea08aa602fc00b69a16',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'velha-da-linha', origin: 'desvio', file: 'desvio/velha-da-linha.webp', width: 1122, height: 1402,
+    sha256: 'fed86f775751f11b95117a59b755aec980e058e994801f6330eaf0cee66ca3e0', originalSha256: '2603b4cd51b3d424f359c6c0e24f70c6bcd8705131a68ab842c34d5506a9c8f7',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
