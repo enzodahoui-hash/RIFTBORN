@@ -19,3 +19,8 @@ import { applyRootSettings } from './state/fx';
 
 applyRootSettings();
 render(<App />, document.getElementById('app')!);
+
+// Installable web app (PWA). Production only: in dev the Vite server must stay uncached.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  addEventListener('load', () => { navigator.serviceWorker.register('/sw.js').catch(() => undefined); });
+}
