@@ -45,7 +45,7 @@ function fromKit(): Record<string, RasterArt> {
     if (!def || def.status !== 'oficial' || def.origin !== a.origin || out[a.id]) continue;
     const f = base + a.file.replace(/\.webp$/, '');
     out[a.id] = {
-      full: { src: `${f}-960.webp`, srcSet: `${f}-480.webp 480w, ${f}-960.webp ${Math.min(960, a.width)}w`, focal: '50% 30%' },
+      full: { src: `${f}-960.webp`, srcSet: a.width <= 480 ? undefined : `${f}-480.webp 480w, ${f}-960.webp ${Math.min(960, a.width)}w`, focal: '50% 30%' },
       final: true,
       provenance: { author: 'Usuário (gerada em IA de imagem e revisada pelo usuário)', licence: 'a registrar pelo usuário', date: a.date, aiAssisted: a.aiAssisted, notes: `${a.notes} sha256 ${a.sha256.slice(0, 12)}…` },
     };

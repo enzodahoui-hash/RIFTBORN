@@ -11,4 +11,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'd70e79a7e1c0498ff5bcf057a9eaae9eb25c1ecb7ec34cfab1d367f9edb2e386', originalSha256: '7e6dee1fa18be0fe8e08799e78fe2293a83b5a313e9f40bc2baafbcf793dea2f',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief do lote 1; original 1312x1199, recorte central 4:5 sem ampliação.' },
+  { id: 'bateria', origin: 'ferrum', file: 'ferrum/bateria.webp', width: 440, height: 621,
+    sha256: 'a7284ca97772cdb85e23237358fb080da684fe9d3c3cd79b4378dee6e5e36713', originalSha256: 'a7284ca97772cdb85e23237358fb080da684fe9d3c3cd79b4378dee6e5e36713',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem (brief do lote 1); arquivo original sem alteração, 440x621 (baixa resolução: pedir versão maior). Fundo com castelo, não industrial.' },
 ];
