@@ -91,4 +91,8 @@ export const USER_ART: UserArt[] = [
     sha256: '4d8ddb0cc05e3b378c2875090873893c6e283ec9888d1455ff3d7f711e731266', originalSha256: 'dd67d490d9232f15dc13786584087fb9aafbcac4181b9b19163212581efba1ab',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'pipa', origin: 'desvio', file: 'desvio/pipa.webp', width: 1122, height: 1402,
+    sha256: '435b68e859e3e089fc210094fa8a7b8d845f1c2cea3f5ff34fdcde9b358c4d46', originalSha256: '4d05ac20a822db9de424861298884cb22cf3e24a26c5bea08aa602fc00b69a16',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
