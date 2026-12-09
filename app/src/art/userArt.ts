@@ -71,4 +71,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'c970a25fb35239b5306ba67fa5ec094cb83c387002f0baacf2e7356ce06b3cc6', originalSha256: 'cd4ca6cd060be66d8121e979421e61ff36a03b092fc584635bf1dfb92fb268b4',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'doutor-gambito', origin: 'desvio', file: 'desvio/doutor-gambito.webp', width: 1122, height: 1402,
+    sha256: 'ec6f05388b04c5d3d9f012f8da958a526c570944ba67da8e118d731f2e9594e1', originalSha256: '57dfe3ef8cd5d7abe97d2a1ea8242fcbd9693708b912f77a930e412440aa0d32',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
