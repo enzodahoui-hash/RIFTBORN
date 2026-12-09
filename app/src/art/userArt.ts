@@ -63,4 +63,8 @@ export const USER_ART: UserArt[] = [
     sha256: '0af9f762906e3ac256c228d03b667800955db2b7ed3bd4ead784400ffc48f9fc', originalSha256: '6253c1ce35242fef7f5dcf1c78a7733e90ff2655ad8d768b68f988e35e1e7808',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 753x941, sem ampliação. Original paisagem 1672x941 (guardado como zeca-do-trem-original-paisagem.webp); recorte vertical 4:5 de 753x941 centrado no personagem, sem ampliação (resolução menor que a ideal).' },
+  { id: 'beco', origin: 'desvio', file: 'desvio/beco.webp', width: 1122, height: 1402,
+    sha256: '425ab29fb0dbb50a2c826f3954357616a205f10387a93fb66bf43a71c3176563', originalSha256: '08de82a332bd717e971e534da8be94edc4fd4818e71bf0ce054a4d9fbe063449',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
