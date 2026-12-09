@@ -83,4 +83,8 @@ export const USER_ART: UserArt[] = [
     sha256: '69909d6b39c2e22cd18f2a8e9ec83ae286fe89305fab8aa0c938878a3ad5af5a', originalSha256: '9d3131e0c411f6c8bcde6da354861db23b925e583cdbceb7bd7a21aa9b7609c1',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ATENCAO: o tenis tem uma curva branca parecida com logotipo de marca esportiva; revisar antes de uso comercial.' },
+  { id: 'mano-touro', origin: 'desvio', file: 'desvio/mano-touro.webp', width: 1122, height: 1402,
+    sha256: 'df830ab449485c2e81f6181d6308bbe800050b2d8e52ff5363fcac573a3cee61', originalSha256: '3a0dd8186ee50203b1ab389555498c92eed37abcc032719f1e9b8c9485bcab73',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
