@@ -2,7 +2,7 @@
  * AUTHORITATIVE INVENTORY COMMANDS: relics, units, IVs, cosmetics, Oficina (activation / 3-fragment transform /
  * disenchant), equip, bound editions, discard. All commands go through `op()` (idempotent + atomic + audited).
  */
-import type { AcqSource, Asset, CosmeticItem, CosmeticKind, CosmeticRelicTier, EconState, PlayerId, Provenance, RelicItem, RelicTier, Reward, Unit } from './types.ts';
+import type { AcqSource, Asset, CompRarity, CosmeticItem, CosmeticKind, CosmeticRelicTier, EconState, PlayerId, Provenance, RelicItem, RelicTier, Reward, Unit } from './types.ts';
 import { EconError } from './types.ts';
 import type { Catalog } from './catalog.ts';
 import { rewardForLevel } from '../meta/progression.ts';
@@ -261,15 +261,30 @@ export function grantTutorialRelic(s: EconState, ctx: Ctx, player: PlayerId): Re
   });
 }
 
+/** Baú inicial: distinct launched characters, rarity per slot from cfg.starterChest.odds (‰), authoritative RNG. */
+function drawStarterChest(d: EconState, ctx: Ctx): string[] {
+  const { size, odds, maxRare } = ctx.cfg.starterChest;
+  const pool = (r: CompRarity) => ctx.cat.characters.filter((c) => c.status === 'lancado' && c.rarity === r);
+  const picked: string[] = []; let rares = 0;
+  for (let i = 0; i < size; i++) {
+    const x = draw(d, odds.comum + odds.incomum + odds.raro, `starter:rarity:${i}`);
+    let r: CompRarity = x < odds.comum ? 'comum' : x < odds.comum + odds.incomum ? 'incomum' : 'raro';
+    if (r === 'raro' && rares >= maxRare) r = 'incomum';
+    if (r === 'raro') rares++;
+    const options = pool(r).filter((c) => !picked.includes(c.id));
+    picked.push(options[draw(d, options.length, `starter:char:${i}`)].id);
+  }
+  return picked;
+}
 /** V4 §22: starter characters, once per player (fixed opKey ⇒ idempotent; IVs rolled by the authoritative RNG). */
 export function grantStarterPack(s: EconState, ctx: Ctx, player: PlayerId): Reward[] {
   return op(s, `starter:${player}`, fp('starter', player), 'unit.starter', player, (d) => {
     requirePlayer(d, player);
     if (ctx.cfg.starterCredits > 0) mint(d, `starter:${player}`, player, 'credits', ctx.cfg.starterCredits, 'carteira inicial');
     ctx.cfg.starterRelics.forEach((tier) => { const r: RelicItem = { id: newId(d, 'r'), kind: 'recrutamento', tier, owner: player, source: 'inicial', provenance: 'free', createdAt: d.now }; d.relics[r.id] = r; });
-    return ctx.cfg.starterCharacters.map((id) => {
+    return drawStarterChest(d, ctx).map((id) => {
       const c = charDef(ctx, id);
-      if (c.rarity === 'mitico') throw new EconError('MYTHIC_RESTRICTED', 'mítico não pode ser inicial');
+      if (c.rarity !== 'comum' && c.rarity !== 'incomum' && c.rarity !== 'raro') throw new EconError('BAD_INPUT', 'baú inicial só tem comum/incomum/raro');
       const iv = rollIVs(D(d), 'starter');
       const u = createUnit(d, ctx, player, { t: 'unit', characterId: c.id, rarity: c.rarity, iv, finishId: 'original', patternSeed: draw(d, 0x7fffffff, 'starter:pattern') }, 'inicial', { tableVersion: ctx.cfg.version });
       return { t: 'unit', unitId: u.id, characterId: c.id, rarity: c.rarity, perfect: isPerfect(iv), zero: isZero(iv), ivPct: ivPct(iv), isNew: true } as Reward;

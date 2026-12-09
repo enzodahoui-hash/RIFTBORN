@@ -179,3 +179,26 @@
 .mk-char .tbl-wrap { overflow-x: auto; }
 .mk-tile .ctile__name { bottom: 64px; text-shadow: 0 2px 6px #000, 0 0 2px #000; }
 @media (max-width: 600px) { .market > p.small.muted:first-of-type { display: none; } }
+
+/* Starter chest (Welcome) */
+.chest__closed { display: grid; justify-items: center; gap: 16px; padding: 12px 0 4px; }
+.chest__btn { position: relative; border: 0; background: none; cursor: pointer; width: min(300px, 70vw); aspect-ratio: 1; padding: 0; }
+.chest__btn img, .chest__ph { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: contain; display: block; animation: chest-bob 2.4s ease-in-out infinite; }
+.chest__ph { border-radius: 18px; background: linear-gradient(160deg, #6b4a1e, #2a1a08); }
+.chest__glow { position: absolute; inset: 12%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 200, 90, .45), transparent 70%); filter: blur(12px); animation: chest-pulse 1.6s ease-in-out infinite; }
+.chest__btn:hover img { transform: scale(1.04); }
+.chest__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 700px) { .chest__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.chest__slot { position: relative; aspect-ratio: 3 / 4.2; }
+.chest__slot > .card, .chest__slot > * { width: 100%; }
+.chest__back { display: block; height: 100%; border-radius: 14px; border: 1px solid rgba(255, 210, 120, .35); background: repeating-linear-gradient(45deg, #2a1d3d 0 10px, #23182f 10px 20px); }
+.chest__slot.is-in { animation: chest-flip .45s ease-out both; }
+.chest__slot.is-in.r-incomum { filter: drop-shadow(0 0 10px rgba(90, 200, 255, .55)); }
+.chest__slot.is-in.r-raro { filter: drop-shadow(0 0 18px rgba(255, 200, 70, .85)); animation: chest-flip .45s ease-out both, chest-rare 1.2s ease-in-out .45s 2; }
+.chest__tag { position: absolute; z-index: 3; top: -8px; left: 50%; transform: translateX(-50%); padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; letter-spacing: .04em; background: #1b2a3a; color: #9fe0ff; border: 1px solid #5ac8ff; white-space: nowrap; }
+.r-raro .chest__tag { background: #3a2a08; color: #ffd76a; border-color: #ffc94a; }
+@keyframes chest-bob { 50% { transform: translateY(-8px); } }
+@keyframes chest-pulse { 50% { opacity: .5; transform: scale(1.08); } }
+@keyframes chest-flip { from { opacity: 0; transform: rotateY(90deg) scale(.9); } to { opacity: 1; transform: none; } }
+@keyframes chest-rare { 50% { transform: scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .chest *, .chest__slot { animation: none !important; } }

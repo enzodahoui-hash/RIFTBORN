@@ -40,13 +40,13 @@ test('cadastro: senha nunca armazenada em claro; token só como hash; pacote ini
   const { db, call, close } = await boot();
   try {
     const r = await reg(call, 'alice');
-    assert.equal(r.starter.length, 10);
+    assert.equal(r.starter.length, 8);
     const row = db.prepare('SELECT * FROM accounts WHERE username = ?').get('alice') as Record<string, unknown>;
     assert.ok(!JSON.stringify(row).includes('senha-forte-1'));
     const sess = db.prepare('SELECT token_hash FROM sessions').all() as { token_hash: string }[];
     assert.ok(sess.every((s) => s.token_hash !== r.token && s.token_hash.length === 64));
     const me = await call('GET', '/api/me', undefined, r.token);
-    assert.equal(me.json.inventory.units.length, 10);
+    assert.equal(me.json.inventory.units.length, 8);
     // duplicate username refused; wrong password refused with the same generic message as unknown user
     assert.equal((await call('POST', '/api/auth/register', { username: 'ALICE', password: 'outra-senha-1' })).status, 409);
     const bad1 = await call('POST', '/api/auth/login', { username: 'alice', password: 'errada-123' });

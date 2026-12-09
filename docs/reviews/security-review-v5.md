@@ -132,3 +132,12 @@ Nenhum achado Crítico ou Alto.
 - Mutadores são públicos (texto da regra) e não revelam escolhas ocultas; `PlayerView` só ganha `mutators` e `perMatchUses`.
 - Sem nova fonte de valor: a recompensa do encontro continua a da campanha, paga uma vez.
 - Achados: nenhum. Risco de design (não de segurança): dificuldade alta com deck inicial (ver simulação).
+
+---
+
+## Adendo UR-1 (2026-12-09): baú inicial sorteado
+
+- Sorteio feito em `grantStarterPack` com o RNG autoritativo do servidor (`draw`), dentro da mesma operação idempotente do cadastro: repetir o pedido devolve as mesmas 8 cartas; não há como "rolar de novo" pelo cliente.
+- O cliente só revela o que já está salvo; a animação não decide nada. O marcador "baú visto" fica no navegador e não tem valor.
+- Teto: no máximo 1 rara; épica/lendária/mítica impossíveis (`BAD_INPUT` se a tabela for mal configurada).
+- Risco aceito (já existente): contas múltiplas permitem "farmar" baús em busca de rara. Valor baixo (rara ≈ preço de referência de mercado modesto) e taxas/limites de mercado já se aplicam. Sem achados críticos ou altos.

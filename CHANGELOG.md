@@ -2,6 +2,12 @@
 
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
+
+## [Não publicado] UR-1 — Baú inicial
+- Conta nova recebe um **baú inicial de 8 cartas** sorteado no servidor (antes: 10 personagens fixos). Por carta: comum 65%, incomum 30%, rara 5%; no máximo 1 rara por baú; personagens distintos, só do elenco lançado. As 8 formam o deck inicial (≤25★).
+- Tela de boas-vindas virou a abertura do baú (revelação carta a carta, destaque para incomum/rara, probabilidades publicadas). O resultado é decidido e salvo pelo servidor antes da animação.
+- Créditos (600) e relicários iniciais sem mudança.
+- Testes: economia 58/58 (inclui distribuição em 2000 sementes), servidor 31/31, alpha E2E 16/16.
 ## [Não publicado] V5 — Alpha local jogável
 
 ### VIS-1 — Identidade visual (referência "Galeria da coleção")

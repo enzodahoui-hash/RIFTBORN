@@ -26,8 +26,10 @@ export interface EconConfig {
   eclipseBattleChance: number;                 // tiny chance after an eligible battle (hypothesis)
   /** V3: mythics cannot be crafted from fragments (default false). */
   mythicCraftable: boolean;
-  /** V4 §22 Alpha: characters granted once on account creation (must form a legal 25★ deck; never mythic). */
-  starterCharacters: string[];
+  /** Baú inicial (pedido do usuário, 2026-12-09): `size` distinct launched characters drawn once on account creation,
+   * per-slot odds in ‰ (published in the UI), at most `maxRare` raros. Comum 2★ / incomum ≤3★ / raro 3★ ⇒ any result is a
+   * legal 25★ deck of 8. Never lendário/épico/mítico. */
+  starterChest: { size: number; odds: { comum: number; incomum: number; raro: number }; maxRare: number };
   /** V5 §3: one-time starter wallet and relics (free credits; premium wallet starts at zero). */
   starterCredits: number; starterRelics: RelicTier[]; tutorialRelic: RelicTier;
   /** V5 §3: first win of the UTC day bonus (legit matches only). */
@@ -82,7 +84,7 @@ export const ECON_CONFIG: EconConfig = {
   eclipseBattleChance: 0.002,
   mythicCraftable: false,
   starterCredits: 600, starterRelics: ['comum'], tutorialRelic: 'comum', firstWinDailyBonus: 100,
-  starterCharacters: ['taro', 'karasu', 'rin', 'jin', 'bolota', 'tostex', 'escudeiro-bento', 'pingo', 'fantasminha-bento', 'pipa'],
+  starterChest: { size: 8, odds: { comum: 650, incomum: 300, raro: 50 }, maxRare: 1 },
   npcDailyCreditMatches: 30,
   matchRewards: { npc: { win: 60, draw: 35, loss: 20 }, casual: { win: 75, draw: 44, loss: 25 }, ranqueada: { win: 75, draw: 44, loss: 25 } },
   unitProgress: { xpWin: 30, xpDraw: 20, xpLoss: 12, perRound: 2, maxRoundBonus: 8, pvpMult: 1.25, levelXp: [0, 100, 300, 700, 1500], masteryXp: 500, maxLevel: 5 },

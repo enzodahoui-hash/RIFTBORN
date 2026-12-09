@@ -53,7 +53,10 @@ async function register(page, username, org) {
   await page.fill('input[name=username]', username); await page.fill('input[name=displayName]', org); await page.fill('input[name=password]', 'senha-e2e-123');
   await page.getByRole('button', { name: /Criar conta e começar/ }).click();
   await page.waitForFunction(() => location.hash === '#/welcome', null, { timeout: 15000 });
-  await page.getByRole('heading', { name: 'Pacote inicial' }).waitFor();
+  await page.getByRole('heading', { name: /Baú inicial/ }).waitFor();
+  await page.getByRole('button', { name: 'Abrir o baú', exact: true }).click();
+  await page.getByRole('button', { name: 'Mostrar todas' }).click().catch(() => {});
+  await page.getByRole('heading', { name: 'Próximos passos' }).waitFor();
 }
 async function login(page, username) {
   await page.goto(BASE + '/');
@@ -106,6 +109,7 @@ const errors = [];
 const ctxA = await browser.newContext({ viewport: { width: 1366, height: 860 } });
 const ctxB = await browser.newContext({ viewport: { width: 1366, height: 860 } });
 const A = await ctxA.newPage(), B = await ctxB.newPage();
+for (const [n, p] of [['A', A], ['B', B]]) { p.on('pageerror', (e) => console.log('PAGEERROR', n, String(e).slice(0, 300))); p.on('console', (m) => { if (m.type() === 'error') console.log('CONSOLE', n, m.text().slice(0, 300)); }); }
 for (const [n, p] of [['A', A], ['B', B]]) { p.on('pageerror', (e) => errors.push(`${n} pageerror: ${e.message}`)); p.on('console', (m) => { if (m.type() === 'error' && !/409|404|Failed to load resource/.test(m.text())) errors.push(`${n} console: ${m.text()}`); }); }
 
 const ctx = {};
@@ -123,11 +127,11 @@ try {
     await register(A, 'e2e_alfa', 'Casa Alfa');
     const s = await state(A); const units = Object.values(s.state.units).filter((u) => u.owner === s.me);
     const credits = s.state.balances[`p:${s.me}`]?.credits ?? 0;
-    assert(units.length === 10, `esperava 10 unidades, veio ${units.length}`); assert(credits === 600, `esperava 600 créditos (o save antigo de 99 999 não pode contar), veio ${credits}`);
+    assert(units.length === 8, `esperava 8 unidades, veio ${units.length}`); assert(credits === 600, `esperava 600 créditos (o save antigo de 99 999 não pode contar), veio ${credits}`);
     const d = await api(A, 'GET', '/api/decks'); assert(!JSON.stringify(d).includes('u-kenshi-0'), 'deck demo antigo chegou ao servidor');
     ctx.startUnits = units.map((u) => u.id); ctx.meA = s.me;
     await A.screenshot({ path: `${SHOTS}/01-welcome.png` });
-    return `10 unidades, ${credits} créditos`;
+    return `8 unidades (baú inicial), ${credits} créditos`;
   });
   await step('2. deck inicial salvo no servidor só com unidades próprias', async () => {
     await A.goto(BASE + '/#/decks'); await A.locator('.slots').waitFor(); await sleep(1200);
@@ -224,10 +228,10 @@ try {
   });
   await step('10. recarregar a página mantém tudo (persistência no servidor)', async () => {
     await B.reload(); await B.locator('.hud').waitFor();
-    await B.goto(BASE + `/#/inspect/${ctx.newUnit}`); await B.locator('.inspect__card').waitFor({ timeout: 10000 });
+    await B.waitForLoadState('networkidle'); await B.goto(BASE + `/#/inspect/${ctx.newUnit}`); await B.locator('.inspect__card').waitFor({ timeout: 10000 });
     await B.goto(BASE + '/#/collection'); await B.locator('.cgrid').waitFor();
     const n = await B.locator('.cgrid__item').count();
-    assert(n === 11, `B deveria ver 11 unidades na coleção, viu ${n}`);
+    assert(n === 9, `B deveria ver 9 unidades na coleção, viu ${n}`);
     return `B vê ${n} unidades após recarregar`;
   });
   await step('11. duas sessões da mesma conta (A em duas abas/contextos) operam sobre o mesmo inventário', async () => {

@@ -33,7 +33,7 @@ test('backup online consistente, rotação, restauração offline com proteção
     assert.ok(inspect(file).worldVersion! > v1);
     // the restored db opens and keeps the player's starter pack
     const db2 = openDb(file); const w2 = new World(db2);
-    assert.equal(w2.myInventory(acc.id).units.length, 10);
+    assert.equal(w2.myInventory(acc.id).units.length, 8);
     db2.close();
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
