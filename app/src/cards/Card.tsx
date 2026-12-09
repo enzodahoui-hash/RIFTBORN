@@ -176,7 +176,7 @@ export function Card(p: CardProps) {
           <span class="c-damage"><small>DANO</small><b>{view.damage}</b></span>
           <span class="c-stars" aria-hidden="true">{Array.from({ length: PROVISIONAL.maxStars }, (_, i) => <svg viewBox="0 0 24 24" class={i < view.stars ? 'on' : 'off'}><path d={starPath} /></svg>)}</span>
           <span class="c-ability"><b>{view.abilityName}</b><em>{view.abilityText}</em></span>
-          {!RASTER_ART[view.characterId]?.final && <span class="c-ph">ARTE PLACEHOLDER</span>}
+          {!RASTER_ART[view.characterId]?.final && <span class="c-ph">ARTE OFICIAL PENDENTE</span>}
           {view.legacy && <span class="c-legacy" title="Personagem do protótipo arquivado como conteúdo legado de desenvolvimento">LEGADO</span>}
           <span class="c-name" style={`--ns:${nameScale}`}>{view.name}</span>
           <span class="c-sub">{view.title}</span>

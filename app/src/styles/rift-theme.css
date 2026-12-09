@@ -261,3 +261,16 @@ h1, h2, h3, .display, .panel__title { overflow-wrap: anywhere; hyphens: auto; }
 .btn { max-width: 100%; white-space: normal; text-align: center; }
 @media (max-width: 420px) { .btn { letter-spacing: .02em; } }
 @media (max-width: 600px) { .tabs[role='tablist'] { flex-wrap: wrap; overflow-x: visible; } .tabs[role='tablist'] .tab { flex: 1 1 auto; } }
+/* ---- awaiting official art: approved origin backdrop + emblem (no invented art) ---- */
+.art-pending-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 40%; filter: saturate(.85) brightness(.55); }
+.art-pending { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 6%;
+  background: radial-gradient(60% 45% at 50% 42%, rgba(246,210,122,.18), transparent 70%), linear-gradient(180deg, transparent 55%, rgba(8,4,16,.75)); }
+.art-pending img { width: 46%; max-width: 180px; aspect-ratio: 1; object-fit: contain; mix-blend-mode: lighten;
+  -webkit-mask: radial-gradient(circle, #000 55%, transparent 72%); mask: radial-gradient(circle, #000 55%, transparent 72%);
+  filter: drop-shadow(0 0 18px rgba(246,210,122,.45)); animation: pendingGlow 4s ease-in-out infinite; }
+.art-pending b { display: none; }
+@keyframes pendingGlow { 50% { filter: drop-shadow(0 0 28px rgba(246,210,122,.7)) brightness(1.1); } }
+@media (prefers-reduced-motion: reduce) { .art-pending img { animation: none; } }
+.ctile__ph { background: rgba(8,4,16,.75); color: var(--rf-gold-1, #f6d27a); border: 1px solid rgba(246,210,122,.45); }
+.ctile__art .art-pending img, .rcoll__detail .art-pending img { position: static; width: 46%; height: auto; max-width: 140px; object-fit: contain; inset: auto; }
+.ctile__art .art-pending { padding-bottom: 22%; }

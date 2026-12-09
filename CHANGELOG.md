@@ -10,6 +10,7 @@ Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = r
 - Tema roxo/dourado em todo o cliente (`styles/rift-theme.css`); títulos em Cinzel (fonte OFL, pacote `@fontsource/cinzel`); números continuam em Big Shoulders.
 - Coleção em 3 colunas: painel de progresso (personagens oficiais obtidos de 70), grade com filtros de raridade em pílulas e painel de detalhe com arte, estrelas, atributos, "Ver arte completa" e "Detalhes".
 - Arena: partida em tela imersiva (abas e barra inferior ocultas no celular), mão do jogador visível sem rolagem; no desktop largo, mão e controles lado a lado.
+- Cartas sem arte aprovada (30 de 70) passam a mostrar só assets aprovados da origem (fundo da arena + emblema) com o selo "ARTE OFICIAL PENDENTE", no lugar da cena vetorial fora do estilo. Lista em `docs/art/personagens-sem-arte.md`.
 - Correções de layout no celular (Decks, Passe, Expedições) para manter 0 estouro horizontal.
 
 ### V5-7 · Mecânicas dos chefes finais

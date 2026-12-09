@@ -32,7 +32,7 @@ function Tile({ v, selected, onPick }: { v: CardView; selected: boolean; onPick:
       <span class="ctile__name">{v.name}</span>
       <span class="ctile__origin" aria-hidden="true">{em ? <img src={em.src} alt="" /> : <OriginSymbol origin={v.origin} size={20} />}</span>
       <span class="ctile__iv" aria-hidden="true"><small>IV</small>{v.ivPct}</span>
-      {!raster && <span class="ctile__ph" aria-hidden="true">arte provisória</span>}
+      {!raster && <span class="ctile__ph" aria-hidden="true">arte oficial pendente</span>}
     </button>
   );
 }

@@ -5,6 +5,7 @@ import { CHARACTER_RENDERERS, FACE_ANCHOR, INK } from './characters';
 import { Scene } from './scenes';
 import { LIGHT, type LightRig } from './lighting';
 import { RASTER_ART } from './rasterArt';
+import { arenaByOrigin, originEmblem } from '@/config/assetCatalog';
 
 export type ArtLayerName = 'far' | 'mid' | 'char' | 'fg';
 
@@ -140,12 +141,26 @@ export function ArtLayer({ characterId, origin, skin, layer, u, class: cls }: Ar
     const src = layer === 'char' ? raster.char : layer === 'far' ? raster.bg : layer === 'fg' ? raster.fg : undefined;
     return src ? <img class={`art-layer art-raster art-${layer} ${cls ?? ''}`} src={src} alt="" loading="lazy" decoding="async" draggable={false} /> : null;
   }
+  // No approved art yet: show only APPROVED assets of the character's origin (arena backdrop + origin emblem)
+  // instead of an off-style vector scene. Nothing is invented; the card says the official art is pending.
+  const pending = pendingArt(origin);
+  if (pending) {
+    if (layer === 'far') return <img class={`art-layer art-pending-bg ${cls ?? ''}`} src={pending.bg} alt="" loading="lazy" decoding="async" draggable={false} />;
+    if (layer === 'mid') return <span class={`art-layer art-pending ${cls ?? ''}`} aria-hidden="true">{pending.emblem && <img src={pending.emblem} alt="" loading="lazy" decoding="async" draggable={false} />}<b>Arte oficial em produção</b></span>;
+    return null;
+  }
   if (layer === 'char') return <CharLayer characterId={characterId} origin={origin} skin={skin} u={u} cls={cls} />;
   return (
     <svg class={`art-layer art-${layer} ${cls ?? ''}`} viewBox="0 0 300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
       <Scene origin={origin} layer={layer} u={u} />
     </svg>
   );
+}
+
+/** Approved origin assets used while a character has no approved art (null for legacy origins without them). */
+export function pendingArt(origin: string): { bg: string; emblem?: string } | null {
+  const a = arenaByOrigin(origin); if (!a) return null;
+  return { bg: a.src, emblem: originEmblem(origin)?.src };
 }
 
 /** Silhouette used for undiscovered characters (collection). */
