@@ -87,4 +87,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'df830ab449485c2e81f6181d6308bbe800050b2d8e52ff5363fcac573a3cee61', originalSha256: '3a0dd8186ee50203b1ab389555498c92eed37abcc032719f1e9b8c9485bcab73',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'rato-branco', origin: 'desvio', file: 'desvio/rato-branco.webp', width: 1122, height: 1402,
+    sha256: '4d8ddb0cc05e3b378c2875090873893c6e283ec9888d1455ff3d7f711e731266', originalSha256: 'dd67d490d9232f15dc13786584087fb9aafbcac4181b9b19163212581efba1ab',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
