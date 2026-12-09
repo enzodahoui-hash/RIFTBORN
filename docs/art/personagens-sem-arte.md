@@ -1,13 +1,13 @@
 # Personagens oficiais sem arte individual aprovada (2026-12-09)
 
-42 de 70 têm Full Art servida (Tostex e Bateria recebidas do usuário em 2026-12-09, registro em `app/src/art/userArt.ts`). Os 28 abaixo não têm arte individual em nenhum pacote recebido (v1, V2, V3, V5). Pranchas de triagem e referências de grupo não são importadas (regra do projeto).
+43 de 70 têm Full Art servida (Tostex, Bateria e N-404 recebidas do usuário em 2026-12-09, registro em `app/src/art/userArt.ts`). Os 27 abaixo não têm arte individual em nenhum pacote recebido (v1, V2, V3, V5). Pranchas de triagem e referências de grupo não são importadas (regra do projeto).
 
 Enquanto a arte não chega, a carta mostra só assets já aprovados da origem: fundo da arena da origem + emblema da origem, com o selo **ARTE OFICIAL PENDENTE**. Nada é inventado. Quando o arquivo chegar no kit com `served: true`, a carta troca sozinha (`app/src/art/rasterArt.ts`).
 
 | Origem | Personagens | Qtde |
 |---|---|---|
 | Ordem do Eclipse | Taro | 1 |
-| Ferrum | N-404, Estagiário 7 (arquivo pendente; uso do rosto autorizado pelo próprio usuário) | 2 |
+| Ferrum | Estagiário 7 (arquivo pendente; uso do rosto autorizado pelo próprio usuário) | 1 |
 | Coroa Partida | Aurel, Rei Sem Trono, Seraphina de Ferro, Gaspard Carrasco, Lótus Carmesim, Sir Pato, Valéria da Ponte, Bardo Mudo, Escudeiro Bento, Duquesa Cinza, Aldo da Guarda | 10 |
 | Instinto | Rufus Punho de Pedra, Sapo Sensei, Galo Nervoso, Luma das Flores, Pingo | 5 |
 | Desvio | Zeca do Trem, Beco, Dona Gilda, Doutor Gambito, Nina Faísca, Mano Touro, Rato Branco, Carioca, Velha da Linha, Pipa | 10 |

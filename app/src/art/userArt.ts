@@ -15,4 +15,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'a7284ca97772cdb85e23237358fb080da684fe9d3c3cd79b4378dee6e5e36713', originalSha256: 'a7284ca97772cdb85e23237358fb080da684fe9d3c3cd79b4378dee6e5e36713',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem (brief do lote 1); arquivo original sem alteração, 440x621 (baixa resolução: pedir versão maior). Fundo com castelo, não industrial.' },
+  { id: 'n-404', origin: 'ferrum', file: 'ferrum/n-404.webp', width: 1122, height: 1402,
+    sha256: '3d89efd7914a765975469191a2d2f3bf5e370447224a723d0ffac74169b94169', originalSha256: '3d89efd7914a765975469191a2d2f3bf5e370447224a723d0ffac74169b94169',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem (brief do lote com bloco de carta); arquivo original sem alteração, 1122x1402.' },
 ];
