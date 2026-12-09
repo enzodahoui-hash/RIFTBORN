@@ -49,3 +49,8 @@ O pacote resolveu Q2 e Q3 em parte (70 candidatos, 7 origens com 10 cada, 10 da 
 
 ## Decisões econômicas pendentes (configuráveis até aprovação)
 Probabilidades definitivas, preços de Relicários, taxas, custos de essência, pesos e raridade mínima da transformação, política para skin repetida, valores de descarte, nomes da escala estética, regras de monetização e de moeda premium.
+
+## 2026-12-09 — pendentes da V5-4 (economia de missões)
+- **Missão mensal "20 personagens-base novos"** (prêmio: relicário lendário): conta bases compradas no mercado (achado V5-11)? Recomendação: contar só as obtidas por relicário ou campanha. Hoje conta qualquer base nova. *Aguardando o usuário.*
+- **Missões de vitória** ("vencer 2/8/30") aceitam vitórias contra NPC fácil (V5-10)? Hoje aceitam, com limite por período.
+- **Fuso do calendário de login:** hoje o dia é UTC (vira às 21h no horário de Brasília). Usar o fuso de cada conta?
