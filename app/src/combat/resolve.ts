@@ -13,6 +13,8 @@ import { clampDrain, synergyStaticActive } from './rules.ts';
 
 export interface SideInput {
   fighter: Fighter; invested: number;
+  /** Fury bought this round (cost already removed from energyLeft). */
+  fury?: boolean;
   energyLeft: number;              // after consuming the investment
   life: number;
   hand: Fighter[]; deck: Fighter[]; usedChars: string[];
@@ -178,7 +180,7 @@ export function resolveRound(inp: RoundInput): RoundOutcome {
     const withFlat = bounded(baseAttack, flat) + f.ivMods.attackFlat;
     // rounding rule: percentages applied once, result FLOORED (documented)
     const attack = Math.max(0, Math.floor(withFlat * (1 + pct / 100)));
-    calc[side] = { side, slot: f.slot, characterId: f.characterId, energy: me.invested, basePower: f.basePower, power, baseAttack, attack, damage: 0,
+    calc[side] = { side, slot: f.slot, characterId: f.characterId, energy: me.invested, ...(me.fury ? { fury: true } : {}), basePower: f.basePower, power, baseAttack, attack, damage: 0,
       abilitiesBlocked: srcs.some(s => s.side === side && s.source === 'ability' && !!s.cancelled),
       bonusBlocked: srcs.some(s => s.side === side && s.source === 'bonus' && !!s.cancelled) };
   }
@@ -194,6 +196,10 @@ export function resolveRound(inp: RoundInput): RoundOutcome {
   for (const side of SIDES) {
     const f = inp.sides[side].fighter;
     calc[side].damage = Math.max(0, bounded(f.baseDamage, affecting('damage', side)) + f.ivMods.damage);
+    if (inp.sides[side].fury && inp.mode.fury) {
+      calc[side].damage += inp.mode.fury.damage;
+      log({ stat: 'damage', side, amount: inp.mode.fury.damage, source: 'arena', sourceId: 'fury', sourceName: 'Fúria', note: `custou ${inp.mode.fury.cost} de energia` });
+    }
   }
   const taken: { amount: number; min?: number }[] = [];
   // protect 'damage' on the WINNER also ignores the loser's damage-taken reductions (r0.3.0: Juramento)

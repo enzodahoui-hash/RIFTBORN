@@ -82,7 +82,7 @@ export function submitAction(prev: MatchState, a: Action, now: number): SubmitRe
   if (prev.seenActionIds.includes(a.actionId)) {
     const p = prev.pending[a.side];
     // a retransmission must be byte-identical; same id with different content is a conflict (replay/tamper)
-    return p && p.actionId === a.actionId && p.slot === a.slot && p.energy === a.energy ? { state: prev, idempotent: true } : fail('DUPLICATE_ACTION');
+    return p && p.actionId === a.actionId && p.slot === a.slot && p.energy === a.energy && !!p.fury === !!a.fury ? { state: prev, idempotent: true } : fail('DUPLICATE_ACTION');
   }
   if (['ko', 'finished', 'rewarded', 'aborted'].includes(prev.status)) return fail('MATCH_OVER');
   if (prev.status !== 'selecting' && prev.status !== 'waiting') return fail('WRONG_STATE');
@@ -96,11 +96,14 @@ export function submitAction(prev: MatchState, a: Action, now: number): SubmitRe
   if (typeof a.energy !== 'number' || !Number.isFinite(a.energy)) return fail('BAD_ENERGY');
   if (!Number.isInteger(a.energy)) return fail('NOT_INTEGER');
   if (a.energy < 1) return fail('ENERGY_ZERO');
+  if (a.fury !== undefined && typeof a.fury !== 'boolean') return fail('BAD_FURY');
+  if (a.fury && !prev.mode.fury) return fail('NO_FURY');
+  const total = a.energy + (a.fury ? prev.mode.fury!.cost : 0);
   const b = energyBounds(p.energy, prev.round, prev.mode.rounds);
-  if (a.energy > p.energy) return fail('BAD_ENERGY');
-  if (a.energy > b.max) return fail('ENERGY_RESERVE');
+  if (total > p.energy) return fail('BAD_ENERGY');
+  if (total > b.max) return fail('ENERGY_RESERVE');
   const s = clone(prev);
-  s.pending[a.side] = { actionId: a.actionId, slot: a.slot, energy: a.energy, auto: !!a.auto, at: now };
+  s.pending[a.side] = { actionId: a.actionId, slot: a.slot, energy: a.energy, auto: !!a.auto, at: now, ...(a.fury ? { fury: true } : {}) };
   s.seenActionIds.push(a.actionId);
   const sp = s.players[a.side];
   if (a.auto) { sp.autoActions += 1; sp.consecutiveAuto += 1; ev(s, 'auto', `${a.side}:r${s.round}`, now); }
@@ -127,11 +130,12 @@ export function expireTimer(prev: MatchState, now: number): MatchState {
   return s;
 }
 
-export function sideInput(s: MatchState, side: Side, slot: number, invested: number): SideInput {
+export function sideInput(s: MatchState, side: Side, slot: number, invested: number, fury = false): SideInput {
   const p = s.players[side];
+  const furyCost = fury && s.mode.fury ? s.mode.fury.cost : 0;
   const last = s.rounds[s.rounds.length - 1];
   return {
-    fighter: p.hand[slot], invested, energyLeft: p.energy - invested, life: p.life, hand: p.hand, deck: p.deck,
+    fighter: p.hand[slot], invested, fury: furyCost > 0, energyLeft: p.energy - invested - furyCost, life: p.life, hand: p.hand, deck: p.deck,
     usedChars: p.hand.filter(f => f.used).map(f => f.characterId),
     prevResult: last ? (last.winner === side ? 'win' : 'lose') : undefined,
     origins: p.origins, synergies: p.synergies, statuses: p.statuses,
@@ -151,7 +155,7 @@ export function resolvePending(prev: MatchState, now = 0): MatchState {
   const a1 = s.pending.p1!, a2 = s.pending.p2!;
   const inp: RoundInput = {
     round: s.round, mode: s.mode, ruleset: s.ruleset, initiative, perMatchUses: s.perMatchUses, mutators: s.mutators,
-    sides: { p1: sideInput(s, 'p1', a1.slot, a1.energy), p2: sideInput(s, 'p2', a2.slot, a2.energy) },
+    sides: { p1: sideInput(s, 'p1', a1.slot, a1.energy, !!a1.fury), p2: sideInput(s, 'p2', a2.slot, a2.energy, !!a2.fury) },
     roll: (p, ctx) => drawInt(s, 10000, 'chance', ctx) < Math.round(p * 10000),
   };
   const lifeBefore = { p1: s.players.p1.life, p2: s.players.p2.life }, energyBefore = { p1: s.players.p1.energy, p2: s.players.p2.energy };
@@ -160,7 +164,7 @@ export function resolvePending(prev: MatchState, now = 0): MatchState {
   for (const [k, v] of Object.entries(out.uses)) s.perMatchUses[k] = (s.perMatchUses[k] ?? 0) + v;
   for (const side of ['p1', 'p2'] as Side[]) {
     const p = s.players[side];
-    p.energySpent += s.pending[side]!.energy;
+    p.energySpent += s.pending[side]!.energy + (s.pending[side]!.fury && s.mode.fury ? s.mode.fury.cost : 0);
     p.life = out.lifeAfter[side]; p.energy = out.energyAfter[side]; p.statuses = out.statusesAfter[side];
     // 19 mark used
     const f = p.hand[s.pending[side]!.slot]; f.used = true; f.usedRound = s.round;
@@ -169,7 +173,7 @@ export function resolvePending(prev: MatchState, now = 0): MatchState {
   s.players[out.winner].damageDealt += Math.min(out.damage, lifeBefore[other(out.winner)]);
   const rec: RoundRecord = {
     round: s.round, initiative, initiativeRoll: roll,
-    actions: { p1: { slot: a1.slot, energy: a1.energy, auto: a1.auto, actionId: a1.actionId }, p2: { slot: a2.slot, energy: a2.energy, auto: a2.auto, actionId: a2.actionId } },
+    actions: { p1: { slot: a1.slot, energy: a1.energy, auto: a1.auto, actionId: a1.actionId, ...(a1.fury ? { fury: true } : {}) }, p2: { slot: a2.slot, energy: a2.energy, auto: a2.auto, actionId: a2.actionId, ...(a2.fury ? { fury: true } : {}) } },
     calc: out.calc, winner: out.winner, tieBreak: out.tieBreak, damage: out.damage,
     lifeBefore, lifeAfter: out.lifeAfter, energyBefore, energyAfter: out.energyAfter,
     modifiers: out.modifiers, rolls: s.rngLog.slice(startCounter), koAfterDamage: out.koAfterDamage, koAfterEffects: out.koAfterEffects,

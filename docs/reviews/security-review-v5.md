@@ -141,3 +141,12 @@ Nenhum achado Crítico ou Alto.
 - O cliente só revela o que já está salvo; a animação não decide nada. O marcador "baú visto" fica no navegador e não tem valor.
 - Teto: no máximo 1 rara; épica/lendária/mítica impossíveis (`BAD_INPUT` se a tabela for mal configurada).
 - Risco aceito (já existente): contas múltiplas permitem "farmar" baús em busca de rara. Valor baixo (rara ≈ preço de referência de mercado modesto) e taxas/limites de mercado já se aplicam. Sem achados críticos ou altos.
+
+---
+
+## Adendo UR-2 (2026-12-09): Fúria
+
+- Entrada nova `fury` na ação: o servidor aceita só booleano, recusa se o modo não tiver Fúria e soma o custo à energia antes de checar saldo e reserva. Não há caminho para gastar mais energia que a disponível.
+- Informação oculta: a escolha de Fúria fica em `pending` e só sai em `myPending` para o próprio jogador; o teste `opponent Fury stays hidden until the reveal` cobre isso.
+- Idempotência: repetir o mesmo `actionId` com Fúria diferente é recusado (`DUPLICATE_ACTION`).
+- Não toca em moedas ou itens. Sem achados críticos ou altos.

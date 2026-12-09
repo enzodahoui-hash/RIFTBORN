@@ -52,15 +52,16 @@ function weights(p: Personality): Weights {
   return w;
 }
 
-export interface Choice { slot: number; energy: number }
+export interface Choice { slot: number; energy: number; fury?: boolean }
 export interface Scored extends Choice { value: number }
 
 const strength = (f: Fighter) => f.basePower * 2 + f.baseDamage * 1.5 + f.abilities.length * 1.5;
 
-function sideInputFromView(v: PlayerView, side: Side, slot: number, invested: number): SideInput {
+function sideInputFromView(v: PlayerView, side: Side, slot: number, invested: number, fury = false): SideInput {
   const p = v.players[side];
+  const fc = fury && v.mode.fury ? v.mode.fury.cost : 0;
   const last = v.rounds[v.rounds.length - 1];
-  return { fighter: p.hand[slot], invested, energyLeft: p.energy - invested, life: p.life, hand: p.hand, deck: p.hand,
+  return { fighter: p.hand[slot], invested, fury: fc > 0, energyLeft: p.energy - invested - fc, life: p.life, hand: p.hand, deck: p.hand,
     usedChars: p.hand.filter(f => f.used).map(f => f.characterId), prevResult: last ? (last.winner === side ? 'win' : 'lose') : undefined,
     origins: p.origins, synergies: p.synergies, statuses: p.statuses };
 }
@@ -70,7 +71,7 @@ export function evaluatePair(v: PlayerView, ruleset: Ruleset, mine: Choice, thei
   const me = v.me, op = other(me);
   const base = (initiative: Side, chanceOk: boolean): RoundOutcome => resolveRound({
     round: v.round, mode: v.mode, ruleset, initiative, perMatchUses: v.perMatchUses ?? {}, mutators: v.mutators,
-    sides: { [me]: sideInputFromView(v, me, mine.slot, mine.energy), [op]: sideInputFromView(v, op, theirs.slot, theirs.energy) } as RoundInput['sides'],
+    sides: { [me]: sideInputFromView(v, me, mine.slot, mine.energy, !!mine.fury), [op]: sideInputFromView(v, op, theirs.slot, theirs.energy, !!theirs.fury) } as RoundInput['sides'],
     roll: () => chanceOk,
   });
   const hasChance = [v.players[me].hand[mine.slot], v.players[op].hand[theirs.slot]].some(f => f.abilities.some(a => a.chance !== undefined));
@@ -116,6 +117,12 @@ function options(v: PlayerView, side: Side, compress: boolean): Choice[] {
   if (compress && energies.length > 7) energies = [...new Set([1, 2, 3, 4, 6, Math.round((b.max + 4) / 2), b.max].filter(e => e >= b.min && e <= b.max))];
   const out: Choice[] = [];
   for (const f of p.hand) if (!f.used) for (const e of energies) out.push({ slot: f.slot, energy: e });
+  // Fury variants (UR-2): only on a compressed energy set, to keep the payoff matrix small
+  const fc = v.mode.fury?.cost;
+  if (fc) {
+    const fe = [...new Set([1, 2, 3, 5, b.max - fc].filter(e => e >= b.min && e + fc <= b.max))];
+    for (const f of p.hand) if (!f.used) for (const e of fe) out.push({ slot: f.slot, energy: e, fury: true });
+  }
   return out;
 }
 
@@ -167,7 +174,7 @@ export function decide(v: PlayerView, ruleset: Ruleset, prof: NpcProfile): Choic
   }
   const tot = myCount.reduce((x, y) => x + y, 0);
   let r = rs.next() * tot;
-  for (let i = 0; i < myOpts.length; i++) { r -= myCount[i]; if (r <= 0) return { slot: myOpts[i].slot, energy: myOpts[i].energy }; }
+  for (let i = 0; i < myOpts.length; i++) { r -= myCount[i]; if (r <= 0) return { slot: myOpts[i].slot, energy: myOpts[i].energy, ...(myOpts[i].fury ? { fury: true } : {}) }; }
   return myOpts[0];
 }
 

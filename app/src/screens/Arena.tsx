@@ -145,6 +145,7 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
   const [now, setNow] = useState(Date.now());
   const [sel, setSel] = useState<number | null>(null);
   const [energy, setEnergy] = useState(1);
+  const [fury, setFury] = useState(false);
   const [presenting, setPresenting] = useState<RoundRecord | null>(null);
   const [disp, setDisp] = useState<Disp | null>(null);
   const [stage, setStage] = useState<Stage>({ theirsDown: true, mineDown: false, anim: { p1: 'idle', p2: 'idle' } });
@@ -184,11 +185,11 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
   }, []);
   // energy default per round: spread evenly, inside bounds
   useEffect(() => {
-    if (v.status !== 'selecting') return;
-    setSel(null);
+    if (v.status !== 'selecting' && v.status !== 'waiting') return;
+    setSel(null); setFury(false);
     const remaining = v.mode.rounds - v.round + 1;
     setEnergy(Math.max(v.bounds.min, Math.min(v.bounds.max, Math.round(v.players[me].energy / remaining))));
-  }, [v.round, v.status === 'selecting']);
+  }, [v.round, v.status === 'selecting' || v.status === 'waiting']);
 
   const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, skip.current ? 0 : ms * (reduced ? 0.55 : 1)));
   const center = (el: HTMLElement | null) => {
@@ -210,7 +211,8 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
     skip.current = false;
     setPresenting(rec);
     const mine = vv.players[me].hand[rec.actions[me].slot], theirs = vv.players[opp].hand[rec.actions[opp].slot];
-    const L = { ...rec.lifeBefore }, E = { p1: rec.energyBefore.p1 - rec.actions.p1.energy, p2: rec.energyBefore.p2 - rec.actions.p2.energy };
+    const fc = (sd: Side) => (rec.actions[sd].fury && vv.mode.fury ? vv.mode.fury.cost : 0);
+    const L = { ...rec.lifeBefore }, E = { p1: rec.energyBefore.p1 - rec.actions.p1.energy - fc('p1'), p2: rec.energyBefore.p2 - rec.actions.p2.energy - fc('p2') };
     setDisp({ p1: { life: L.p1, energy: rec.energyBefore.p1 }, p2: { life: L.p2, energy: rec.energyBefore.p2 } });
     setStage({ mine, theirs, theirsDown: true, mineDown: false, anim: { p1: 'idle', p2: 'enter' } });
     await sleep(500);
@@ -218,6 +220,7 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
     setDisp({ p1: { life: L.p1, energy: E.p1 }, p2: { life: L.p2, energy: E.p2 } });
     audio.sfx('energy'); setStage(s => ({ ...s, anim: { p1: 'charge', p2: 'charge' } }));
     float(me, `⚡ ${rec.actions[me].energy}`, 'energy'); float(opp, `⚡ ${rec.actions[opp].energy}`, 'energy');
+    for (const sd of [me, opp]) if (rec.actions[sd].fury) { float(sd, 'FÚRIA!', 'dmg'); audio.sfx('fury'); }
     await sleep(600);
     audio.sfx('whoosh'); setStage(s => ({ ...s, anim: { p1: 'flip', p2: 'flip' } })); await sleep(260);
     setStage(s => ({ ...s, theirsDown: false })); audio.sfx(`reveal-${Math.min(6, Math.max(1, Math.round((rec.calc.p1.attack + rec.calc.p2.attack) / 40)))}` as 'reveal-1');
@@ -306,9 +309,13 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
   const selecting = v.status === 'selecting' || v.status === 'waiting';
   const locked = !!v.myPending;
   const selF = sel !== null ? P.hand[sel] : null;
+  const results = (sd: Side): Record<number, 'win' | 'lose'> => Object.fromEntries(v.rounds.map(rr => [rr.actions[sd].slot, rr.winner === sd ? 'win' : 'lose']));
   const confirm = async () => {
     if (sel === null) { toast('Escolha uma carta.'); return; }
-    const err = await host.submit(sel, energy);
+    const useFury = fury && !!v.mode.fury && v.bounds.max - v.mode.fury.cost >= v.bounds.min;
+    const fc = useFury ? v.mode.fury!.cost : 0;
+    const bet = Math.max(v.bounds.min, Math.min(energy, v.bounds.max - fc));
+    const err = await host.submit(sel, bet, useFury);
     if (err) toast(`Ação recusada pelo servidor: ${err}`); else audio.sfx('select');
   };
   const forfeit = async () => { if (confirmDialog('Abandonar a partida? Quem abandona não recebe recompensa e perde a partida.')) await host.forfeit(); };
@@ -329,10 +336,10 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
 
       <div class="b-body">
         {/* opponent hand (public) */}
-        <HandRow hand={O.hand} side="opp" origins={O.origins} onInspect={setInspect} />
+        <HandRow hand={O.hand} side="opp" origins={O.origins} results={results(opp)} onInspect={setInspect} />
 
         {/* center clash */}
-        <div ref={arena} class="b-arena">
+        <div ref={arena} class={`b-arena ${presenting || v.status === 'intro' || showResult || (selecting && !locked && selF) ? 'is-open' : ''}`}>
           <div class="b-arena__bg">{(() => { const bg = arenaBg(v.mode.id); return bg && <img class="b-arena__backdrop" src={bg.src} width={bg.width} height={bg.height} alt="" aria-hidden="true" decoding="async" />; })()}</div>
           <div ref={slot.p1} class="b-slot b-slot--me" data-anim={stage.anim.p1}>
             {presenting && stage.mine ? <Card view={fighterView(stage.mine)} variant="arena" interactive={false} /> : selF ? <Card view={fighterView(selF)} variant="arena" interactive={false} selected /> : <div class="b-slot__empty">{selecting ? 'Escolha uma carta' : ''}</div>}
@@ -345,31 +352,19 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
           </div>
           {floaters.map(f => <span key={f.id} class={`floater floater--${f.kind} b-floater--${f.side === me ? 'me' : 'opp'}`}>{f.text}</span>)}
           {banner && <div class={`b-banner b-banner--${banner.tone ?? ''} ${banner.side ? `b-banner--${banner.side === me ? 'me' : 'opp'}` : ''}`}><span>{banner.text}</span></div>}
-          {finisher && <div class="b-finisher" style={`--c:${finisher.color}`}><span class="eyebrow">{finisher.origin}</span><b>Nocaute</b></div>}
+          {finisher && <div class="b-finisher" style={`--c:${finisher.color}`}><span class="eyebrow">{finisher.origin}</span><b>K.O.</b></div>}
           {flash && <div class="cstage__flash" style={`background:${flash}`} />}
           <ParticleCanvas ref={part} kind={null} rate={0} max={420} class="cstage__particles" />
           {presenting && !showResult && <button class="b-skip btn btn--ghost btn--sm" onClick={() => { skip.current = true; }}>Pular animação</button>}
+          {selecting && !locked && selF && !presenting && <BetPanel f={selF} v={v} energy={energy} fury={fury} setEnergy={setEnergy} setFury={setFury} onCancel={() => setSel(null)} onConfirm={confirm} />}
           {v.status === 'intro' && <Intro v={v} onStart={() => { audio.sfx('click'); host.startRound(Date.now()); }} />}
         </div>
 
         {/* my hand + controls */}
-        <HandRow hand={P.hand} side="me" origins={P.origins} selected={locked ? v.myPending!.slot : sel} disabled={!selecting || locked} onPick={i => { setSel(i); audio.sfx('select'); }} onInspect={setInspect} />
+        <HandRow hand={P.hand} side="me" origins={P.origins} results={results(me)} selected={locked ? v.myPending!.slot : sel} disabled={!selecting || locked} onPick={i => { setSel(i); audio.sfx('select'); }} onInspect={setInspect} />
         <div class="b-controls panel panel--glass">
-          {selecting && !locked && <>
-            <div class="b-energy">
-              <span class="label">Energia investida</span>
-              <div class="row">
-                <button class="iconbtn" aria-label="Menos energia" disabled={energy <= v.bounds.min} onClick={() => { setEnergy(e => Math.max(v.bounds.min, e - 1)); audio.sfx('energy'); }}><Icon name="minus" /></button>
-                <input type="range" class="b-range" min={v.bounds.min} max={v.bounds.max} step={1} value={energy} aria-label="Energia" onInput={e => setEnergy(Number((e.target as HTMLInputElement).value))} />
-                <button class="iconbtn" aria-label="Mais energia" disabled={energy >= v.bounds.max} onClick={() => { setEnergy(e => Math.min(v.bounds.max, e + 1)); audio.sfx('energy'); }}><Icon name="plus" /></button>
-                <b class="display b-energy__v">{energy}</b>
-              </div>
-              <span class="small muted">Mín. {v.bounds.min} · máx. {v.bounds.max} nesta rodada · reserva obrigatória {v.bounds.reserve} (1 por rodada restante)</span>
-            </div>
-            <div class="b-preview small">{selF ? <>Ataque base: <b class="num">{selF.basePower} × ({energy}+1) = {selF.basePower * (energy + 1)}</b><span class="muted"> · prévia sem habilidades/bônus</span></> : <span class="muted">Selecione uma carta da sua mão.</span>}</div>
-            <Btn class="btn--cta" size="lg" icon="check" disabled={sel === null} onClick={confirm}>Confirmar</Btn>
-          </>}
-          {selecting && locked && <div class="b-wait"><Icon name="lock" size={18} /> Escolha travada: {charName(P.hand[v.myPending!.slot].characterId)} com {v.myPending!.energy} de energia. {O.confirmed ? 'Revelando…' : 'Aguardando o oponente.'}</div>}
+          {selecting && !locked && !selF && <div class="b-wait"><Icon name="battle" size={18} /> Escolha uma das suas cartas para apostar energia.</div>}
+          {selecting && locked && <div class="b-wait"><Icon name="lock" size={18} /> Aposta travada: {charName(P.hand[v.myPending!.slot].characterId)} com {v.myPending!.energy} de energia{v.myPending!.fury ? ' + Fúria' : ''}. {O.confirmed ? 'Revelando…' : 'Aguardando o oponente.'}</div>}
           {!selecting && !showResult && v.status !== 'intro' && <div class="b-wait muted">Resolvendo a rodada…</div>}
           <button class="btn btn--ghost btn--sm" onClick={() => setHistOpen(o => !o)} aria-expanded={histOpen}><Icon name="scroll" size={16} />Histórico ({v.rounds.length})</button>
           {!v.result && <button class="btn btn--ghost btn--sm" onClick={forfeit}><Icon name="close" size={16} />Abandonar</button>}
@@ -396,7 +391,7 @@ function PlayerHud({ p, side, life, energy, max, maxE, status }: { p: PlayerPubl
   );
 }
 
-function HandRow({ hand, side, origins, selected, disabled, onPick, onInspect }: { hand: Fighter[]; side: 'me' | 'opp'; origins: OriginStatus[]; selected?: number | null; disabled?: boolean; onPick?: (i: number) => void; onInspect: (f: Fighter) => void }) {
+function HandRow({ hand, side, origins, results = {}, selected, disabled, onPick, onInspect }: { hand: Fighter[]; side: 'me' | 'opp'; origins: OriginStatus[]; results?: Record<number, 'win' | 'lose'>; selected?: number | null; disabled?: boolean; onPick?: (i: number) => void; onInspect: (f: Fighter) => void }) {
   return (
     <div class={`b-hand b-hand--${side}`}>
       <div class="b-origins" aria-label={side === 'me' ? 'Seus bônus de origem' : 'Bônus de origem do oponente'}>
@@ -408,15 +403,56 @@ function HandRow({ hand, side, origins, selected, disabled, onPick, onInspect }:
           const view = fighterView(f);
           const can = side === 'me' && !disabled && !f.used;
           return (
-            <div key={f.unitId} class={`b-card ${f.used ? 'is-used' : ''} ${selected === i ? 'is-sel' : ''}`}>
+            <div key={f.unitId} class={`b-card ${f.used ? 'is-used' : ''} ${results[i] ? `is-${results[i]}` : ''} ${selected === i ? 'is-sel' : ''}`}>
               <button class="b-card__btn" disabled={!can} aria-pressed={selected === i} aria-label={`${view.name}: poder ${f.basePower}, dano ${f.baseDamage}${f.used ? ', já usada' : ''}`} onClick={() => can && onPick?.(i)}>
-                <Card view={view} variant="deck" interactive={false} dimmed={f.used} />
+                <Card view={view} variant="compact" interactive={false} dimmed={f.used && results[i] !== 'win'} />
               </button>
-              {f.used && <span class="b-card__used">Usada R{f.usedRound}</span>}
+              {f.used && <span class={`b-card__used ${results[i] === 'win' ? 'is-win' : ''}`}>{results[i] === 'win' ? 'Venceu' : results[i] === 'lose' ? 'Perdeu' : 'Usada'} · R{f.usedRound}</span>}
               <button class="b-card__info iconbtn" aria-label={`Detalhes de ${view.name}`} onClick={() => onInspect(f)}><Icon name="info" size={14} /></button>
             </div>
           );
         })}
+      </div>
+    </div>
+  );
+}
+
+function BetPanel({ f, v, energy, fury, setEnergy, setFury, onCancel, onConfirm }: { f: Fighter; v: PlayerView; energy: number; fury: boolean; setEnergy: (n: number) => void; setFury: (b: boolean) => void; onCancel: () => void; onConfirm: () => void }) {
+  const fc = v.mode.fury?.cost ?? 0, fd = v.mode.fury?.damage ?? 0;
+  const max = Math.max(v.bounds.min, v.bounds.max - (fury ? fc : 0));
+  const furyOk = !!v.mode.fury && v.bounds.max - fc >= v.bounds.min;
+  if (fury && !furyOk) fury = false;
+  const e = Math.min(energy, max);
+  const set = (n: number) => { setEnergy(Math.max(v.bounds.min, Math.min(max, n))); audio.sfx('energy'); };
+  const left = v.players.p1.energy - e - (fury ? fc : 0);
+  const view = fighterView(f);
+  return (
+    <div class="b-bet" role="dialog" aria-label={`Aposta com ${view.name}`}>
+      <div class="b-bet__card"><Card view={view} variant="arena" interactive={false} selected /></div>
+      <div class="b-bet__panel">
+        <b class="display b-bet__name">{view.name}</b>
+        <div class="b-bet__stats"><span>Poder <b class="num">{f.basePower}</b></span><span>Dano <b class="num">{f.baseDamage}{fury ? <em> +{fd}</em> : null}</b></span></div>
+        <span class="label">Energia apostada</span>
+        <div class="b-bet__row">
+          <button class="b-bet__mm" onClick={() => set(v.bounds.min)} aria-label="Energia mínima">MIN</button>
+          <button class="iconbtn" aria-label="Menos energia" disabled={e <= v.bounds.min} onClick={() => set(e - 1)}><Icon name="minus" /></button>
+          <b class="display b-bet__val num" aria-live="polite">{e}</b>
+          <button class="iconbtn" aria-label="Mais energia" disabled={e >= max} onClick={() => set(e + 1)}><Icon name="plus" /></button>
+          <button class="b-bet__mm" onClick={() => set(max)} aria-label="Energia máxima">MAX</button>
+        </div>
+        {v.mode.fury && <label class={`b-bet__fury ${fury ? 'is-on' : ''} ${furyOk ? '' : 'is-off'}`}>
+          <input type="checkbox" checked={fury && furyOk} disabled={!furyOk} onChange={(ev) => { const on = (ev.target as HTMLInputElement).checked; setFury(on); if (on) setEnergy(Math.min(e, Math.max(v.bounds.min, v.bounds.max - fc))); audio.sfx(on ? 'fury' : 'deselect'); }} />
+          <Icon name="fury" size={18} /><span><b>Fúria</b> +{fd} de dano se vencer · custa {fc} de energia{furyOk ? '' : ' (sem energia suficiente)'}</span>
+        </label>}
+        <div class="b-bet__calc">
+          <span>Ataque <b class="num">{f.basePower} × ({e}+1) = {f.basePower * (e + 1)}</b></span>
+          <span>Dano se vencer <b class="num">{f.baseDamage + (fury ? fd : 0)}</b></span>
+          <span class="muted">Sobra {left} de energia · reserva {v.bounds.reserve} · prévia sem habilidades e bônus</span>
+        </div>
+        <div class="b-bet__actions">
+          <Btn variant="ghost" onClick={onCancel}>Trocar carta</Btn>
+          <Btn class="btn--cta" size="lg" icon="check" onClick={onConfirm}>Confirmar</Btn>
+        </div>
       </div>
     </div>
   );

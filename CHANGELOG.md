@@ -3,6 +3,12 @@
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
 
+
+## [Não publicado] UR-2 Fúria + UR-3 nova tela de batalha
+- **Fúria ligada em todos os modos** (decisão do usuário, 2026-12-09): paga +3 de energia, que não conta no ataque, para causar +2 de dano se a carta vencer. Números PROVISÓRIOS em `src/combat/modes.ts`. Validada pelo servidor (reserva de energia, `NO_FURY`, `BAD_FURY`, replay com bandeira diferente recusado) e oculta do oponente até a revelação. O NPC também usa Fúria (≈12% das rodadas em 100 partidas NPC×NPC, semente 1–100; só checagem de sanidade, sem afirmação de balanceamento).
+- **Nova tela de batalha em formato de duelo**: 4 cartas grandes de cada lado; as já jogadas ficam marcadas com Venceu/Perdeu; ao escolher uma carta abre o painel de aposta (−/+, MIN/MAX, Fúria, ataque = poder × (energia+1), dano se vencer, energia que sobra). O confronto e o K.O. abrem por cima do tabuleiro. Visual próprio do RIFTBORN; só a mecânica é inspirada em jogos do gênero.
+- Correção: a carta escolhida na rodada anterior podia continuar aberta quando o oponente confirmava antes.
+- Testes: combate 92/92 (7 novos de Fúria), servidor 31/31, economia 58/58, meta 27/27, alpha E2E 16/16, telas 80 combinações sem erro (25 alvos de toque pequenos, eram 20).
 ## [Não publicado] UR-1 — Baú inicial
 - Conta nova recebe um **baú inicial de 8 cartas** sorteado no servidor (antes: 10 personagens fixos). Por carta: comum 65%, incomum 30%, rara 5%; no máximo 1 rara por baú; personagens distintos, só do elenco lançado. As 8 formam o deck inicial (≤25★).
 - Tela de boas-vindas virou a abertura do baú (revelação carta a carta, destaque para incomum/rara, probabilidades publicadas). O resultado é decidido e salvo pelo servidor antes da animação.

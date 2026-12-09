@@ -46,7 +46,7 @@ export function npcEntry(r: Ruleset, mode: ModeConfig, seed: number, name = 'NPC
 export function npcSubmit(s: MatchState, side: Side, r: Ruleset, prof: NpcProfile, now: number): MatchState {
   if (s.pending[side] || (s.status !== 'selecting' && s.status !== 'waiting')) return s;
   const c = decide(viewFor(s, side), r, prof);
-  const res = submitAction(s, { matchId: s.matchId, round: s.round, side, actionId: `npc:${s.matchId}:${s.round}:${side}`, slot: c.slot, energy: c.energy, rulesetId: s.rulesetId }, now);
+  const res = submitAction(s, { matchId: s.matchId, round: s.round, side, actionId: `npc:${s.matchId}:${s.round}:${side}`, slot: c.slot, energy: c.energy, ...(c.fury ? { fury: true } : {}), rulesetId: s.rulesetId }, now);
   if (res.error) throw new Error(`NPC produced an invalid action: ${res.error}`);
   return res.state;
 }

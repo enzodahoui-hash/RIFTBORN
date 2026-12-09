@@ -76,10 +76,13 @@ async function playToEnd(page, { onRound, timeoutMs = 240000 } = {}) {
     const intro = page.getByRole('button', { name: 'Começar' });
     if (await intro.isVisible().catch(() => false)) { await intro.click().catch(() => {}); await sleep(300); continue; }
     const confirm = page.getByRole('button', { name: 'Confirmar', exact: true });
+    const pick = page.locator('.b-hand--me .b-card__btn:not([disabled])').first();
+    // UR-3: the bet panel (with "Confirmar") only opens after a card is picked
+    if (!(await confirm.isVisible().catch(() => false)) && await pick.count() && await pick.isVisible().catch(() => false)) { await pick.click({ timeout: 3000 }).catch(() => {}); await sleep(250); }
     if (await confirm.isVisible().catch(() => false)) {
-      const card = page.locator('.b-hand--me .b-card__btn:not([disabled])').first();
+      const card = pick;
       if (await card.count()) {
-        await card.click({ timeout: 5000 }).catch(() => {}); if (!(await confirm.click({ timeout: 5000 }).then(() => true, () => false))) { await sleep(300); continue; } rounds++;
+        if (!(await confirm.click({ timeout: 5000 }).then(() => true, () => false))) { await sleep(300); continue; } rounds++;
         if (onRound) await onRound(rounds);
         await sleep(400); continue;
       }

@@ -146,3 +146,45 @@
 
 /* V5-7: public boss rule */
 .b-boss { margin: 6px auto 0; max-width: 760px; padding: 6px 12px; border: 1px solid color-mix(in oklab, var(--brass-3) 60%, transparent); border-radius: 10px; background: color-mix(in oklab, var(--ink-2) 85%, #400); text-align: center; }
+
+/* ===================================================================== UR-3 duel layout (own RIFTBORN look; duel mechanics only) */
+.battle .b-hand__cards { max-width: 760px; gap: 14px; }
+.battle .b-hand--opp .b-hand__cards { max-width: 560px; }
+.battle .b-card__btn { border-radius: 14px; }
+.battle .b-card.is-sel .b-card__btn { transform: translateY(-12px) scale(1.03); }
+.battle .b-card.is-win { filter: none; }
+.battle .b-card.is-win .b-card__btn { border-color: var(--brass-2); box-shadow: 0 0 16px rgba(241,199,104,.35); }
+.battle .b-card.is-lose { filter: grayscale(.9) brightness(.5); }
+.b-card__used { white-space: nowrap; letter-spacing: .06em; text-transform: uppercase; color: var(--vermilion); border-color: var(--vermilion) !important; }
+.b-card__used.is-win { color: var(--brass-1); border-color: var(--brass-2) !important; background: rgba(30,20,4,.92) !important; }
+.battle .b-arena { height: clamp(300px, 46vh, 470px); }
+.battle .b-hud .b-meter b { font-size: 1.7rem; }
+.battle .b-hud .b-round b { font-size: 1.9rem; letter-spacing: .04em; }
+
+.b-bet { position: absolute; inset: 0; z-index: 9; display: grid; grid-template-columns: auto minmax(0, 420px); gap: 22px; align-items: center; justify-content: center; padding: 16px; background: radial-gradient(ellipse at 40% 50%, rgba(36,20,64,.92), rgba(6,5,11,.94)); animation: fade-in .2s ease-out; }
+.b-bet__card { height: min(100%, 380px); aspect-ratio: 5 / 7; }
+.b-bet__card .card { height: 100%; }
+.b-bet__panel { display: grid; gap: 10px; }
+.b-bet__name { font-size: clamp(1.4rem, 2.6vw, 2rem); color: var(--brass-1); line-height: 1.05; }
+.b-bet__stats { display: flex; gap: 18px; font-size: 1.05rem; } .b-bet__stats b { font-family: var(--font-display); font-size: 1.5rem; margin-left: 4px; } .b-bet__stats em { font-style: normal; color: var(--vermilion); font-size: 1.1rem; }
+.b-bet__row { display: flex; align-items: center; gap: 10px; }
+.b-bet__val { min-width: 2.2ch; text-align: center; font-size: 3rem; line-height: 1; color: var(--teal); }
+.b-bet__mm { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--brass-3); background: var(--ink-3); color: var(--brass-1); font-weight: 800; letter-spacing: .06em; cursor: pointer; }
+.b-bet__mm:hover { background: var(--ink-4); }
+.b-bet__fury { display: flex; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--ink-5); background: var(--ink-2); cursor: pointer; min-height: 44px; }
+.b-bet__fury input { width: 20px; height: 20px; accent-color: var(--vermilion); }
+.b-bet__fury svg { color: var(--vermilion); }
+.b-bet__fury.is-on { border-color: var(--vermilion); background: color-mix(in oklab, var(--vermilion) 18%, var(--ink-2)); box-shadow: 0 0 18px color-mix(in oklab, var(--vermilion) 45%, transparent); }
+.b-bet__fury.is-off { opacity: .5; cursor: not-allowed; }
+.b-bet__calc { display: grid; gap: 4px; padding: 10px 12px; border-radius: 12px; background: rgba(6,5,11,.6); border: 1px solid var(--ink-5); }
+.b-bet__calc b { font-family: var(--font-display); font-size: 1.25rem; color: var(--paper); }
+.b-bet__calc .muted { font-size: .82rem; }
+.b-bet__actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .b-bet { grid-template-columns: 1fr; align-content: start; overflow-y: auto; gap: 10px; }
+  .b-bet__card { height: 170px; justify-self: center; }
+  .battle .b-arena { height: auto; min-height: 340px; }
+}
+.b-result__title { font-size: clamp(2.6rem, 8vw, 4.4rem) !important; letter-spacing: .06em; }
+.b-result--win .b-result__title { color: var(--brass-1); text-shadow: 0 0 28px rgba(241,199,104,.55); }
+.b-result--loss .b-result__title { color: var(--vermilion); }

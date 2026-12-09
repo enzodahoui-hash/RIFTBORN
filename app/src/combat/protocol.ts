@@ -17,7 +17,7 @@ export interface PlayerPublic {
 export interface PlayerView {
   matchId: string; rulesetId: string; engineVersion: string; mode: ModeConfig; status: MatchStatus; round: number; deadline: number | null;
   me: Side; players: Record<Side, PlayerPublic>;
-  myPending: { slot: number; energy: number } | null;
+  myPending: { slot: number; energy: number; fury?: boolean } | null;
   bounds: { min: number; max: number; reserve: number };
   rounds: RoundRecord[];              // only resolved rounds (already revealed)
   result?: MatchResult;
@@ -41,7 +41,7 @@ export function viewFor(s: MatchState, me: Side): PlayerView {
   return {
     matchId: s.matchId, rulesetId: s.rulesetId, engineVersion: s.engineVersion, mode: s.mode, status: s.status, round: s.round, deadline: s.deadline, me,
     players: { [me]: pub(me), [other(me)]: pub(other(me)) } as Record<Side, PlayerPublic>,
-    myPending: mp ? { slot: mp.slot, energy: mp.energy } : null,
+    myPending: mp ? { slot: mp.slot, energy: mp.energy, ...(mp.fury ? { fury: true } : {}) } : null,
     bounds: energyBounds(s.players[me].energy, Math.max(1, s.round), s.mode.rounds),
     rounds: s.rounds, result: s.result,
     seed: over ? s.seed : undefined, rngLog: over ? s.rngLog : undefined,

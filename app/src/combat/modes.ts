@@ -3,13 +3,14 @@ import type { ModeConfig } from './types.ts';
 /**
  * Arenas / modes — configuration only. Names and extra limits are PROVISIONAL and editable here.
  * APPROVED by the brief (Etapa 02): 25-star main competitive limit; life 15; energy 15; 4 cards; 4 rounds;
- * 15 s decision; no Fury; no automatic energy recovery in competitive.
+ * 15 s decision; no automatic energy recovery in competitive.
+ * Fury ON in every mode (user decision 2026-12-09, UR-2): +3 energy for +2 damage — PROVISIONAL numbers.
  * No public online queues are implied by this list (brief §6): they are local/NPC modes until
  * population and matchmaking are evaluated.
  */
 const base: Omit<ModeConfig, 'id' | 'name' | 'starLimit' | 'kind' | 'av'> = {
   deckSize: 8, handSize: 4, rounds: 4, startLife: 15, startEnergy: 15, maxLife: 15, maxEnergy: 15,
-  decisionSeconds: 15, energyRegenPerRound: 0, arenaEffects: [], rewardsMultiplier: 1, provisional: true,
+  decisionSeconds: 15, energyRegenPerRound: 0, arenaEffects: [], fury: { cost: 3, damage: 2 }, rewardsMultiplier: 1, provisional: true,
 };
 
 export const MODES: Record<string, ModeConfig> = {

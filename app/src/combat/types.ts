@@ -143,6 +143,8 @@ export interface ModeConfig {
   /** false ⇒ legacy (prototype) characters are refused by deck validation. Default: allowed (transition). */
   allowLegacy?: boolean;
   arenaEffects: ArenaEffect[];
+  /** Fury: pay `cost` extra energy (not counted in attack) for +`damage` damage if the card wins. Absent ⇒ disabled. */
+  fury?: { cost: number; damage: number };
   rewardsMultiplier: number;             // demo
   av: { music: 'combat' | 'menu'; theme: string };
   provisional: boolean;
@@ -194,13 +196,13 @@ export interface Status { id: string; kind: 'poison' | 'regen'; amount: number; 
 
 /* ------------------------------------------------------------------ actions / rounds */
 
-export interface Action { matchId: string; round: number; side: Side; actionId: string; slot: number; energy: number; rulesetId: string; auto?: boolean }
-export interface PendingChoice { actionId: string; slot: number; energy: number; auto: boolean; at: number }
+export interface Action { matchId: string; round: number; side: Side; actionId: string; slot: number; energy: number; rulesetId: string; auto?: boolean; fury?: boolean }
+export interface PendingChoice { actionId: string; slot: number; energy: number; auto: boolean; at: number; fury?: boolean }
 
 export interface ModifierLog { stat: 'power' | 'attack' | 'attackPct' | 'damage' | 'damageTaken' | 'block' | 'protect' | 'life' | 'energy' | 'status'; side: Side; amount: number; source: AbilitySource; sourceId: string; sourceName: string; note?: string; cancelled?: string }
 
 export interface CardCalc {
-  side: Side; slot: number; characterId: string; energy: number;
+  side: Side; slot: number; characterId: string; energy: number; fury?: boolean;
   basePower: number; power: number; baseAttack: number; attack: number; damage: number;
   abilitiesBlocked: boolean; bonusBlocked: boolean;
 }
@@ -208,7 +210,7 @@ export interface CardCalc {
 export interface RoundRecord {
   round: number;
   initiative: Side; initiativeRoll: number;
-  actions: Record<Side, { slot: number; energy: number; auto: boolean; actionId: string }>;
+  actions: Record<Side, { slot: number; energy: number; auto: boolean; actionId: string; fury?: boolean }>;
   calc: Record<Side, CardCalc>;
   winner: Side; tieBreak: 'none' | 'basePower' | 'initiative';
   damage: number;                     // effective damage applied by the winner
@@ -254,4 +256,4 @@ export interface MatchState {
 
 export type EngineError =
   | 'WRONG_MATCH' | 'WRONG_ROUND' | 'WRONG_STATE' | 'ALREADY_CONFIRMED' | 'DUPLICATE_ACTION' | 'BAD_SLOT' | 'CARD_USED'
-  | 'BAD_ENERGY' | 'ENERGY_RESERVE' | 'ENERGY_ZERO' | 'NOT_INTEGER' | 'RULESET_MISMATCH' | 'MATCH_OVER' | 'TIMER_EXPIRED' | 'BAD_SIDE';
+  | 'BAD_ENERGY' | 'ENERGY_RESERVE' | 'ENERGY_ZERO' | 'NOT_INTEGER' | 'RULESET_MISMATCH' | 'MATCH_OVER' | 'TIMER_EXPIRED' | 'BAD_SIDE' | 'BAD_FURY' | 'NO_FURY';

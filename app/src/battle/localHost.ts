@@ -43,9 +43,9 @@ export class LocalMatchHost {
     if (this.#s.status !== before) { this.#npcAt = now + 900 + (hash32(this.#npc.seed, this.#s.round) % 2600); this.#emit('update'); }
   }
   /** Human action, sent through the same validation a server would apply. */
-  submit(slot: number, energy: number, now: number) {
+  submit(slot: number, energy: number, now: number, fury = false) {
     const s = this.#s;
-    const r = submitAction(s, { matchId: s.matchId, round: s.round, side: 'p1', actionId: `p1:${s.matchId}:${s.round}`, slot, energy, rulesetId: s.rulesetId }, now);
+    const r = submitAction(s, { matchId: s.matchId, round: s.round, side: 'p1', actionId: `p1:${s.matchId}:${s.round}`, slot, energy, ...(fury ? { fury: true } : {}), rulesetId: s.rulesetId }, now);
     if (r.error) return r.error;
     this.#s = r.state; this.#emit('update'); this.#maybeResolve(now);
     return null;

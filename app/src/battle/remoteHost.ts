@@ -79,9 +79,9 @@ export class RemoteMatchHost {
     this.#call('GET', '').finally(() => { this.#busy = false; });
   }
   /** Send my secret choice. Side and ruleset are decided by the server from the session. */
-  async submit(slot: number, energy: number): Promise<string | null> {
-    const actionId = `${this.#v.round}-${slot}-${energy}-${Math.random().toString(36).slice(2, 8)}`;
-    return this.#call('POST', '/action', { matchId: this.matchId, round: this.#v.round, actionId, slot, energy, rulesetId: this.#v.rulesetId });
+  async submit(slot: number, energy: number, fury = false): Promise<string | null> {
+    const actionId = `${this.#v.round}-${slot}-${energy}-${fury ? 'f' : 'n'}-${Math.random().toString(36).slice(2, 8)}`;
+    return this.#call('POST', '/action', { matchId: this.matchId, round: this.#v.round, actionId, slot, energy, ...(fury ? { fury: true } : {}), rulesetId: this.#v.rulesetId });
   }
   /** Intro or round presentation finished on this client. */
   startRound(_now?: number) { void this.#call('POST', '/ready'); }

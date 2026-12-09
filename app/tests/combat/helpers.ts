@@ -16,7 +16,7 @@ export const plain = (id: string, power: number, damage: number, abilities: Abil
 
 export function side(f: Fighter, invested: number, o: Partial<SideInput> = {}): SideInput {
   const hand = o.hand ?? [f];
-  return { fighter: f, invested, energyLeft: o.energyLeft ?? 15 - invested, life: o.life ?? 15, hand, deck: hand, usedChars: o.usedChars ?? [], prevResult: o.prevResult,
+  return { fighter: f, invested, ...(o.fury ? { fury: true } : {}), energyLeft: o.energyLeft ?? 15 - invested, life: o.life ?? 15, hand, deck: hand, usedChars: o.usedChars ?? [], prevResult: o.prevResult,
     origins: o.origins ?? computeOrigins(hand, R), synergies: o.synergies ?? [], statuses: o.statuses ?? [] };
 }
 export function input(p1: SideInput, p2: SideInput, o: Partial<RoundInput> = {}): RoundInput {
