@@ -11,6 +11,7 @@ Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = r
 - Coleção em 3 colunas: painel de progresso (personagens oficiais obtidos de 70), grade com filtros de raridade em pílulas e painel de detalhe com arte, estrelas, atributos, "Ver arte completa" e "Detalhes".
 - Arena: partida em tela imersiva (abas e barra inferior ocultas no celular), mão do jogador visível sem rolagem; no desktop largo, mão e controles lado a lado.
 - Cartas sem arte aprovada (30 de 70) passam a mostrar só assets aprovados da origem (fundo da arena + emblema) com o selo "ARTE OFICIAL PENDENTE", no lugar da cena vetorial fora do estilo. Lista em `docs/art/personagens-sem-arte.md`.
+- Arte do Tostex (enviada pelo usuário, gerada em IA) integrada: recorte 4:5 sem ampliação, original guardado em `docs/art/fontes-usuario/`, procedência em `app/src/art/userArt.ts`; teste de `public/` confere o sha256.
 - Correções de layout no celular (Decks, Passe, Expedições) para manter 0 estouro horizontal.
 
 ### V5-7 · Mecânicas dos chefes finais

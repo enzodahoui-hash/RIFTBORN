@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { RIFT_CANDIDATES, RIFT_NOT_IMPORTED } from '../../src/assets/riftborn.generated.ts';
+import { USER_ART } from '../../src/art/userArt.ts';
 
 const APP = new URL('../../', import.meta.url).pathname;
 const PUB = join(APP, 'public/art/riftborn');
@@ -46,7 +47,9 @@ test('identity validation: the 6 user-approved concepts are promoted; Taro (firs
 });
 
 test('public/ holds ONLY approved individual arts: no triagem, pranchas, referências or staging files', () => {
-  const allowed = new Set(RIFT_CANDIDATES.filter((c) => c.art?.served).flatMap((c) => { const b = c.art!.file.replace(/\.webp$/, ''); return [`${b}.webp`, `${b}-480.webp`, `${b}-960.webp`]; }));
+  const files0 = [...RIFT_CANDIDATES.filter((c) => c.art?.served).map((c) => c.art!.file), ...USER_ART.map((a) => a.file)];
+  const allowed = new Set(files0.flatMap((f) => { const b = f.replace(/\.webp$/, ''); return [`${b}.webp`, `${b}-480.webp`, `${b}-960.webp`]; }));
+  for (const a of USER_ART) assert.equal(createHash('sha256').update(readFileSync(join(PUB, a.file))).digest('hex'), a.sha256, `sha256 ${a.file}`);
   const files = walk(PUB).map((f) => f.slice(PUB.length + 1)).filter((f) => !f.startsWith('v2/') && !f.startsWith('v3/')); // V2/V3 assets: tests/riftborn/assets*.test.ts
   assert.deepEqual(files.filter((f) => !allowed.has(f)), []);
   assert.ok(!files.some((f) => /triagem|referencias/.test(f)));

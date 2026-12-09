@@ -1,0 +1,14 @@
+/**
+ * Full Art supplied directly by the user in chat (outside the RIFTBORN kits), one entry per character.
+ * Rules: file lives in public/art/riftborn/<origin>/<id>.webp (+ -480/-960, never upscaled);
+ * the untouched original is kept in docs/art/fontes-usuario/; sha256 is of the served crop.
+ * Origin must match the official ruleset (checked in rasterArt.ts) or the entry is ignored.
+ */
+export interface UserArt { id: string; origin: string; file: string; width: number; height: number; sha256: string; originalSha256: string; date: string; aiAssisted: boolean; notes: string }
+
+export const USER_ART: UserArt[] = [
+  { id: 'tostex', origin: 'ferrum', file: 'ferrum/tostex.webp', width: 959, height: 1199,
+    sha256: 'd70e79a7e1c0498ff5bcf057a9eaae9eb25c1ecb7ec34cfab1d367f9edb2e386', originalSha256: '7e6dee1fa18be0fe8e08799e78fe2293a83b5a313e9f40bc2baafbcf793dea2f',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief do lote 1; original 1312x1199, recorte central 4:5 sem ampliação.' },
+];

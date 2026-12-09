@@ -25,6 +25,7 @@ export interface RasterArt {
 import { RIFT_CANDIDATES } from '@/assets/riftborn.generated';
 import { riftArt, riftSrcSet } from '@/config/riftborn';
 import { RULESET } from '@/combat/content.ts';
+import { USER_ART } from './userArt';
 
 function fromKit(): Record<string, RasterArt> {
   const out: Record<string, RasterArt> = {};
@@ -36,6 +37,17 @@ function fromKit(): Record<string, RasterArt> {
       final: true,
       provenance: { author: 'Pacote RIFTBORN v1 (fornecido pelo usuário)', licence: 'a registrar pelo usuário', date: '2026-12-08', aiAssisted: false,
         notes: `Full Art ${c.art.status === 'individual_aprovada' ? 'aprovada' : 'validada (identidade conferida)'}; sha256 ${c.art.sha256.slice(0, 12)}…; autoria/uso de IA não informados pelo pacote.` },
+    };
+  }
+  const base = '/art/riftborn/';
+  for (const a of USER_ART) {
+    const def = RULESET.characters[a.id];
+    if (!def || def.status !== 'oficial' || def.origin !== a.origin || out[a.id]) continue;
+    const f = base + a.file.replace(/\.webp$/, '');
+    out[a.id] = {
+      full: { src: `${f}-960.webp`, srcSet: `${f}-480.webp 480w, ${f}-960.webp ${Math.min(960, a.width)}w`, focal: '50% 30%' },
+      final: true,
+      provenance: { author: 'Usuário (gerada em IA de imagem e revisada pelo usuário)', licence: 'a registrar pelo usuário', date: a.date, aiAssisted: a.aiAssisted, notes: `${a.notes} sha256 ${a.sha256.slice(0, 12)}…` },
     };
   }
   return out;
