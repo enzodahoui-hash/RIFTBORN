@@ -2,6 +2,23 @@
 
 Só entram aqui resultados realmente executados, com comando e data. Falhas são registradas como falhas.
 
+## 2026-12-09 — rodada completa após anti-snipe, backup e PWA
+
+| Verificação | Resultado |
+|---|---|
+| Typecheck cliente e servidor; build de produção | ok |
+| `test:server` (inclui backup/restauração) / `test:economy` (inclui teto do anti-snipe) | 21/21 · 57/57 |
+| `test:combat` / `test:meta` / `test:riftborn` | 76 · 23 · 17 |
+| `tests/alpha-e2e.mjs` (navegador + servidor reais, duas contas, PvP com recarga) | 16/16 |
+| `tests/meta.mjs` / `tests/riftborn.mjs` | 66/66 · 103/103 |
+| `tests/e2e.mjs` | 80 combinações; 0 erros de console; 0 overflow; 20 alvos de toque pequenos (conhecidos) |
+| PWA no build de produção (`vite preview`, Chromium) | service worker ativo e controlando a página; manifesto `standalone` com ícones 192/512/maskable; casca abre offline; sem servidor, o login mostra aviso e bloqueia o envio |
+| `npm run backup` / `restore` (linha de comando, banco de rascunho) | backup com integridade ok; restauração guardou o banco anterior |
+
+**Limitações:**
+- O PWA foi testado só em Chromium headless, sem o prompt real de instalação em Android/iOS.
+- Sem o servidor, o botão "Entrar" fica bloqueado, mas visualmente ainda parece ativo.
+
 ## 2026-12-09 — V5-4 (missões, passe, campanha no servidor)
 
 | Suíte | Resultado |
