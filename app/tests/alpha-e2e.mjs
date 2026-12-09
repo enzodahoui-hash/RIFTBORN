@@ -200,8 +200,11 @@ try {
   });
   await step('8. conta B (outra sessão) compra o anúncio', async () => {
     await register(B, 'e2e_beta', 'Casa Beta');
-    await B.goto(BASE + '/#/market'); await B.locator(`[data-listing="${ctx.listing}"]`).waitFor({ timeout: 15000 });
-    await B.locator(`[data-listing="${ctx.listing}"]`).getByRole('button', { name: 'Comprar…' }).click();
+    // V5 market showcase: filter to characters with offers, open the character, buy the listed copy
+    await B.goto(BASE + '/#/market'); await B.locator('.mk-tile').first().waitFor({ timeout: 15000 });
+    await B.getByLabel('Só com ofertas').check(); await B.locator('.mk-tile:not(.is-empty)').first().click();
+    await B.locator(`[data-listing="${ctx.listing}"]`).waitFor({ timeout: 15000 });
+    await B.locator(`[data-listing="${ctx.listing}"]`).getByRole('button', { name: 'Comprar', exact: true }).click();
     await B.getByRole('button', { name: 'Confirmar compra' }).click(); await sleep(1200);
     await B.screenshot({ path: `${SHOTS}/08-bought.png` });
     const sb = await state(B);

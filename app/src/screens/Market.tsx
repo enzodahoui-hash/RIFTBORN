@@ -10,7 +10,11 @@ import { characterScarcity } from '@/economy/scarcity.ts';
 import { ctx, ME, exec, newOpKey, myBalance, playerName, econ as econState, refresh } from '@/econ-client/host';
 import { useEcon } from '@/econ-client/useEcon';
 import { UnitCard, IvBadge, Locks } from '@/econ-client/ui';
-import { summarizeUnit, RARITY_PT, charOfEcon, finishName, cosmeticLabel, fmt, skinName } from '@/econ-client/view';
+import { summarizeUnit, RARITY_PT, charOfEcon, finishName, cosmeticLabel, fmt, skinName, originName } from '@/econ-client/view';
+import { RASTER_ART } from '@/art/rasterArt';
+import { pendingArt } from '@/art/CharacterArt';
+import { RARITIES } from '@/config/universe';
+import { originEmblem } from '@/config/assetCatalog';
 
 type Tab = 'comprar' | 'leiloes' | 'ordens' | 'vender' | 'trocas' | 'historico';
 const TABS: [Tab, string][] = [['comprar', 'Comprar'], ['leiloes', 'Leilões'], ['ordens', 'Ordens de compra'], ['vender', 'Vender'], ['trocas', 'Trocas'], ['historico', 'Histórico e preços']];
@@ -84,7 +88,108 @@ function UnitCells({ u }: { u: Unit }) {
   </>;
 }
 
+/* ------------------------------------------------- showcase (character-first market)
+ * Default "Comprar" view: every launched character as a tile with its lowest price and number of offers; clicking one
+ * opens that character's offers, cheapest first. Mechanics inspired by classic CCG markets; layout and art are ours. */
+type ShowSort = 'preco' | 'ofertas' | 'raridade' | 'nome';
+const RANK: Record<CompRarity, number> = { comum: 1, incomum: 2, raro: 3, epico: 4, lendario: 5, mitico: 6 };
 function BuyTab() {
+  const [mode, setMode] = useState<'vitrine' | 'lista'>('vitrine');
+  return (<>
+    <div class="tabs mk-mode" role="tablist" aria-label="Modo de busca">
+      <button role="tab" class="tab" aria-selected={mode === 'vitrine'} onClick={() => setMode('vitrine')}>Vitrine por personagem</button>
+      <button role="tab" class="tab" aria-selected={mode === 'lista'} onClick={() => setMode('lista')}>Busca avançada (IV, atributos)</button>
+    </div>
+    {mode === 'vitrine' ? <Showcase /> : <ListBuy />}
+  </>);
+}
+function Showcase() {
+  const s = useEcon();
+  const [q, setQ] = useState(''); const [origin, setOrigin] = useState(''); const [rar, setRar] = useState<CompRarity | ''>('');
+  const [only, setOnly] = useState(false); const [sort, setSort] = useState<ShowSort>('preco');
+  const [open, setOpen] = useState<string | null>(null);
+  const stats = useMemo(() => {
+    const m: Record<string, { n: number; min: number; mine: number }> = {};
+    for (const l of Object.values(s.listings)) {
+      if (l.status !== 'open' || l.seller === ME || l.item.type !== 'unit') continue;
+      const u = s.units[l.item.id]; if (!u) continue;
+      const e = (m[u.characterId] ??= { n: 0, min: Infinity, mine: 0 }); e.n++; e.min = Math.min(e.min, l.price);
+    }
+    for (const u of Object.values(s.units)) if (u.owner === ME && !u.destroyed) (m[u.characterId] ??= { n: 0, min: Infinity, mine: 0 }).mine++;
+    return m;
+  }, [s.listings, s.units]);
+  const origins = useMemo(() => [...new Set(released().map((c) => c.origin))], []);
+  const chars = released().filter((c) => (!q || c.name.toLowerCase().includes(q.toLowerCase())) && (!origin || c.origin === origin) && (!rar || c.rarity === rar) && (!only || (stats[c.id]?.n ?? 0) > 0))
+    .sort((a, b) => {
+      const A = stats[a.id], B = stats[b.id];
+      if (sort === 'nome') return a.name.localeCompare(b.name);
+      if (sort === 'raridade') return RANK[b.rarity] - RANK[a.rarity] || a.name.localeCompare(b.name);
+      if (sort === 'ofertas') return (B?.n ?? 0) - (A?.n ?? 0) || a.name.localeCompare(b.name);
+      return (A?.min ?? Infinity) - (B?.min ?? Infinity) || RANK[b.rarity] - RANK[a.rarity];
+    });
+  const total = Object.values(stats).reduce((a, x) => a + x.n, 0);
+  return (<>
+    <div class="mk-bar">
+      <input class="input mk-search" type="search" placeholder="Buscar personagem…" value={q} onInput={(e) => setQ((e.target as HTMLInputElement).value)} aria-label="Buscar personagem" />
+      <div class="mk-chips" role="group" aria-label="Origem">
+        <button class={`mk-chip ${origin === '' ? 'is-on' : ''}`} aria-pressed={origin === ''} onClick={() => setOrigin('')}>Todas</button>
+        {origins.map((o) => { const em = originEmblem(o); return <button key={o} class={`mk-chip ${origin === o ? 'is-on' : ''}`} aria-pressed={origin === o} onClick={() => setOrigin(origin === o ? '' : o)}>{em && <img src={em.src} alt="" />}{originName(o)}</button>; })}
+      </div>
+      <select class="select" value={rar} onChange={(e) => setRar((e.target as HTMLSelectElement).value as CompRarity | '')} aria-label="Raridade"><option value="">Todas as raridades</option>{COMP_RARITIES.map((r) => <option key={r} value={r}>{RARITY_PT[r]}</option>)}</select>
+      <select class="select" value={sort} onChange={(e) => setSort((e.target as HTMLSelectElement).value as ShowSort)} aria-label="Ordenar"><option value="preco">Menor preço</option><option value="ofertas">Mais ofertas</option><option value="raridade">Raridade</option><option value="nome">Nome</option></select>
+      <label class="mk-only"><input type="checkbox" checked={only} onChange={(e) => setOnly((e.target as HTMLInputElement).checked)} /> Só com ofertas</label>
+    </div>
+    <p class="small muted">{chars.length} personagens · {total} oferta(s) à venda agora</p>
+    <div class="mk-grid">
+      {chars.map((c) => {
+        const st = stats[c.id]; const r = RARITIES[c.rarity]; const art = RASTER_ART[c.id]?.full; const pend = !art ? pendingArt(c.origin) : null;
+        return (
+          <button key={c.id} type="button" class={`mk-tile ctile r-${c.rarity} ${st?.n ? '' : 'is-empty'}`} style={`--rar:${r.main};--rar-l:${r.light}`} onClick={() => { audio.sfx('nav'); setOpen(c.id); }}
+            aria-label={`${c.name}, ${RARITY_PT[c.rarity]}, ${st?.n ? `${st.n} ofertas a partir de ${st.min} créditos` : 'sem ofertas'}`}>
+            <span class="ctile__art">{art ? <img src={art.src} srcSet={art.srcSet} sizes="180px" alt="" loading="lazy" decoding="async" style={`object-position:${art.focal ?? '50% 20%'}`} /> : pend && <img src={pend.bg} alt="" loading="lazy" />}</span>
+            <span class="ctile__gem" aria-hidden="true" />
+            <span class="ctile__name">{c.name}</span>
+            <span class="mk-price">{st?.n ? <><small>a partir de</small><b class="num"><Icon name="coin" size={13} />{fmt(st.min)}</b></> : <small>sem ofertas</small>}</span>
+            {st?.n ? <span class="mk-count" title="Ofertas à venda">{st.n}</span> : null}
+            {st?.mine ? <span class="mk-mine" title="Unidades suas deste personagem">você tem {st.mine}</span> : null}
+          </button>
+        );
+      })}
+    </div>
+    {open && <CharacterMarket id={open} onClose={() => setOpen(null)} />}
+  </>);
+}
+function CharacterMarket({ id, onClose }: { id: string; onClose: () => void }) {
+  const s = useEcon(); const c = charOfEcon(id); const art = RASTER_ART[id]?.full;
+  const [sel, setSel] = useState<Listing | null>(null);
+  const offers = Object.values(s.listings).filter((l) => l.status === 'open' && l.seller !== ME && l.item.type === 'unit' && s.units[l.item.id]?.characterId === id).sort((a, b) => a.price - b.price);
+  const mine = Object.values(s.units).filter((u) => u.owner === ME && !u.destroyed && u.characterId === id);
+  const auctions = Object.values(s.auctions).filter((a) => a.status === 'open' && a.item.type === 'unit' && s.units[a.item.id]?.characterId === id).length;
+  return (
+    <Modal title={`${c.name} no mercado`} onClose={onClose}>
+      <div class="mk-char">
+        <div class="mk-char__art" style={`--rar:${RARITIES[c.rarity].main}`}>{art ? <img src={art.src} alt="" /> : <span class="muted small">arte oficial pendente</span>}</div>
+        <div class="stack">
+          <p><span class={`rbadge r-${c.rarity}`}>{RARITY_PT[c.rarity]}</span> <span class="muted">{originName(c.origin)}</span></p>
+          <dl class="kv"><dt>Menor preço</dt><dd class="num">{offers.length ? fmt(offers[0].price) : '—'}</dd><dt>Ofertas</dt><dd class="num">{offers.length}</dd><dt>Leilões abertos</dt><dd class="num">{auctions}</dd><dt>Você tem</dt><dd class="num">{mine.length}</dd></dl>
+          {offers[0] && <RefBox item={offers[0].item} />}
+          {offers.length === 0 ? <p class="empty small">Ninguém está vendendo {c.name} agora. Crie uma ordem de compra para ser avisado quando aparecer.</p> : (
+            <div class="tbl-wrap"><table class="tbl tbl--market"><thead><tr><th>IV</th><th>F/I/T</th><th>Nível</th><th>Acabamento</th><th>Edição</th><th class="num">Preço</th><th /></tr></thead>
+              <tbody>{offers.map((l, i) => { const u = s.units[l.item.id]; const m = summarizeUnit(u); return (
+                <tr key={l.id} data-listing={l.id}><td><IvBadge pct={m.ivPct} perfect={m.perfect} zero={m.zero} /></td><td class="num">{u.iv.forca}/{u.iv.impacto}/{u.iv.tecnica}</td><td class="num">{m.level}</td><td>{m.finish}</td><td>{m.edition ?? '—'}</td>
+                  <td class="num"><b>{fmt(l.price)}</b>{i === 0 && <small class="mk-best"> mais barato</small>}</td><td><Btn size="sm" class={i === 0 ? 'btn--cta' : ''} onClick={() => setSel(l)}>Comprar</Btn></td></tr>); })}</tbody></table></div>)}
+          <div class="row">
+            {mine[0] && <Btn variant="ghost" onClick={() => { onClose(); location.hash = `#/market/vender/${mine[0].id}`; }}>Vender um meu</Btn>}
+            <span class="grow" /><Btn variant="ghost" onClick={onClose}>Fechar</Btn>
+          </div>
+        </div>
+      </div>
+      {sel && <BuyModal l={sel} onClose={() => setSel(null)} />}
+    </Modal>
+  );
+}
+
+function ListBuy() {
   const s = useEcon();
   const [f, setF] = useState<F>(F0);
   const [sort, setSort] = useState<'preco' | 'iv' | 'recente'>('preco');
