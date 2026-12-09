@@ -76,7 +76,7 @@ async function playToEnd(page, { onRound, timeoutMs = 240000 } = {}) {
     if (await confirm.isVisible().catch(() => false)) {
       const card = page.locator('.b-hand--me .b-card__btn:not([disabled])').first();
       if (await card.count()) {
-        await card.click(); await confirm.click(); rounds++;
+        await card.click({ timeout: 5000 }).catch(() => {}); if (!(await confirm.click({ timeout: 5000 }).then(() => true, () => false))) { await sleep(300); continue; } rounds++;
         if (onRound) await onRound(rounds);
         await sleep(400); continue;
       }

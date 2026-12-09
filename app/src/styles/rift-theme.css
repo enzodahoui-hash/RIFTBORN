@@ -274,3 +274,8 @@ h1, h2, h3, .display, .panel__title { overflow-wrap: anywhere; hyphens: auto; }
 .ctile__ph { background: rgba(8,4,16,.75); color: var(--rf-gold-1, #f6d27a); border: 1px solid rgba(246,210,122,.45); }
 .ctile__art .art-pending img, .rcoll__detail .art-pending img { position: static; width: 46%; height: auto; max-width: 140px; object-fit: contain; inset: auto; }
 .ctile__art .art-pending { padding-bottom: 22%; }
+
+/* Toasts: centred across the viewport and never squeezed into a column (seen beside the sidebar). */
+.shell > .toast-layer, .toast-layer { position: fixed; z-index: 120; left: 0; right: 0; transform: none; justify-items: center; padding-inline: 12px; }
+.shell > .caption-pill { position: fixed; }
+.toast { width: max-content; max-width: min(92vw, 460px); }
