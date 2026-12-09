@@ -94,3 +94,30 @@ Nenhum achado Crítico ou Alto.
 Nenhum achado Crítico ou Alto.
 
 **Testes:** `tests/server/clans.test.ts` (5: permissões e um clã por conta, chat, resgate paralelo, tomada de liderança, partida liquidada) e `tests/meta.mjs` (clã criado no servidor, sobrevive ao recarregar, missões bloqueadas sem progresso).
+
+---
+
+## Adendo V5-6 (2026-12-09): torneios no servidor
+
+**Escopo:** `app/src/meta/tournament.ts` (regras puras), `app/server/tournaments.ts` (único dono da tabela `tournaments`, migração 5), rotas `GET /api/tournaments`, `GET /api/tournaments/:id`, `POST /api/tournaments/:id/{join,leave,checkin}`, gancho na liquidação de partidas, `Matches.startTournamentGame`.
+
+**Nova fonte de valor:** prêmios 500/250/100 créditos (campeão, vice, semifinalistas), **provisórios**.
+
+**Controles:**
+- O servidor mantém sempre um torneio aberto de 8 e um de 16; jogadores não criam torneios. Um torneio ativo por conta.
+- O deck é validado na inscrição e de novo a cada partida; deck que deixou de ser válido (unidade vendida) perde o confronto.
+- Sementes: MMR do servidor; empates desfeitos pelo CSPRNG do servidor.
+- As partidas são PvP reais do runtime autoritativo (escolhas secretas até a revelação). Partidas de torneio dão XP, **não créditos** nem bônus de 1ª vitória, e não mexem no rating.
+- W.O. depois de 10 min sem check-in, conferido pelo relógio do servidor.
+- Prêmio com chave derivada `tourn:<torneio>:<lugar>:<conta>` (idempotente). Só para quem jogou ao menos uma partida (avançar só por W.O. não paga) e no máximo um prêmio por conta por semana ISO; o limite é conferido de novo imediatamente antes de cada pagamento.
+- A visão pública não expõe decks nem MMR dos outros jogadores.
+
+| ID | Severidade | Descrição | Situação |
+|---|---|---|---|
+| V5-19 | Média (aceito na Alpha) | **Torneio de contas alternativas.** 8 contas da mesma pessoa, com desistências combinadas, rendem até 950 créditos por semana | Limite semanal por conta e "jogou ao menos uma partida". Proposta: idade mínima de conta, exigir partidas com 2+ rodadas, detecção de contas ligadas. Decisão pendente |
+| V5-20 | Baixa | **Desistência precoce conta como partida jogada** para o requisito do prêmio | Aceito na Alpha; entra na proposta acima |
+| V5-21 | Baixa | **Inscrição que trava o torneio.** Quem se inscreve e some só sai por W.O. (10 min por rodada) | Aceito |
+
+Nenhum achado Crítico ou Alto.
+
+**Testes:** `tests/meta/tournament.test.ts` (4), `tests/server/tournaments.test.ts` (2: torneio completo de 8 com 2 partidas jogadas inteiras, prêmios exatos, idempotência e limite semanal; W.O. sem prêmio).

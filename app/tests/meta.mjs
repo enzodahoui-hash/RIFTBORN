@@ -44,9 +44,17 @@ async function run(label, ctxOpts) {
   check(L('ranking: escada de treino rotulada como local'), /local/i.test(await p.locator('.screen').innerText()));
   check(L('ranking: sem overflow horizontal'), !(await overflow()));
   await shot('ranking');
-  await p.getByRole('tab', { name: 'Torneio' }).click(); await p.waitForTimeout(200);
-  for (let guard = 0; guard < 10 && !(await p.getByTestId('champion').count()); guard++) { const btn = p.locator('.bracket__m button:not([disabled])').first(); if (!(await btn.count())) break; await btn.click(); await p.waitForTimeout(80); }
-  check(L('torneio: chave chega a um campeão'), await p.getByTestId('champion').isVisible());
+  await p.getByRole('tab', { name: 'Torneios' }).click();
+  await p.getByTestId('tournament-view').waitFor({ timeout: 10000 }).catch(() => {});
+  check(L('torneio: torneios abertos de 8 e 16 no servidor'), (await p.locator('[data-tournament="open"]').count()) >= 2);
+  check(L('torneio: prêmios provisórios e limite semanal explicados'), /um prêmio por semana/.test(await p.getByTestId('tournaments').innerText()));
+  const joinBtn = p.getByTestId('tournament-view').getByRole('button', { name: 'Inscrever-se' });
+  if (await joinBtn.count()) {
+    await joinBtn.click(); await p.waitForTimeout(500);
+    check(L('torneio: inscrição aceita pelo servidor'), (await p.getByRole('button', { name: 'Cancelar inscrição' }).count()) === 1);
+    await p.getByRole('button', { name: 'Cancelar inscrição' }).click(); await p.waitForTimeout(400);
+    check(L('torneio: inscrição cancelada antes do início'), (await joinBtn.count()) === 1);
+  } else check(L('torneio: sem deck salvo, orienta a montar um'), /Monte e salve um deck/.test(await p.getByTestId('tournament-view').innerText()));
   await shot('torneio');
   await p.getByRole('tab', { name: 'Replays' }).click(); await p.waitForTimeout(200);
   check(L('replays: estado vazio honesto'), /Nenhum replay|Últimas/.test(await p.locator('.screen').innerText()));

@@ -21,6 +21,7 @@ import { levelFromXp } from '../src/meta/progression.ts';
 import { getDoc, putDoc, eloUpdate, type Progress } from './players.ts';
 import type { Quests } from './quests.ts';
 import type { Clans } from './clans.ts';
+import type { Tournaments } from './tournaments.ts';
 import type { MatchEvent } from '../src/meta/quests.ts';
 import { applyWin, encounterById, isUnlocked, type CampaignDoc } from '../src/meta/campaign.ts';
 import { grantQuestReward } from '../src/economy/inventory.ts';
@@ -29,7 +30,7 @@ export class MatchError extends Error { code: string; constructor(code: string, 
 const DIFFS: Difficulty[] = ['facil', 'normal', 'dificil', 'especialista'];
 /** Per-side presentation gate: the server waits for the client's "ready" (or a grace period) before starting a round. */
 interface Live { id: string; kind: MatchKind; p1: string; p2: string; npc?: NpcProfile; difficulty: string; state: MatchState; settled: boolean;
-  ready: Record<Side, boolean>; graceUntil: number; settlement?: Record<string, Settlement>; campaign?: string }
+  ready: Record<Side, boolean>; graceUntil: number; settlement?: Record<string, Settlement>; campaign?: string; tournament?: string }
 export interface Settlement { campaign?: { encounter: string; chapterReward?: string; regionDone?: string }; result: 'win' | 'draw' | 'loss' | 'abandon'; credits: number; bonus: number; unitXp: number; orgXp: number; levelUps: number[]; units: { unitId: string; level: number; mastery: number; leveledUp: boolean }[]; tutorialRelic?: string; rp?: { before: number; after: number }; note?: string }
 /** V5 §6: presentation grace after a round reveal / at match start. */
 export const PRESENT_MS = 9000, INTRO_MS = 12000;
@@ -42,6 +43,7 @@ export class Matches {
   /** V5 §5 mission/pass progress sink (optional so the runtime stays testable alone). */
   quests?: Quests;
   clans?: Clans;
+  tournaments?: Tournaments;
   constructor(db: Db, world: World, clock: () => number = Date.now) { this.db = db; this.world = world; this.clock = clock; }
 
   /**
@@ -65,16 +67,16 @@ export class Matches {
     const status = isOver(m.state) ? 'over' : 'live';
     this.db.prepare(`INSERT INTO matches (id, kind, p1, p2, mode, ruleset, status, state, result, created_at, updated_at, settled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET status = excluded.status, state = excluded.state, result = excluded.result, updated_at = excluded.updated_at, settled = excluded.settled`)
-      .run(m.id, m.kind, m.p1, m.p2, m.state.mode.id, m.state.rulesetId, status, JSON.stringify({ ...rest, meta: { npc: m.npc, difficulty: m.difficulty, ready: m.ready, graceUntil: m.graceUntil, settlement: m.settlement, campaign: m.campaign } }), m.state.result ? JSON.stringify(m.state.result) : null, this.clock(), this.clock(), m.settled ? 1 : 0);
+      .run(m.id, m.kind, m.p1, m.p2, m.state.mode.id, m.state.rulesetId, status, JSON.stringify({ ...rest, meta: { npc: m.npc, difficulty: m.difficulty, ready: m.ready, graceUntil: m.graceUntil, settlement: m.settlement, campaign: m.campaign, tournament: m.tournament } }), m.state.result ? JSON.stringify(m.state.result) : null, this.clock(), this.clock(), m.settled ? 1 : 0);
   }
   private load(id: string): Live | undefined {
     const hit = this.live.get(id); if (hit) return hit;
     const r = this.db.prepare('SELECT * FROM matches WHERE id = ?').get(id) as { id: string; kind: MatchKind; p1: string; p2: string; ruleset: string; state: string; settled: number } | undefined;
     if (!r) return undefined;
-    const raw = JSON.parse(r.state) as MatchState & { meta: { npc?: NpcProfile; difficulty: string; ready?: Record<Side, boolean>; graceUntil?: number; settlement?: Record<string, Settlement>; campaign?: string } };
+    const raw = JSON.parse(r.state) as MatchState & { meta: { npc?: NpcProfile; difficulty: string; ready?: Record<Side, boolean>; graceUntil?: number; settlement?: Record<string, Settlement>; campaign?: string; tournament?: string } };
     const ruleset = RULESETS[r.ruleset]; if (!ruleset) throw new MatchError('RULESET_GONE');
     const { meta, ...st } = raw;
-    const m: Live = { id: r.id, kind: r.kind, p1: r.p1, p2: r.p2, npc: meta.npc, difficulty: meta.difficulty, state: { ...(st as MatchState), ruleset }, settled: !!r.settled, ready: meta.ready ?? { p1: false, p2: false }, graceUntil: meta.graceUntil ?? 0, settlement: meta.settlement, campaign: meta.campaign };
+    const m: Live = { id: r.id, kind: r.kind, p1: r.p1, p2: r.p2, npc: meta.npc, difficulty: meta.difficulty, state: { ...(st as MatchState), ruleset }, settled: !!r.settled, ready: meta.ready ?? { p1: false, p2: false }, graceUntil: meta.graceUntil ?? 0, settlement: meta.settlement, campaign: meta.campaign, tournament: meta.tournament };
     this.live.set(id, m);
     return m;
   }
@@ -128,6 +130,23 @@ export class Matches {
     this.live.set(id, m); this.advance(m);
     auditLog(this.db, account, 'match.start_pvp', { id, kind: k, vs: opp.account });
     return { status: 'matched', matchId: id };
+  }
+  /** Deck check without starting anything (tournament sign-up). */
+  validateDeck(account: string, deck: unknown, modeId = 'imperial') {
+    const e = this.entry(account, deck);
+    const probe = createMatch({ matchId: 'probe', seed: 1, mode: MODES[modeId], ruleset: RULESET, p1: e, p2: e, now: 0 });
+    if (probe.status === 'aborted') throw new MatchError('BAD_DECK', probe.errors.join(' | '));
+    return e.deck;
+  }
+  /** A tournament game between two named accounts (V5 §6). Casual kind: no rating, no credits, XP only. */
+  startTournamentGame(tournament: string, a: { id: string; deck: string[] }, b: { id: string; deck: string[] }, modeId = 'imperial'): string {
+    const now = this.clock(); const seed = randomInt(0, 0x7fffffff); const id = `m_${randomUUID()}`;
+    const state = createMatch({ matchId: id, seed, mode: MODES[modeId], ruleset: RULESET, p1: this.entry(a.id, a.deck), p2: this.entry(b.id, b.deck), now });
+    if (state.status === 'aborted') throw new MatchError('BAD_DECK', state.errors.join(' | '));
+    const m: Live = { id, kind: 'casual', p1: a.id, p2: b.id, difficulty: 'pvp', state, settled: false, ready: { p1: false, p2: false }, graceUntil: now + INTRO_MS, tournament };
+    this.live.set(id, m); this.advance(m);
+    auditLog(this.db, a.id, 'match.start_tournament', { id, tournament, vs: b.id });
+    return id;
   }
   leaveQueue(account: string) { this.queue = this.queue.filter((q) => q.account !== account); }
   queueStatus(account: string) {
@@ -257,7 +276,8 @@ export class Matches {
           pay = (prog.npcPaid ?? 0) < ctx.cfg.npcDailyCreditMatches;
           if (pay) prog.npcPaid = (prog.npcPaid ?? 0) + 1;
         }
-        const dailyWin = outcomes[acc] === 'win' && prog.winDay !== day;
+        if (m.tournament) pay = false;   // tournament games: XP only; the prize is paid at the end of the tournament
+        const dailyWin = !m.tournament && outcomes[acc] === 'win' && prog.winDay !== day;
         if (dailyWin) prog.winDay = day;
         const units = m.state.players[side].hand.map((f) => f.unitId).filter((id) => s.units[id]?.owner === acc && !s.units[id].destroyed);
         const g = grantMatchReward(s, ctx, acc, m.id, m.kind, outcomes[acc], units, pay, roundsPlayed, dailyWin);
@@ -291,6 +311,10 @@ export class Matches {
       for (const [acc, p] of Object.entries(progs)) putDoc(this.db, acc, 'progress', p);
       for (const [acc, cd] of Object.entries(camps)) putDoc(this.db, acc, 'campaign', cd);
       if (this.quests) { for (const [acc, ev] of Object.entries(qev)) this.quests.recordMatch(acc, ev); for (const acc of regionsDone) this.quests.recordCampaignRegion(acc); }
+      if (m.tournament && this.tournaments) {
+        const w = forfeiter ? (forfeiter === m.p1 ? m.p2 : m.p1) : res && res.outcome !== 'draw' && res.winner ? (res.winner === 'p1' ? m.p1 : m.p2) : null;
+        this.tournaments.onGame(m.tournament, m.id, w);
+      }
       if (this.clans) for (const [acc, ev] of Object.entries(qev)) this.clans.onMatch(acc, ev.win, ev.win && !!ev.campaign);
       if (!aborted && m.kind === 'ranqueada') {
         const r1 = getDoc(this.db, m.p1, 'rating'), r2 = getDoc(this.db, m.p2, 'rating');

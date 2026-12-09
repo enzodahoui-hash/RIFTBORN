@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'preact/hooks';
-import { api } from '@/net/api';
+import { api, ApiError } from '@/net/api';
+import { loadDecks } from '@/net/decks';
+import { decksStore } from '@/state/stores';
 import { meStore } from '@/net/me';
 import { Btn, PageHead } from '@/ui/common';
 import { useStore } from '@/state/store';
 import { toast } from '@/ui/toast';
 import { audio } from '@/audio/engine';
 import { META_CONFIG } from '@/meta/config.ts';
-import { rankOf, leaderboard, TIER_IDS, TIER_NAMES, makeBracket, reportMatch, champion, type Bracket } from '@/meta/ranked.ts';
+import { rankOf, leaderboard, TIER_IDS, TIER_NAMES } from '@/meta/ranked.ts';
 import { seasonAt } from '@/meta/seasons.ts';
 import { metaStore, LADDER_BOTS } from '@/meta-client/store';
 import { RankEmblem, LocalTag, OffTag, Tabs } from '@/meta-client/ui';
@@ -19,8 +21,8 @@ export default function Ranking() {
   const [tab, setTab] = useState<'servidor' | 'escada' | 'torneio' | 'replays'>('servidor');
   return (
     <div class="screen">
-      <PageHead eyebrow="Competitivo" title="Ranking" em="e torneios" sub="Ranking PvP do servidor local (partidas ranqueadas entre contas reais). A escada de treino, os torneios e os replays abaixo ainda são locais (demonstração)." accent="#f1c768" />
-      <Tabs label="Seções do ranking" value={tab} onChange={setTab} tabs={[['servidor', 'Ranqueada (servidor)'], ['escada', 'Escada de treino (local)'], ['torneio', 'Torneio (local)'], ['replays', 'Replays (local)']]} />
+      <PageHead eyebrow="Competitivo" title="Ranking" em="e torneios" sub="Ranking PvP do servidor local (partidas ranqueadas entre contas reais). Torneios também rodam no servidor. A escada de treino e os replays ainda são locais (demonstração)." accent="#f1c768" />
+      <Tabs label="Seções do ranking" value={tab} onChange={setTab} tabs={[['servidor', 'Ranqueada (servidor)'], ['escada', 'Escada de treino (local)'], ['torneio', 'Torneios (servidor)'], ['replays', 'Replays (local)']]} />
       {tab === 'servidor' && <ServerLadder />}
       {tab === 'escada' && <Ladder />}
       {tab === 'torneio' && <Tournament />}
@@ -90,22 +92,68 @@ function Ladder() {
   );
 }
 
+interface TRow { id: string; size: number; status: 'open' | 'running' | 'done'; players: number; joined: boolean; createdAt: number; finishedAt: number | null; champion: string | null }
+type TView = {
+  id: string; size: number; status: 'open' | 'running' | 'done'; joined: boolean; players: { name: string; seed: number | null; me: boolean }[];
+  rounds: { a: string | null; b: string | null; winner: string | null; score: [number, number] | null; wo: string | null; live: boolean; mine: boolean }[][];
+  mySeries: { opponent: string | null; score: [number, number]; checkedIn: boolean; opponentCheckedIn: boolean; matchId: string | null; deadline: number | null; games: number } | null;
+  placements: { name: string | null; place: 1 | 2 | 3; me: boolean }[]; prizes: { place: number; credits: number; paid: boolean; reason?: string }[];
+  rules: { bestOf: number; walkoverMinutes: number; prizes: Record<string, number>; provisional: boolean; version: string };
+};
+const WO: Record<string, string> = { checkin: 'W.O. (sem check-in)', noshow: 'W.O. (ninguém compareceu)', deck: 'W.O. (deck inválido)' };
+const STATUS: Record<string, string> = { open: 'Inscrições abertas', running: 'Em andamento', done: 'Encerrado' };
+/** V5 §6: tournaments run on the server. Sign-up, bracket, check-in, real PvP games and prizes are all server-side. */
 function Tournament() {
-  const players = ['Você', ...LADDER_BOTS.slice(0, 5).map((b) => b.name)];
-  const [b, setB] = useState<Bracket>(() => makeBracket(players));
-  const pick = (r: number, i: number, w: string) => { try { setB(reportMatch(b, r, i, w)); audio.sfx('select'); } catch (e) { toast((e as Error).message); } };
-  const ch = champion(b);
-  const label = (r: number) => (r === b.rounds.length - 1 ? 'Final' : r === b.rounds.length - 2 ? 'Semifinal' : `Rodada ${r + 1}`);
+  const [rows, setRows] = useState<TRow[] | null>(null);
+  const [sel, setSel] = useState<string | null>(null);
+  const [v, setV] = useState<TView | null>(null);
+  const d = useStore(decksStore);
+  const [deckId, setDeckId] = useState<string>(d.activeId ?? d.decks[0]?.id ?? '');
+  const loadList = () => api<{ tournaments: TRow[] }>('GET', '/api/tournaments').then((r) => { setRows(r.tournaments); setSel((cur) => cur ?? (r.tournaments.find((t) => t.joined && t.status !== 'done') ?? r.tournaments.find((t) => t.status === 'open' && t.size === 8))?.id ?? null); }).catch(() => setRows([]));
+  const loadOne = (id: string) => api<TView>('GET', `/api/tournaments/${id}`).then(setV).catch(() => setV(null));
+  useEffect(() => { void loadList(); void loadDecks().catch(() => undefined); }, []);
+  useEffect(() => { if (!sel) return; void loadOne(sel); const h = setInterval(() => { void loadOne(sel); }, 4000); return () => clearInterval(h); }, [sel]);
+  const act = async (sub: 'join' | 'leave' | 'checkin') => {
+    if (!v) return;
+    try {
+      const deck = sub === 'join' ? d.decks.find((x) => x.id === deckId)?.slots.filter((u): u is string => !!u) : undefined;
+      if (sub === 'join' && !deck) { toast('Escolha um deck salvo.'); return; }
+      setV(await api<TView>('POST', `/api/tournaments/${v.id}/${sub}`, sub === 'join' ? { deck } : {}));
+      audio.sfx('select'); void loadList();
+    } catch (e) { toast(e instanceof ApiError ? e.message : 'Erro inesperado.'); }
+  };
+  const label = (r: number, n: number) => (r === n - 1 ? 'Final' : r === n - 2 ? 'Semifinal' : r === n - 3 ? 'Quartas' : `Rodada ${r + 1}`);
+  const minsLeft = (t: number | null) => (t ? Math.max(0, Math.ceil((t - Date.now()) / 60_000)) : null);
   return (
-    <div class="stack meta-root" style="gap:16px">
-      <p class="small muted">Chave de eliminação simples com semeadura padrão (1 vs último) e folgas automáticas. Nesta demonstração você registra os vencedores manualmente para testar a chave — não há partidas online, inscrições nem prêmios.</p>
-      <div class="bracket" data-testid="bracket">{b.rounds.map((round, r) => (
-        <div key={r} class="bracket__round"><span class="eyebrow">{label(r)}</span>{round.map((m, i) => (
-          <div key={i} class="bracket__m">{[m.a, m.b].map((p, k) => p
-            ? <button key={k} class={m.winner === p ? 'is-win' : ''} disabled={!!m.winner || !m.a || !m.b} onClick={() => pick(r, i, p)}>{p}</button>
-            : <span key={k} class="muted">{r === 0 ? 'folga' : 'a definir'}</span>)}</div>))}</div>))}</div>
-      {ch && <p class="display" data-testid="champion">Campeão: {ch}</p>}
-      <div class="row"><Btn variant="ghost" icon="refresh" onClick={() => setB(makeBracket(players))}>Reiniciar chave</Btn><span class="grow" /><OffTag>Torneios online indisponíveis</OffTag></div>
+    <div class="stack meta-root" style="gap:16px" data-testid="tournaments">
+      <p class="small muted">Torneios gratuitos de 8 ou 16 jogadores no servidor: eliminação simples, cada confronto em melhor de 3 partidas PvP reais. Começa quando lota. Prêmios (provisórios): {v?.rules.prizes['1'] ?? 500} / {v?.rules.prizes['2'] ?? 250} / {v?.rules.prizes['3'] ?? 100} créditos para campeão, vice e semifinalistas, no máximo um prêmio por semana e só para quem jogou ao menos uma partida. Partidas de torneio dão XP, não créditos.</p>
+      {rows === null ? <p class="small muted">Carregando…</p> : (
+        <div class="row row--wrap" aria-label="Torneios">{rows.map((t) => (
+          <button key={t.id} aria-pressed={sel === t.id} class="chip chip--btn" onClick={() => setSel(t.id)} data-tournament={t.status}>
+            {t.size} jogadores · {STATUS[t.status]} · {t.players}/{t.size}{t.joined ? ' · inscrito' : ''}{t.champion ? ` · campeão ${t.champion}` : ''}</button>))}</div>)}
+      {v && (
+        <section class="panel panel--glass" data-testid="tournament-view"><h2 class="panel__title">Torneio de {v.size} · {STATUS[v.status]}</h2>
+          {v.status === 'open' && <>
+            <p class="small">{v.players.length}/{v.size} inscritos: {v.players.map((p) => p.name).join(', ') || 'ninguém ainda'}.</p>
+            {v.joined ? <Btn size="sm" variant="ghost" onClick={() => void act('leave')}>Cancelar inscrição</Btn> : d.decks.length
+              ? <div class="row row--wrap"><select class="input" aria-label="Deck para o torneio" value={deckId} onChange={(e) => setDeckId((e.target as HTMLSelectElement).value)}>{d.decks.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select><Btn size="sm" onClick={() => void act('join')}>Inscrever-se</Btn></div>
+              : <p class="small">Monte e salve um deck em <a href="#/decks">Decks</a> para se inscrever.</p>}
+          </>}
+          {v.mySeries && <div class="panel panel--glass" style="margin:8px 0" data-testid="my-series">
+            <p class="small">Seu confronto: <b>você × {v.mySeries.opponent}</b> · placar {v.mySeries.score[0]}–{v.mySeries.score[1]} (melhor de {v.rules.bestOf})</p>
+            {v.mySeries.matchId ? <Btn size="sm" href="#/battle">Ir para a partida</Btn>
+              : v.mySeries.checkedIn ? <p class="small">Check-in feito. {v.mySeries.opponentCheckedIn ? 'A partida começa em instantes.' : `Aguardando o oponente (W.O. em ${minsLeft(v.mySeries.deadline)} min).`}</p>
+              : <div class="row"><Btn size="sm" onClick={() => void act('checkin')}>Fazer check-in</Btn><span class="tiny muted">Sem check-in em {minsLeft(v.mySeries.deadline)} min, o oponente vence por W.O.</span></div>}
+          </div>}
+          {v.rounds.length > 0 && <div class="bracket" data-testid="bracket">{v.rounds.map((round, r) => (
+            <div key={r} class="bracket__round"><span class="eyebrow">{label(r, v.rounds.length)}</span>{round.map((m, i) => (
+              <div key={i} class={`bracket__m${m.mine ? ' is-me' : ''}`}>{[m.a, m.b].map((p, k) => p
+                ? <span key={k} class={m.winner === p ? 'is-win' : ''}>{p}{m.score ? ` · ${m.score[k]}` : ''}</span>
+                : <span key={k} class="muted">a definir</span>)}{m.wo && <span class="tiny muted">{WO[m.wo]}</span>}{m.live && <span class="tiny">em jogo</span>}</div>))}</div>))}</div>}
+          {v.placements.length > 0 && <p class="display" data-testid="champion">Campeão: {v.placements.find((p) => p.place === 1)?.name}</p>}
+          {v.prizes.map((p, i) => <p key={i} class="small">Seu prêmio ({p.place}º): {p.paid ? `${p.credits} créditos recebidos` : p.reason ?? 'processando…'}</p>)}
+          <p class="tiny muted">Regras {v.rules.version}{v.rules.provisional ? ' (valores provisórios)' : ''}. Decks e rating dos outros jogadores não são mostrados.</p>
+        </section>)}
     </div>
   );
 }

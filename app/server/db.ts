@@ -30,6 +30,10 @@ export const MIGRATIONS: { id: number; name: string; sql: string }[] = [
       version INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
     CREATE TABLE clan_members (account_id TEXT PRIMARY KEY REFERENCES accounts(id), clan_id TEXT NOT NULL REFERENCES clans(id) ON DELETE CASCADE);
     CREATE INDEX clan_members_clan ON clan_members(clan_id);` },
+  { id: 5, name: 'tournaments', sql: `
+    CREATE TABLE tournaments (id TEXT PRIMARY KEY, size INTEGER NOT NULL, status TEXT NOT NULL, doc TEXT NOT NULL,
+      version INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+    CREATE INDEX tournaments_status ON tournaments(status);` },
 ];
 
 export function migrate(db: Db): number[] {

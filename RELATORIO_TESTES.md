@@ -33,6 +33,19 @@ Só entram aqui resultados realmente executados, com comando e data. Falhas são
 
 **Limitações:** no e2e, o encontro de campanha pode terminar em derrota (estratégia simples). Nesse caso o teste confere que o progresso não avançou. A recompensa de capítulo paga uma única vez é provada em `quests.test.ts`, que repete os encontros até vencer.
 
+## 2026-12-09 — V5-6 (torneios no servidor)
+| Suíte | Resultado |
+|---|---|
+| Tipos e build | sem erros |
+| Servidor | 30 ok / 0 falhas (2 novos: torneio completo de 8 com partidas reais e prêmios exatos 500/250/100, idempotência, limite semanal; W.O. sem prêmio) |
+| Meta (puros) | 27 ok (4 novos de torneio) |
+| Economia / combate / arte | 57 / 76 / 17 ok |
+| Navegador: meta / RIFTBORN | 74 / 103 ok |
+| Fluxo Alpha | passou |
+| e2e de telas | 80 combinações, 0 erros, 0 overflow, 20 alvos pequenos já conhecidos |
+
+**Não testado:** torneio de 16 inteiro; torneio jogado de ponta a ponta pela interface (testado pela API; pela tela só inscrição e cancelamento); várias pessoas reais ao mesmo tempo.
+
 ## 2026-12-09 — V5-5 (clãs no servidor)
 | Suíte | Comando (em `app/`) | Resultado |
 |---|---|---|

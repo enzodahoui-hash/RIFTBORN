@@ -102,7 +102,8 @@ Uma interface existir não conta como funcionalidade concluída.
 | Temporadas de 90 dias, eventos, votações, arquivo | **Testada (local)** | `tests/meta/meta.test.ts` |
 | Nível ilimitado da organização e missões acumuláveis | **Testada (local)** | idem |
 | 8 rankings e escada | **Em desenvolvimento** | Servidor: fila por habilidade (janela de MMR que cresce), Elo e ranking `/api/ranking`, testados. Só **1 escada** (ranqueada imperial) é online; as outras 7 seguem locais |
-| Torneio, replays, espectador com redação | **Testada (local)** | idem |
+| Torneio | **Testada (servidor)** | V5-6: 8/16, MD3 com PvP real, W.O., prêmios com limite semanal. `tests/server/tournaments.test.ts`, `tests/meta/tournament.test.ts` |
+| Replays, espectador com redação | **Testada (local)** | `tests/meta/meta.test.ts` |
 | Passe gratuito e premium só cosmético, loja | **Trilha gratuita no servidor** | V5-4: 50 níveis com resgate no servidor. Premium e loja: pagamentos desativados (`PAYMENTS_DISABLED`) |
 | Clãs (50 membros, cargos) | **Testada (servidor)** | V5-5: fundar, pedir/aprovar, convites, cargos, expulsão auditada, transferência em 2 etapas, tomada após 30 dias, chat moderado, missões semanais (150 créditos, provisório). `tests/server/clans.test.ts` (5) e `tests/meta.mjs`. Territórios/guerras/alianças desligados |
 | Mapa das 7 regiões com Ilha das Sombras separada | **Testada** | `tests/meta/world.test.ts` e tela `#/map` |

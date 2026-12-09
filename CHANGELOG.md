@@ -3,6 +3,7 @@
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
 ## [Não publicado] V5 — Alpha local jogável
+- V5-6 · tourn-0.1.0-exp: torneios no servidor (8 e 16 jogadores, sempre um aberto de cada; eliminação simples, melhor de 3 com partidas PvP reais; check-in e W.O. em 10 min; prêmios provisórios 500/250/100 com limite de 1 por semana e só para quem jogou). Aba "Torneios (servidor)" no Ranking substitui a chave local. Revisão V5-19…V5-21.
 - V5-5 · clans-0.2.0-exp:
   - clãs no servidor (migração 4): fundar, buscar, entrar (aberto), pedir e aprovar (fechado), convites, cargos personalizados, expulsão/banimento auditados;
   - transferência de liderança em duas etapas e tomada após 30 dias de inatividade do líder;

@@ -11,6 +11,7 @@ import { World, CommandError } from './econ.ts';
 import { Matches, MatchError } from './match.ts';
 import { Quests, QuestError } from './quests.ts';
 import { Clans, ClanError } from './clans.ts';
+import { Tournaments, TournError } from './tournaments.ts';
 import { getDoc, putDoc, rankOf, type Deck } from './players.ts';
 import { levelFromXp } from '../src/meta/progression.ts';
 import { campaignView } from '../src/meta/campaign.ts';
@@ -32,6 +33,8 @@ export function createApp(db: Db, opts: AppOpts = {}) {
   const clans = new Clans(db, world, clock);
   matches.clans = clans;
   quests.onClaim = (a) => clans.onMissionClaim(a);
+  const tournaments = new Tournaments(db, world, matches, clock);
+  matches.tournaments = tournaments;
   const authLimiter = new RateLimiter(10, 10 / 60, clock);     // 10 burst, 10/min per IP
   const apiLimiter = new RateLimiter(40, 8, clock);             // per account
   const cmdLimiter = new RateLimiter(20, 4, clock);             // value-changing commands per account
@@ -151,6 +154,16 @@ export function createApp(db: Db, opts: AppOpts = {}) {
       const result = clans.act(acc.id, b.op, b);
       return { ok: true, result, clan: clans.mine(acc.id), state: b.op === 'mission.claim' ? world.snapshotFor(acc.id) : undefined };
     }
+    if (path === '/api/tournaments' && method === 'GET') return { tournaments: tournaments.list(acc.id) };
+    const tm = /^\/api\/tournaments\/(t_[0-9a-f-]{36})(\/(join|leave|checkin))?$/.exec(path);
+    if (tm) {
+      if (method === 'GET' && !tm[3]) return tournaments.view(acc.id, tm[1]);
+      if (method === 'POST' && tm[3]) {
+        if (!cmdLimiter.take(acc.id)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas operações. Aguarde.');
+        const b = body(await readBody(req));
+        return tm[3] === 'join' ? tournaments.join(acc.id, tm[1], b.deck) : tm[3] === 'leave' ? tournaments.leave(acc.id, tm[1]) : tournaments.checkIn(acc.id, tm[1]);
+      }
+    }
     if (path === '/api/campaign' && method === 'GET') return campaignView(getDoc(db, acc.id, 'campaign'));
     if (path === '/api/campaign/start' && method === 'POST') { const b = body(await readBody(req)); return matches.startCampaign(acc.id, b.deck, b.encounter); }
     if (path === '/api/match/npc' && method === 'POST') { const b = body(await readBody(req)); return matches.startNpc(acc.id, b.deck, b.difficulty, b.mode); }
@@ -196,7 +209,7 @@ export function createApp(db: Db, opts: AppOpts = {}) {
       let status = 500, code = 'UNEXPECTED', message = 'Erro inesperado.';
       if (e instanceof HttpError) { status = e.status; code = e.code; message = e.message; }
       else if (e instanceof AuthError) { status = e.code === 'TAKEN' ? 409 : e.code === 'BAD_INPUT' ? 400 : 401; code = e.code; message = e.message; }
-      else if (e instanceof MatchError || e instanceof QuestError || e instanceof ClanError || e instanceof CommandError || e instanceof EconError) { status = 409; code = e.code; message = e.message; }
+      else if (e instanceof MatchError || e instanceof QuestError || e instanceof ClanError || e instanceof TournError || e instanceof CommandError || e instanceof EconError) { status = 409; code = e.code; message = e.message; }
       else console.error('[http]', e);
       res.statusCode = status;
       if (status === 413) res.setHeader('Connection', 'close');
@@ -205,7 +218,7 @@ export function createApp(db: Db, opts: AppOpts = {}) {
   });
 
   let timer: NodeJS.Timeout | undefined;
-  const start = () => { timer = setInterval(() => { try { world.tick(); matches.tick(); purgeExpiredSessions(db); authLimiter.sweep(); apiLimiter.sweep(); cmdLimiter.sweep(); } catch (e) { console.error('[tick]', e); } }, opts.tickMs ?? 1000); timer.unref(); };
+  const start = () => { timer = setInterval(() => { try { world.tick(); matches.tick(); tournaments.tick(); purgeExpiredSessions(db); authLimiter.sweep(); apiLimiter.sweep(); cmdLimiter.sweep(); } catch (e) { console.error('[tick]', e); } }, opts.tickMs ?? 1000); timer.unref(); };
   const stop = () => { if (timer) clearInterval(timer); };
-  return { server, world, matches, quests, clans, start, stop };
+  return { server, world, matches, quests, clans, tournaments, start, stop };
 }
