@@ -21,7 +21,9 @@
     "server": "node server/main.ts",
     "typecheck:server": "tsc --noEmit -p tsconfig.server.json",
     "alpha": "node scripts/alpha.mjs",
-    "test:alpha-e2e": "node tests/alpha-e2e.mjs"
+    "test:alpha-e2e": "node tests/alpha-e2e.mjs",
+    "backup": "node server/backup-cli.ts backup",
+    "restore": "node server/backup-cli.ts restore"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

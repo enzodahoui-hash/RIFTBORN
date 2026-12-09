@@ -78,6 +78,8 @@ export interface Listing { id: string; seller: PlayerId; item: ItemRef; price: n
 export interface Bid { bidder: PlayerId; amount: number; at: number; holdId: string; status: 'leading' | 'outbid' | 'won' | 'released' }
 export interface Auction {
   id: string; seller: PlayerId; item: ItemRef; startPrice: number; minIncrement: number; startsAt: number; endsAt: number;
+  /** Originally scheduled end (anti-snipe extensions are capped relative to it). */
+  scheduledEnd?: number;
   bids: Bid[]; status: 'open' | 'settled' | 'cancelled' | 'unsold'; createdAt: number;
 }
 export interface OrderCriteria { characterId?: string; rarity?: CompRarity; minIvPct?: number; minForca?: number; minImpacto?: number; minTecnica?: number; minLevel?: number; finishId?: string; editionId?: string }

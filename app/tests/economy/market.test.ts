@@ -74,6 +74,21 @@ test('auction: reservation, min increment, outbid release, no bids above balance
   assert.equal(total(s), 0); assert.deepEqual(fullInvariants(s), []);
 });
 
+test('auction: anti-snipe extends 2 min per late bid, capped at scheduled end + 10 min (V5 §3)', () => {
+  const s = fresh(); const u = unit(s, 'ana');
+  const a = createAuction(s, ctx, 'a', 'ana', { type: 'unit', id: u }, 10, 1, s.now, s.now + H);
+  const end0 = a.endsAt; let price = 10; let k = 0;
+  for (let i = 0; i < 20; i++) {
+    s.now = s.auctions[a.id].endsAt - 1000;
+    if (s.now >= s.auctions[a.id].endsAt) break;
+    price = Math.ceil(price * 1.06) + 1;
+    placeBid(s, ctx, `x${k++}`, i % 2 ? 'beto' : 'caio', a.id, price);
+  }
+  assert.equal(s.auctions[a.id].endsAt, end0 + 10 * 60_000);
+  s.now = end0 + 10 * 60_000 - 1; placeBid(s, ctx, 'last', 'beto', a.id, price * 2);
+  assert.equal(s.auctions[a.id].endsAt, end0 + 10 * 60_000, 'teto mantido');
+});
+
 test('auction: related accounts cannot bid on each other (shill bidding)', () => {
   const s = fresh(); const u = unit(s, 'alt1');
   const a = createAuction(s, ctx, 'a', 'alt1', { type: 'unit', id: u }, 100, 10, s.now, s.now + H);

@@ -146,7 +146,7 @@ export function createAuction(s: EconState, ctx: Ctx, opKey: string, seller: Pla
     if (endsAt <= startsAt || endsAt <= d.now || endsAt - startsAt > ctx.cfg.auction.maxDurationMs) throw new EconError('BAD_INPUT', 'datas');
     const it = assertTransferable(d, item, seller);
     lock(it, 'auction');
-    const a: Auction = { id: newId(d, 'auc'), seller, item, startPrice, minIncrement, startsAt, endsAt, bids: [], status: 'open', createdAt: d.now };
+    const a: Auction = { id: newId(d, 'auc'), seller, item, startPrice, minIncrement, startsAt, endsAt, scheduledEnd: endsAt, bids: [], status: 'open', createdAt: d.now };
     d.auctions[a.id] = a;
     return a;
   });
@@ -170,7 +170,12 @@ export function placeBid(s: EconState, ctx: Ctx, opKey: string, bidder: PlayerId
     const holdId = hold(d, opKey, bidder, 'credits', amount, `lance ${a.id}`);   // no bid above available balance
     if (prev) { releaseHold(d, opKey, prev.holdId); prev.status = 'outbid'; }
     a.bids.push({ bidder, amount, at: d.now, holdId, status: 'leading' });
-    if (a.endsAt - d.now < ctx.cfg.auction.antiSnipeMs) a.endsAt = d.now + ctx.cfg.auction.antiSnipeMs;   // anti-sniping
+    // anti-sniping (V5 §3): a bid in the last 2 min extends to now + 2 min, never beyond scheduled end + 10 min
+    if (a.endsAt - d.now < ctx.cfg.auction.antiSnipeMs) {
+      const cap = (a.scheduledEnd ?? a.endsAt) + ctx.cfg.auction.maxExtensionMs;
+      a.scheduledEnd ??= a.endsAt;
+      a.endsAt = Math.max(a.endsAt, Math.min(d.now + ctx.cfg.auction.antiSnipeMs, cap));
+    }
     return { amount, endsAt: a.endsAt };
   });
 }
