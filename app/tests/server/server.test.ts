@@ -32,7 +32,7 @@ function legalDeck(units: { id: string; characterId: string }[]): string[] {
 test('migrations são versionadas e idempotentes', () => {
   const db = openDb(':memory:');
   const ids = (db.prepare('SELECT id FROM schema_migrations ORDER BY id').all() as { id: number }[]).map((r) => r.id);
-  assert.deepEqual(ids, [1, 2, 3]);
+  assert.deepEqual(ids, [1, 2, 3, 4]);
   db.close();
 });
 

@@ -33,6 +33,19 @@ Só entram aqui resultados realmente executados, com comando e data. Falhas são
 
 **Limitações:** no e2e, o encontro de campanha pode terminar em derrota (estratégia simples). Nesse caso o teste confere que o progresso não avançou. A recompensa de capítulo paga uma única vez é provada em `quests.test.ts`, que repete os encontros até vencer.
 
+## 2026-12-09 — V5-5 (clãs no servidor)
+| Suíte | Comando (em `app/`) | Resultado |
+|---|---|---|
+| Tipos (cliente / servidor) | `npx tsc --noEmit` · `npm run typecheck:server` | sem erros |
+| Servidor | `npm run test:server` | 28 ok / 0 falhas (5 novos de clãs: permissões e um clã por conta; chat com limite, links, ocultar, denunciar, bloquear; 4 resgates paralelos → 1 paga 150; tomada de liderança; partida liquidada conta para o clã) |
+| Economia / combate / meta / arte | `npm run test:economy` … | 57 / 76 / 23 / 17 ok |
+| Navegador: meta (servidor real) | `node tests/meta.mjs` | 70 ok / 0 falhas (clã criado no servidor, sobrevive ao recarregar, 3 missões, resgate bloqueado sem progresso) |
+| Navegador: RIFTBORN | `node tests/riftborn.mjs` | 103 ok / 0 falhas |
+| Fluxo Alpha completo | `npm run test:alpha-e2e` | passou (sem erros de console) |
+| e2e de telas | `node tests/e2e.mjs` | 80 combinações, 0 erros, 0 overflow, 20 alvos pequenos já conhecidos |
+
+**Não testado:** clã com muitos membros reais simultâneos, carga do chat, missões do clã cumpridas por partidas de verdade (o teste de resgate ajusta o contador semanal direto no banco; o gancho partida → contador tem teste com 1 partida, não com 100).
+
 ## 2026-12-09 — V5 (cliente ligado ao servidor)
 | Suíte | Comando (em `app/`) | Resultado |
 |---|---|---|

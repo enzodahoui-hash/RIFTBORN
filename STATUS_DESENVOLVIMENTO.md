@@ -103,10 +103,10 @@ Uma interface existir não conta como funcionalidade concluída.
 | Nível ilimitado da organização e missões acumuláveis | **Testada (local)** | idem |
 | 8 rankings e escada | **Em desenvolvimento** | Servidor: fila por habilidade (janela de MMR que cresce), Elo e ranking `/api/ranking`, testados. Só **1 escada** (ranqueada imperial) é online; as outras 7 seguem locais |
 | Torneio, replays, espectador com redação | **Testada (local)** | idem |
-| Passe gratuito e premium só cosmético, loja | **Provisória** | Pagamentos desativados (`PAYMENTS_DISABLED`) |
-| Clãs (50 membros, cargos) | **Testada (local)** | Convites, chat e multiusuário dependem do servidor |
+| Passe gratuito e premium só cosmético, loja | **Trilha gratuita no servidor** | V5-4: 50 níveis com resgate no servidor. Premium e loja: pagamentos desativados (`PAYMENTS_DISABLED`) |
+| Clãs (50 membros, cargos) | **Testada (servidor)** | V5-5: fundar, pedir/aprovar, convites, cargos, expulsão auditada, transferência em 2 etapas, tomada após 30 dias, chat moderado, missões semanais (150 créditos, provisório). `tests/server/clans.test.ts` (5) e `tests/meta.mjs`. Territórios/guerras/alianças desligados |
 | Mapa das 7 regiões com Ilha das Sombras separada | **Testada** | `tests/meta/world.test.ts` e tela `#/map` |
-| Campanhas regionais, chefões, diálogos | **Provisória** | Só há a campanha demo de Cinzaluz (legado) |
+| Campanhas regionais, chefões, diálogos | **Parcial (servidor)** | V5-4: T1 com 7 regiões e 63 encontros no servidor, recompensa única por capítulo. Mecânicas dos chefes e diálogos pendentes |
 
 ### Infraestrutura
 | Funcionalidade | Estado | Evidência / bloqueio |

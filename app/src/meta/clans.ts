@@ -26,8 +26,8 @@ export const DEFAULT_ROLES: ClanRole[] = [
   { id: 'officer', name: 'Oficial', rank: 1, perms: ['invite', 'kick', 'moderateChat', 'assignRoles'] },
   { id: 'member', name: 'Membro', rank: 9, perms: [] },
 ];
-const nameOk = (s: string) => s.trim().length >= C.nameMin && s.trim().length <= C.nameMax && /^[\p{L}\p{N} '\-]+$/u.test(s.trim());
-const tagOk = (s: string) => s.length >= C.tagMin && s.length <= C.tagMax && /^[A-Z0-9]+$/.test(s);
+export const nameOk = (s: string) => s.trim().length >= C.nameMin && s.trim().length <= C.nameMax && /^[\p{L}\p{N} '\-]+$/u.test(s.trim());
+export const tagOk = (s: string) => s.length >= C.tagMin && s.length <= C.tagMax && /^[A-Z0-9]+$/.test(s);
 
 export function createClan(id: string, name: string, tag: string, founder: { id: string; name: string }, now: number): Res {
   if (!nameOk(name)) return err('BAD_NAME');
@@ -102,7 +102,7 @@ export function contribute(c: Clan, p: string, xp: number): Res {
 }
 export const clanLevel = (c: Clan) => 1 + Math.floor(c.xp / C.xpPerLevel);
 
-const BLOCKED = /\b(https?:\/\/|www\.)/i;
+export const BLOCKED = /\b(https?:\/\/|www\.)/i;
 export function postChat(c: Clan, p: string, text: string, now: number): Res {
   if (!member(c, p)) return err('NOT_MEMBER');
   const t = text.trim();

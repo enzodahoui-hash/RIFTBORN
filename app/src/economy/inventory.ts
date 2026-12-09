@@ -124,7 +124,7 @@ export function grantPassCredits(s: EconState, player: PlayerId, season: number,
  * (kind, period, mission, player), so each reward pays at most once. Hard bounds guard against a table typo.
  */
 export interface QuestGrant { credits?: number; essence?: number; eclipseFrags?: number; relic?: RelicTier }
-const QUEST_SOURCES = { quest: 'missao', login: 'missao', pass: 'progressao', ach: 'conquista', camp: 'campanha' } as const;
+const QUEST_SOURCES = { quest: 'missao', login: 'missao', pass: 'progressao', ach: 'conquista', camp: 'campanha', clan: 'missao' } as const;
 export function grantQuestReward(s: EconState, ctx: Ctx, player: PlayerId, key: string, reward: QuestGrant, memo: string) {
   const kind = key.split(':')[0] as keyof typeof QUEST_SOURCES;
   if (!Object.hasOwn(QUEST_SOURCES, kind) || !key.endsWith(`:${player}`)) throw new EconError('BAD_INPUT', 'chave de recompensa');

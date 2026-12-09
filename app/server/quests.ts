@@ -17,6 +17,7 @@ const MSG: Record<string, string> = { NOT_FOUND: 'Missão inexistente.', NOT_DON
 
 export class Quests {
   /** Counts valid decks of an account (wired by the HTTP layer, which owns deck validation). */
+  onClaim?: (acc: string) => void;
   validDecks: (acc: string) => number = () => 0;
   private db: Db; private world: World; private clock: () => number;
   constructor(db: Db, world: World, clock: () => number) { this.db = db; this.world = world; this.clock = clock; }
@@ -91,6 +92,7 @@ export class Quests {
       this.save(acc, doc);
       if (prog) putDoc(this.db, acc, 'progress', prog);
       auditLog(this.db, acc, 'quest.claim', { key, reward });
+      if (kind === 'mission') this.onClaim?.(acc);
     });
     return { ...granted, orgXp: reward.orgXp ?? 0, passXp: reward.passXp ?? 0, levelUps };
   }

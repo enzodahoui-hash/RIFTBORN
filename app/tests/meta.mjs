@@ -94,20 +94,25 @@ async function run(label, ctxOpts) {
 
   // --- Clans
   await go('clans');
-  await p.evaluate(() => { const k = 'conclave.v0.meta-demo'; const m = JSON.parse(localStorage.getItem(k)); if (m) { m.clans = []; m.myClanId = null; localStorage.setItem(k, JSON.stringify(m)); } });
-  await p.reload(); await p.waitForTimeout(400);
+  // same account in both viewports: leave the clan created by the previous run (last member → clan dissolved)
+  await Promise.race([p.getByTestId('clan-create').waitFor({ timeout: 10000 }), p.getByTestId('my-clan').waitFor({ timeout: 10000 })]).catch(() => {});
+  if (await p.getByTestId('my-clan').count()) { await p.getByTestId('my-clan').getByRole('button', { name: 'Sair' }).click(); }
   const form = p.getByTestId('clan-create');
-  await form.getByLabel('Nome').fill('Lâminas Testadas'); await form.getByLabel('Sigla').fill('x'); await form.getByRole('button', { name: 'Fundar' }).click(); await p.waitForTimeout(150);
+  await form.waitFor({ timeout: 10000 });
+  const clanTag = 'T' + Math.random().toString(36).slice(2, 5).toUpperCase();
+  await form.getByLabel('Nome').fill('Laminas ' + clanTag); await form.getByLabel('Sigla').fill('x'); await form.getByRole('button', { name: 'Fundar' }).click(); await p.waitForTimeout(150);
   check(L('clãs: sigla inválida recusada'), !(await p.getByTestId('my-clan').count()));
-  await form.getByLabel('Sigla').fill('LTX'); await form.getByRole('button', { name: 'Fundar' }).click(); await p.waitForTimeout(250);
+  await form.getByLabel('Sigla').fill(clanTag); await form.getByRole('button', { name: 'Fundar' }).click(); await p.getByTestId('my-clan').waitFor({ timeout: 5000 }).catch(() => {});
   check(L('clãs: clã fundado'), await p.getByTestId('my-clan').isVisible());
-  for (let i = 0; i < 2; i++) { await p.getByRole('button', { name: 'Convidar membro simulado' }).click(); await p.waitForTimeout(120); }
-  check(L('clãs: membros simulados rotulados'), (await p.locator('.meta-table td', { hasText: '(simulado)' }).count()) === 2);
-  await p.getByLabel('Nome do novo cargo').fill('Recrutador'); await p.getByTestId('clan-roles').getByRole('button', { name: 'Salvar cargo' }).click(); await p.waitForTimeout(150);
+  await p.reload(); await p.getByTestId('my-clan').waitFor({ timeout: 10000 }).catch(() => {});
+  check(L('clãs: clã guardado no servidor (sobrevive ao recarregar)'), await p.getByTestId('my-clan').isVisible());
+  check(L('clãs: 3 missões semanais do servidor'), (await p.locator('[data-clan-mission]').count()) === 3);
+  check(L('clãs: resgate bloqueado sem progresso'), await p.locator('[data-clan-mission="c.matches100"]').getByRole('button').isDisabled());
+  await p.getByLabel('Nome do novo cargo').fill('Recrutador'); await p.getByTestId('clan-roles').getByRole('button', { name: 'Salvar cargo' }).click(); await p.waitForTimeout(400);
   check(L('clãs: cargo personalizado criado'), /Recrutador/.test(await p.getByTestId('clan-roles').innerText()));
-  await p.getByLabel('Mensagem').fill('veja www.golpe.example'); await p.getByRole('button', { name: 'Enviar' }).click(); await p.waitForTimeout(120);
+  await p.getByLabel('Mensagem').fill('veja www.golpe.example'); await p.getByRole('button', { name: 'Enviar' }).click(); await p.waitForTimeout(400);
   check(L('clãs: link no chat recusado'), (await p.locator('.chat p', { hasText: 'golpe' }).count()) === 0);
-  await p.getByLabel('Mensagem').fill('boa partida'); await p.getByRole('button', { name: 'Enviar' }).click(); await p.waitForTimeout(120);
+  await p.getByLabel('Mensagem').fill('boa partida'); await p.getByRole('button', { name: 'Enviar' }).click(); await p.waitForTimeout(500);
   check(L('clãs: mensagem publicada'), (await p.locator('.chat p', { hasText: 'boa partida' }).count()) === 1);
   check(L('clãs: territórios desativados'), /territ/i.test(await p.locator('.meta-off').first().innerText()));
   check(L('clãs: sem overflow horizontal'), !(await overflow()));

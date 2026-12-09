@@ -3,6 +3,13 @@
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
 ## [Não publicado] V5 — Alpha local jogável
+- V5-5 · clans-0.2.0-exp:
+  - clãs no servidor (migração 4): fundar, buscar, entrar (aberto), pedir e aprovar (fechado), convites, cargos personalizados, expulsão/banimento auditados;
+  - transferência de liderança em duas etapas e tomada após 30 dias de inatividade do líder;
+  - missões semanais do clã (100 partidas, 50 vitórias, 20 encontros de campanha; 150 créditos por membro, provisório), com atividade mínima de 5;
+  - chat com limite por minuto, links bloqueados, ocultar, denunciar e bloquear jogador;
+  - territórios, guerras e alianças continuam desligados; revisão de segurança V5-15…V5-18.
+- Leilão: prorrogação anti-snipe limitada a 10 min além do fim agendado. Backup automático do banco a cada 6 h com restauração (`npm run backup` / `npm run restore`). App instalável (PWA). ADR 0012 (hospedagem).
 - V5-4 · quests-0.1.0-exp · campaign-s1-0.1.0-exp:
   - missões diárias (3/dia, resgatáveis por 7 dias), semanais, mensais e conquistas no servidor, com progresso vindo só das partidas liquidadas;
   - calendário de login de 7 recompensas (sem reset por falta) e trilha gratuita do passe de 50 níveis (20 XP por partida, 100 por diária, 300 por semanal);

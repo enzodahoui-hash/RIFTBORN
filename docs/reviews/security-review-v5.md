@@ -64,3 +64,33 @@ Nenhum achado Crítico ou Alto novo. Os riscos aceitos da V4-2 continuam valendo
 Nenhum achado Crítico ou Alto.
 
 **Testes:** `tests/server/quests.test.ts` (5) e `tests/alpha-e2e.mjs` passos 13–14 (navegador real).
+
+---
+
+## Adendo V5-5 (2026-12-09): clãs no servidor
+
+**Escopo:** `app/src/meta/clanV5.ts` (regras puras), `app/server/clans.ts` (único dono das tabelas `clans` e `clan_members`, migração 4), rotas `GET /api/clans`, `GET /api/clan`, `POST /api/clan/action`, ganchos na liquidação de partidas e no resgate de missões, documento `social` (lista de bloqueio).
+
+**Nova fonte de valor:** 3 missões semanais de clã (100 partidas, 50 vitórias, 20 encontros de campanha), 150 créditos por membro, valores **provisórios**.
+
+**Controles:**
+- Um clã por conta, garantido pela chave primária de `clan_members` e não só pelo código.
+- Toda operação usa a conta autenticada; permissões conferidas pelo núcleo puro (`can`, hierarquia de cargos). Gravação com versão otimista: uma escrita concorrente é recusada em vez de sobrescrever.
+- Os contadores semanais só sobem em partidas **liquidadas pelo servidor** (mesma transação da liquidação) e em missões resgatadas. O cliente não informa progresso.
+- Resgate com chave derivada `clan:<semana ISO>:<missão>:<conta>` no ledger idempotente; marcação no documento do clã na mesma transação. Teste com 4 resgates paralelos: exatamente um paga 150.
+- Para receber, o membro precisa de **5 atividades próprias** na semana (evita entrar no fim da semana só para coletar).
+- Expulsão, banimento, cargos, transferência e tomada de liderança ficam no log de auditoria.
+- Transferência de liderança em duas etapas (o alvo aceita). Tomada só com o líder inativo há 30 dias, e só pelo oficial ativo (≤ 7 dias) mais antigo.
+- Chat: 280 caracteres, links bloqueados, 5 mensagens por minuto, ocultação por moderador, denúncia e bloqueio pessoal. O Preact escapa todo texto (sem HTML injetado).
+- Territórios, guerras e alianças respondem `FEATURE_DISABLED` no servidor.
+
+| ID | Severidade | Descrição | Situação |
+|---|---|---|---|
+| V5-15 | Média (aceito na Alpha) | **Clã de contas alternativas.** Um grupo de contas da mesma pessoa pode cumprir as 3 missões e cada conta recebe até 450 créditos por semana | Limitado pelo teto diário de partidas NPC com créditos e pela atividade mínima. Proposta: exigir idade mínima de conta/clã ou contar só partidas PvP. Decisão de economia pendente |
+| V5-16 | Baixa | **Convites sem limite por remetente.** Quem tem permissão de convite pode convidar qualquer usuário | Aceito: o convite só aparece para o convidado e não move valor. Limite por hora fica para depois |
+| V5-17 | Baixa | **IDs de conta visíveis aos membros.** `GET /api/clan` devolve o id interno de cada membro (usado para bloquear/expulsar) | Aceito: o id não dá acesso a nada sem a sessão |
+| V5-18 | Informativo | **Moderação sem painel.** Denúncias ficam no clã e no log de auditoria; não há fila global de moderação | Pendente para antes de abrir ao público |
+
+Nenhum achado Crítico ou Alto.
+
+**Testes:** `tests/server/clans.test.ts` (5: permissões e um clã por conta, chat, resgate paralelo, tomada de liderança, partida liquidada) e `tests/meta.mjs` (clã criado no servidor, sobrevive ao recarregar, missões bloqueadas sem progresso).

@@ -25,6 +25,11 @@ export const MIGRATIONS: { id: number; name: string; sql: string }[] = [
     CREATE TABLE matches (id TEXT PRIMARY KEY, kind TEXT NOT NULL, p1 TEXT NOT NULL, p2 TEXT NOT NULL, mode TEXT NOT NULL, ruleset TEXT NOT NULL, status TEXT NOT NULL,
       state TEXT NOT NULL, result TEXT, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL, settled INTEGER NOT NULL DEFAULT 0);
     CREATE INDEX matches_p1 ON matches(p1); CREATE INDEX matches_p2 ON matches(p2);` },
+  { id: 4, name: 'clans', sql: `
+    CREATE TABLE clans (id TEXT PRIMARY KEY, tag TEXT NOT NULL UNIQUE COLLATE NOCASE, name TEXT NOT NULL UNIQUE COLLATE NOCASE, doc TEXT NOT NULL,
+      version INTEGER NOT NULL, created_at INTEGER NOT NULL, updated_at INTEGER NOT NULL);
+    CREATE TABLE clan_members (account_id TEXT PRIMARY KEY REFERENCES accounts(id), clan_id TEXT NOT NULL REFERENCES clans(id) ON DELETE CASCADE);
+    CREATE INDEX clan_members_clan ON clan_members(clan_id);` },
 ];
 
 export function migrate(db: Db): number[] {

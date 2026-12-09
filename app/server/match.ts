@@ -20,6 +20,7 @@ import { META_CONFIG } from '../src/meta/config.ts';
 import { levelFromXp } from '../src/meta/progression.ts';
 import { getDoc, putDoc, eloUpdate, type Progress } from './players.ts';
 import type { Quests } from './quests.ts';
+import type { Clans } from './clans.ts';
 import type { MatchEvent } from '../src/meta/quests.ts';
 import { applyWin, encounterById, isUnlocked, type CampaignDoc } from '../src/meta/campaign.ts';
 import { grantQuestReward } from '../src/economy/inventory.ts';
@@ -40,6 +41,7 @@ export class Matches {
   private db: Db; private world: World; private clock: () => number;
   /** V5 §5 mission/pass progress sink (optional so the runtime stays testable alone). */
   quests?: Quests;
+  clans?: Clans;
   constructor(db: Db, world: World, clock: () => number = Date.now) { this.db = db; this.world = world; this.clock = clock; }
 
   /**
@@ -289,6 +291,7 @@ export class Matches {
       for (const [acc, p] of Object.entries(progs)) putDoc(this.db, acc, 'progress', p);
       for (const [acc, cd] of Object.entries(camps)) putDoc(this.db, acc, 'campaign', cd);
       if (this.quests) { for (const [acc, ev] of Object.entries(qev)) this.quests.recordMatch(acc, ev); for (const acc of regionsDone) this.quests.recordCampaignRegion(acc); }
+      if (this.clans) for (const [acc, ev] of Object.entries(qev)) this.clans.onMatch(acc, ev.win, ev.win && !!ev.campaign);
       if (!aborted && m.kind === 'ranqueada') {
         const r1 = getDoc(this.db, m.p1, 'rating'), r2 = getDoc(this.db, m.p2, 'rating');
         const sc = outcomes[m.p1] === 'win' ? 1 : outcomes[m.p1] === 'draw' ? 0.5 : 0;
