@@ -7,7 +7,7 @@ id=$1 origin=$2 src=$3 notes=${4:-}
 app=$(cd "$(dirname "$0")/.." && pwd); dir="$app/public/art/riftborn/$origin"; mkdir -p "$dir" "$app/../docs/art/fontes-usuario"
 read -r w h < <(identify -format '%w %h\n' "$src")
 sha=$(sha256sum "$src" | cut -c1-64)
-cp "$src" "$app/../docs/art/fontes-usuario/$id-original.webp"
+cp "$src" "$app/../docs/art/fontes-usuario/$id-original.${src##*.}"
 convert "$src" -quality 90 -strip "$dir/$id.webp"
 convert "$dir/$id.webp" -resize '480x>' -quality 82 -strip "$dir/$id-480.webp"
 convert "$dir/$id.webp" -resize '960x>' -quality 82 -strip "$dir/$id-960.webp"
