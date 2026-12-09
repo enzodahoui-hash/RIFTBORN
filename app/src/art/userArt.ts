@@ -43,4 +43,8 @@ export const USER_ART: UserArt[] = [
     sha256: '39f111e66560998161a9e7cc61a8b602468965df04fea6c8fd467302bb1b4632', originalSha256: 'a55f2782b04639e6d28378edb9ffad699d2bfff47aa1264b98b68a5005512a4e',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. Versão 2 (cabelo loiro, para diferenciar de Seraphina e Lótus); v1 guardada como valeria-da-ponte-original-v1.webp.' },
+  { id: 'bardo-mudo', origin: 'coroa-partida', file: 'coroa-partida/bardo-mudo.webp', width: 1122, height: 1402,
+    sha256: '7ca3d3bad6aaa1ec0868e2b1bb2836d87a064adcc359875b97a0295d9f21ed41', originalSha256: '95395a56edde7613b37bf6ef275bd73c91b4929a35cc245532621f04dd09dc0a',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
