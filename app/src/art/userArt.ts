@@ -75,4 +75,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'ec6f05388b04c5d3d9f012f8da958a526c570944ba67da8e118d731f2e9594e1', originalSha256: '57dfe3ef8cd5d7abe97d2a1ea8242fcbd9693708b912f77a930e412440aa0d32',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'carioca', origin: 'desvio', file: 'desvio/carioca.webp', width: 1122, height: 1402,
+    sha256: '2b55c5c499f6a0b7f407e2cb5cdd31f809a8f40c6a190662c36d4f6a7ea3e612', originalSha256: '6fc4229ba43d5b24676b4a661ec8c10162ea0f54d34e754fb677cb07bc856eab',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ATENCAO: mostra o Cristo Redentor ao fundo (monumento real com direitos de imagem reivindicados); revisar ou gerar sem ele antes de uso comercial.' },
 ];
