@@ -51,4 +51,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'd47e9852dbc7858947468f3516b0111bafabe866a1d00fb9ae0d0487dd31cc1b', originalSha256: 'e5e2af8cb72802775a0dd1fac453e457a14aa3fe594b47eb7f780d040da0224f',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'duquesa-cinza', origin: 'coroa-partida', file: 'coroa-partida/duquesa-cinza.webp', width: 1159, height: 1358,
+    sha256: '34295bd966c64b81f9c260ebc94e9674ef3b462b9bd7639c3be2d23d967277d4', originalSha256: 'e849a62547db25ebc5ae58c0339c2b0cf6e9a6a95ba395c874f4616da91e846d',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1159x1358, sem ampliação. Estilo mais fotográfico que as demais.' },
 ];
