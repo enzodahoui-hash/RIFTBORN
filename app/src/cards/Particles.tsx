@@ -1,6 +1,6 @@
 import { useEffect, useImperativeHandle, useRef } from 'preact/hooks';
 import { forwardRef } from 'preact/compat';
-import { ParticleSystem, type ParticleKind } from './particles';
+import { ParticleSystem, type ParticleKind } from './particleSystem';
 
 export interface ParticleHandle { sys: ParticleSystem | null }
 interface Props { kind?: ParticleKind | null; color?: string; rate?: number; max?: number; class?: string }
