@@ -7,13 +7,32 @@
 ## Bloco de estilo (cole no início de TODO prompt)
 
 ```
-Vertical full-art trading card illustration, 5:7 portrait, 1500x2100 px.
-NO text, NO letters, NO numbers, NO frame, NO logo, NO watermark.
-Dark fantasy comic style, highly detailed painterly rendering, sharp ink linework,
-dramatic cinematic rim lighting, low-angle heroic pose, character fills ~70% of the frame,
-face in the upper third, rich atmospheric background, deep shadows, saturated accent colors.
+TRADING CARD FULL ART for a collectible card game.
+FORMAT: vertical portrait, aspect ratio 4:5 (or 5:7), at least 1200x1500 px. Never square, never landscape.
+COMPOSITION (the game draws name, rarity gem and stats on top of the art):
+- one single character, centered horizontally, seen from a slightly low angle, from head to knees;
+- the face sits between 15% and 40% of the image height; leave ~10% empty space above the head;
+- nothing important in the bottom 30% (keep it background, legs or smoke, darker and calmer);
+- nothing important in the outer 6% of the left and right edges (it may be cropped).
+STYLE: dark fantasy comic illustration, painterly, highly detailed, sharp ink linework,
+dramatic cinematic rim lighting, deep shadows, saturated accent colors, rich atmospheric background.
+NOT photorealistic, not a photo, not 3D render.
+ABSOLUTELY NO text, letters, numbers, words, signs, labels, logos, watermarks, signatures,
+UI, card frame or border. ID badges, screens and posters must be blank.
+No crowns or symbols from other factions in the background.
 Original character design, not resembling any existing franchise character.
 ```
+
+Negativo (se a IA tiver campo de "negative prompt"):
+
+```
+text, letters, words, numbers, sign, label, logo, watermark, signature, card frame, border, UI,
+square image, landscape, cropped head, face at the bottom, multiple characters, photo, photorealistic, 3d render, blurry
+```
+
+**Personagem com rosto real (ex.: Estagiário 7 com o seu rosto):** anexe sua foto como referência e acrescente `keep the face likeness of the reference photo, but drawn in the same painterly comic style`.
+
+**Ao salvar:** PNG ou WebP, nome = id do personagem (`estagiario-7.png`), e envie aqui **como arquivo anexado** (não só colado na conversa).
 
 Cenário por origem (acrescente depois da descrição):
 - **Ferrum** — industrial science city: copper pipes, steam, sparks, glowing green chemicals, workshops; orange and teal light.
