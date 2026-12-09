@@ -39,7 +39,19 @@ export function createApp(db: Db, opts: AppOpts = {}) {
     req.on('end', () => { if (over) return reject(new HttpError(413, 'TOO_LARGE', 'Requisição grande demais.')); if (!chunks.length) return resolve({}); try { resolve(JSON.parse(Buffer.concat(chunks).toString('utf8'))); } catch { reject(new HttpError(400, 'BAD_JSON')); } });
     req.on('error', reject);
   });
-  const ipOf = (req: IncomingMessage) => (req.socket.remoteAddress ?? 'unknown');
+  /**
+   * Client IP for auth rate limits. By default the socket address (cannot be spoofed). Behind known reverse proxies
+   * (ADR 0012: Vercel rewrite → host load balancer) set RIFTBORN_PROXY_HOPS to the number of TRUSTED proxies: the
+   * address is taken that many entries from the RIGHT of X-Forwarded-For, never the client-controlled leftmost one.
+   */
+  const hops = Math.max(0, Math.min(5, Number(process.env.RIFTBORN_PROXY_HOPS ?? 0) || 0));
+  const ipOf = (req: IncomingMessage) => {
+    const sock = req.socket.remoteAddress ?? 'unknown';
+    const xff = req.headers['x-forwarded-for'];
+    if (!hops || typeof xff !== 'string') return sock;
+    const parts = xff.split(',').map((x) => x.trim()).filter(Boolean);
+    return parts[parts.length - hops] ?? sock;
+  };
   const bearer = (req: IncomingMessage) => { const h = req.headers.authorization; return typeof h === 'string' && h.startsWith('Bearer ') ? h.slice(7) : ''; };
   const needAuth = (req: IncomingMessage): Account => {
     const acc = authenticate(db, bearer(req));

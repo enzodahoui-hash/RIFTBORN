@@ -18,8 +18,9 @@ if (process.env.RIFTBORN_SEED === '1') {
   console.log(`[riftborn] seed de teste: criadas [${r.created.join(', ') || '—'}], já existiam [${r.existing.join(', ') || '—'}]`);
 }
 const port = Number(process.env.PORT ?? 8787);
-const host = '127.0.0.1';   // local only: the API is never exposed on the network by default
-app.server.listen(port, host, () => { console.log(`[riftborn] servidor local em http://127.0.0.1:${port} (db: ${file}) — NÃO é produção`); });
+// Local only by default. In a container on a hosting service set RIFTBORN_HOST=0.0.0.0 (ADR 0012).
+const host = process.env.RIFTBORN_HOST ?? '127.0.0.1';
+app.server.listen(port, host, () => { console.log(`[riftborn] servidor em http://${host}:${port} (db: ${file}) — Alpha, NÃO é produção`); });
 app.start();
 // Automatic snapshot every RIFTBORN_BACKUP_HOURS (default 6; 0 disables). Keeps the newest 10.
 const every = Number(process.env.RIFTBORN_BACKUP_HOURS ?? 6);

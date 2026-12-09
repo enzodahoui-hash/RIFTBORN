@@ -1,0 +1,8 @@
+node_modules
+dist
+test-results
+docs-shots
+server/data
+public
+tests
+*.log
