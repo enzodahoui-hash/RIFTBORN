@@ -20,7 +20,7 @@ export function side(f: Fighter, invested: number, o: Partial<SideInput> = {}): 
     origins: o.origins ?? computeOrigins(hand, R), synergies: o.synergies ?? [], statuses: o.statuses ?? [] };
 }
 export function input(p1: SideInput, p2: SideInput, o: Partial<RoundInput> = {}): RoundInput {
-  return { round: o.round ?? 1, mode: o.mode ?? M, ruleset: o.ruleset ?? R, initiative: o.initiative ?? 'p1', sides: { p1, p2 }, perMatchUses: o.perMatchUses ?? {}, roll: o.roll ?? (() => true) };
+  return { round: o.round ?? 1, mode: o.mode ?? M, ruleset: o.ruleset ?? R, initiative: o.initiative ?? 'p1', sides: { p1, p2 }, perMatchUses: o.perMatchUses ?? {}, roll: o.roll ?? (() => true), mutators: o.mutators };
 }
 
 export const ab = (a: Omit<AbilityDef, 'priority' | 'name' | 'text'> & Partial<AbilityDef>): AbilityDef => ({ name: a.id, text: a.id, priority: 30, ...a });

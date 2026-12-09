@@ -24,6 +24,10 @@ export interface PlayerView {
   seed?: number;                       // revealed only after the match ends (audit/replay)
   rngLog?: MatchState['rngLog'];
   stateVersion: number;                // monotonic, for reconnection/diffing
+  /** V5 PvE boss mechanics (public rule, fixed at creation) */
+  mutators?: MatchState['mutators'];
+  /** per-match activations so far (derived from revealed rounds only) */
+  perMatchUses?: Record<string, number>;
 }
 
 export function viewFor(s: MatchState, me: Side): PlayerView {
@@ -42,6 +46,7 @@ export function viewFor(s: MatchState, me: Side): PlayerView {
     rounds: s.rounds, result: s.result,
     seed: over ? s.seed : undefined, rngLog: over ? s.rngLog : undefined,
     stateVersion: s.events.length,
+    mutators: s.mutators, perMatchUses: s.perMatchUses,
   };
 }
 

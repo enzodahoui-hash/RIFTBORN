@@ -42,7 +42,7 @@ export function modText(m: ModifierLog, me: Side): string {
   const who = m.side === me ? 'Você' : 'Oponente';
   const sign = m.amount > 0 ? '+' : '';
   const val = m.stat === 'block' || m.stat === 'protect' || m.stat === 'status' ? (m.note ?? '') : `${sign}${m.amount}${m.stat === 'attackPct' ? '%' : ''}`;
-  const src = ({ ability: 'habilidade', bonus: 'bônus de origem', synergy: 'sinergia', arena: 'arena' } as Record<string, string>)[m.source] ?? m.source;
+  const src = ({ ability: 'habilidade', bonus: 'bônus de origem', synergy: 'sinergia', arena: 'arena', boss: 'mecânica do chefe' } as Record<string, string>)[m.source] ?? m.source;
   return `${who} · ${STAT[m.stat]} ${val} — ${m.sourceName} (${src})${m.cancelled ? ` · cancelado: ${m.cancelled}` : ''}`;
 }
 export const charName = (id: string) => RULESET.characters[id]?.name ?? id;

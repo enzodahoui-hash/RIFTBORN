@@ -12,9 +12,9 @@ import { resolveRound, type RoundInput, type SideInput } from './resolve.ts';
  * Actions allowed depend on the state; everything else is rejected with an explicit error.
  * The client is never trusted for results, attack, damage, energy, life, draws, rewards or time.
  */
-export const ENGINE_VERSION = 'e0.2.0';
+export const ENGINE_VERSION = 'e0.3.0';   // e0.3.0: optional PvE boss mutators (no change when absent)
 
-export interface CreateOpts { matchId: string; seed: number; mode: ModeConfig; ruleset: Ruleset; p1: PlayerEntry; p2: PlayerEntry; now?: number }
+export interface CreateOpts { matchId: string; seed: number; mode: ModeConfig; ruleset: Ruleset; p1: PlayerEntry; p2: PlayerEntry; now?: number; mutators?: MatchState['mutators'] }
 
 function clone(s: MatchState): MatchState {
   // ruleset and mode are frozen/shared snapshots; everything mutable is copied
@@ -30,6 +30,7 @@ export function createMatch(o: CreateOpts): MatchState {
     matchId: o.matchId, rulesetId: o.ruleset.id, engineVersion: ENGINE_VERSION, mode: o.mode, seed: o.seed >>> 0, rngCounter: 0, rngLog: [],
     status: 'created', round: 0, players: { p1: blankPlayer(o.p1), p2: blankPlayer(o.p2) }, pending: { p1: null, p2: null }, seenActionIds: [], rounds: [],
     errors: [], ruleset: o.ruleset, perMatchUses: {}, events: [], rewardsGranted: false, deadline: null,
+    ...(o.mutators && (o.mutators.p1 || o.mutators.p2) ? { mutators: o.mutators } : {}),
   };
   ev(s, 'created', o.matchId, o.now);
   // validating
@@ -149,7 +150,7 @@ export function resolvePending(prev: MatchState, now = 0): MatchState {
   // 4 consume energy (validated again, defensively)
   const a1 = s.pending.p1!, a2 = s.pending.p2!;
   const inp: RoundInput = {
-    round: s.round, mode: s.mode, ruleset: s.ruleset, initiative, perMatchUses: s.perMatchUses,
+    round: s.round, mode: s.mode, ruleset: s.ruleset, initiative, perMatchUses: s.perMatchUses, mutators: s.mutators,
     sides: { p1: sideInput(s, 'p1', a1.slot, a1.energy), p2: sideInput(s, 'p2', a2.slot, a2.energy) },
     roll: (p, ctx) => drawInt(s, 10000, 'chance', ctx) < Math.round(p * 10000),
   };

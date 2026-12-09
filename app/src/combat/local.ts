@@ -52,8 +52,8 @@ export function npcSubmit(s: MatchState, side: Side, r: Ruleset, prof: NpcProfil
 }
 
 /** Plays a whole match with two NPC policies (headless; used by the simulator, tests and the lab). */
-export function playHeadless(o: { matchId: string; seed: number; mode: ModeConfig; ruleset: Ruleset; p1: PlayerEntry; p2: PlayerEntry; npc: Record<Side, NpcProfile> }): MatchState {
-  let s = createMatch({ matchId: o.matchId, seed: o.seed, mode: o.mode, ruleset: o.ruleset, p1: o.p1, p2: o.p2 });
+export function playHeadless(o: { matchId: string; seed: number; mode: ModeConfig; ruleset: Ruleset; p1: PlayerEntry; p2: PlayerEntry; npc: Record<Side, NpcProfile>; mutators?: MatchState['mutators'] }): MatchState {
+  let s = createMatch({ matchId: o.matchId, seed: o.seed, mode: o.mode, ruleset: o.ruleset, p1: o.p1, p2: o.p2, mutators: o.mutators });
   let t = 0;
   while (!isOver(s)) {
     s = startRound(s, t);

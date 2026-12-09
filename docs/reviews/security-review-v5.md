@@ -121,3 +121,14 @@ Nenhum achado Crítico ou Alto.
 Nenhum achado Crítico ou Alto.
 
 **Testes:** `tests/meta/tournament.test.ts` (4), `tests/server/tournaments.test.ts` (2: torneio completo de 8 com 2 partidas jogadas inteiras, prêmios exatos, idempotência e limite semanal; W.O. sem prêmio).
+
+
+---
+
+## Adendo V5-7 (2026-12-09): mecânicas dos chefes
+
+**Escopo:** `src/combat/bosses.ts`, `resolve.ts` (fonte `boss`), `server/match.ts` (`startCampaign`).
+- A mecânica é escolhida pelo servidor a partir do encontro; o cliente não envia nem escolhe mutadores.
+- Mutadores são públicos (texto da regra) e não revelam escolhas ocultas; `PlayerView` só ganha `mutators` e `perMatchUses`.
+- Sem nova fonte de valor: a recompensa do encontro continua a da campanha, paga uma vez.
+- Achados: nenhum. Risco de design (não de segurança): dificuldade alta com deck inicial (ver simulação).

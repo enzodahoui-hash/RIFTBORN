@@ -32,7 +32,7 @@ export default function Campaign() {
         {reg && <>
           <section class="panel panel--glass" style="margin-bottom:16px">
             <div class="eyebrow">Chefe final da região</div><h2 class="display" style="font-size:1.6rem">{reg.boss}</h2>
-            <p class="small muted">Mecânica prevista: {reg.mechanic}. <b>Ainda não aplicada pelo motor de combate</b>: por enquanto o chefe é um NPC comum na dificuldade do encontro.</p>
+            <p class="small muted">Mecânica do chefe final ({reg.boss}): {reg.mechanic}. Aplicada pelo servidor só no encontro final da região; as elites dos capítulos 1 e 2 são NPCs comuns.</p>
           </section>
           <div class="meta-grid">
             {reg.chapters.map((c) => (

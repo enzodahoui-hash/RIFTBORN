@@ -1,4 +1,4 @@
-import type { AbilityDef, AbilitySource, CardCalc, Condition, Effect, Fighter, ModeConfig, ModifierLog, OriginStatus, Ruleset, Side, Status, SynergyDef } from './types.ts';
+import type { AbilityDef, AbilitySource, BossMutator, CardCalc, Condition, Effect, Fighter, ModeConfig, ModifierLog, OriginStatus, Ruleset, Side, Status, SynergyDef } from './types.ts';
 import { other } from './types.ts';
 import { clampDrain, synergyStaticActive } from './rules.ts';
 
@@ -24,6 +24,8 @@ export interface RoundInput {
   round: number; mode: ModeConfig; ruleset: Ruleset; initiative: Side;
   sides: Record<Side, SideInput>;
   perMatchUses: Record<string, number>;
+  /** V5 PvE boss mechanics (public), per side */
+  mutators?: Partial<Record<Side, BossMutator>>;
   /** chance resolver; engine → authoritative RNG; AI preview → fixed outcome */
   roll: (p: number, context: string) => boolean;
 }
@@ -59,6 +61,8 @@ export function evalCondition(c: Condition, side: Side, inp: RoundInput): boolea
     case 'allyUsed': return me.usedChars.includes(c.characterId);
     case 'opponentIs': return op.fighter.characterId === c.characterId;
     case 'originActive': return me.origins.some(o => o.origin === c.origin && o.active);
+    case 'evenRound': return inp.round % 2 === 0;
+    case 'lifeLte': return me.life <= c.n;
     case 'not': return !evalCondition(c.c, side, inp);
   }
 }
@@ -80,6 +84,8 @@ function collectSources(inp: RoundInput): Src[] {
     if (ori?.bonus) out.push({ side, source: 'bonus', def: ori.bonus.ability, active: false });
     for (const s of inp.ruleset.synergies) if (synergyApplies(s, side, inp)) out.push({ side, source: 'synergy', def: s.ability, active: false });
     for (const a of inp.mode.arenaEffects) out.push({ side, source: 'arena', def: a.ability, active: false });
+    const boss = inp.mutators?.[side];
+    if (boss) out.push({ side, source: 'boss', def: boss.ability, active: false });
   }
   // deterministic order independent of object insertion: priority, then side, then id
   return out.sort((a, b) => a.def.priority - b.def.priority || a.side.localeCompare(b.side) || a.def.id.localeCompare(b.def.id));

@@ -143,3 +143,6 @@
   -webkit-mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); mask-image: radial-gradient(closest-side, #000 55%, transparent 100%); pointer-events: none; }
 .arena-preview { margin: 0; display: grid; gap: 4px; justify-items: start; }
 .arena-preview img { width: auto; max-width: min(100%, 221px); height: auto; border-radius: 10px; border: 1px solid rgba(255,255,255,.12); }
+
+/* V5-7: public boss rule */
+.b-boss { margin: 6px auto 0; max-width: 760px; padding: 6px 12px; border: 1px solid color-mix(in oklab, var(--brass-3) 60%, transparent); border-radius: 10px; background: color-mix(in oklab, var(--ink-2) 85%, #400); text-align: center; }

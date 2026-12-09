@@ -325,6 +325,7 @@ function Battle({ host, cfg, onExit, onAgain }: { host: RemoteMatchHost; cfg: Se
         </div>
         <PlayerHud p={P} side="me" life={life(me)} energy={en(me)} max={v.mode.startLife} maxE={v.mode.startEnergy} status={locked && selecting ? 'Confirmado' : ''} />
       </header>
+      {v.mutators?.[opp] && <p class="b-boss small" data-testid="boss-rule" role="note"><b>Mecânica do chefe · {v.mutators[opp]!.boss}:</b> {v.mutators[opp]!.text}</p>}
 
       <div class="b-body">
         {/* opponent hand (public) */}

@@ -26,6 +26,8 @@ export type Condition =
   | { k: 'allyUsed'; characterId: string }                   // used in a previous round
   | { k: 'opponentIs'; characterId: string }                 // the revealed opposing card
   | { k: 'originActive'; origin: OriginId }                  // own origin bonus active (composition)
+  | { k: 'evenRound' }                                      // V5 bosses: rounds 2 and 4
+  | { k: 'lifeLte'; n: number }                             // own life at the start of the round ≤ n
   | { k: 'not'; c: Condition };
 
 /**
@@ -50,7 +52,9 @@ export type Effect =
 /** When the effect resolves. 'reveal' = stat/blocking phase (steps 7–13). Others = after damage (step 16). */
 export type Trigger = 'reveal' | 'win' | 'lose' | 'after';
 
-export type AbilitySource = 'ability' | 'bonus' | 'synergy' | 'arena';
+export type AbilitySource = 'ability' | 'bonus' | 'synergy' | 'arena' | 'boss';
+/** V5 §4 PvE boss mechanic: public rule attached to ONE side of a match (never used in PvP). */
+export interface BossMutator { id: string; boss: string; text: string; ability: AbilityDef }
 
 export interface AbilityDef {
   id: string;
@@ -244,6 +248,8 @@ export interface MatchState {
   rewardsGranted: boolean;
   /** authoritative decision deadline (server clock, ms) for the current round */
   deadline: number | null;
+  /** V5 PvE boss mechanics per side (public, fixed at creation) */
+  mutators?: Partial<Record<Side, BossMutator>>;
 }
 
 export type EngineError =

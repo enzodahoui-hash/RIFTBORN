@@ -21,6 +21,8 @@ import { levelFromXp } from '../src/meta/progression.ts';
 import { getDoc, putDoc, eloUpdate, type Progress } from './players.ts';
 import type { Quests } from './quests.ts';
 import type { Clans } from './clans.ts';
+import { BOSS_MUTATORS } from '../src/combat/bosses.ts';
+import type { BossMutator } from '../src/combat/types.ts';
 import type { Tournaments } from './tournaments.ts';
 import type { MatchEvent } from '../src/meta/quests.ts';
 import { applyWin, encounterById, isUnlocked, type CampaignDoc } from '../src/meta/campaign.ts';
@@ -87,22 +89,22 @@ export class Matches {
     const enc = typeof encounterId === 'string' ? encounterById(encounterId) : undefined;
     if (!enc) throw new MatchError('NOT_FOUND', 'Encontro inexistente.');
     if (!isUnlocked(getDoc(this.db, account, 'campaign'), enc.id)) throw new MatchError('LOCKED', 'Conclua o encontro anterior primeiro.');
-    return this.startNpc(account, deck, enc.difficulty, 'pve-treino', enc.id);
+    return this.startNpc(account, deck, enc.difficulty, 'pve-treino', enc.id, enc.finalBoss ? BOSS_MUTATORS[enc.region] : undefined);
   }
 
-  startNpc(account: string, deck: unknown, difficulty: unknown, modeId: unknown = 'pve-treino', campaign?: string): PlayerView {
+  startNpc(account: string, deck: unknown, difficulty: unknown, modeId: unknown = 'pve-treino', campaign?: string, boss?: BossMutator): PlayerView {
     const diff = DIFFS.includes(difficulty as Difficulty) ? (difficulty as Difficulty) : 'normal';
     const mode = MODES[typeof modeId === 'string' && MODES[modeId]?.kind === 'pve' ? modeId : 'pve-treino'];
     const me = this.entry(account, deck);
     const seed = randomInt(0, 0x7fffffff);
     const npc = npcEntry(RULESET, mode, seed, 'Rival NPC'); if (!npc) throw new MatchError('NPC_DECK');
     const id = `m_${randomUUID()}`;
-    const state = createMatch({ matchId: id, seed, mode, ruleset: RULESET, p1: me, p2: npc, now: this.clock() });
+    const state = createMatch({ matchId: id, seed, mode, ruleset: RULESET, p1: me, p2: npc, now: this.clock(), mutators: boss ? { p2: boss } : undefined });
     if (state.status === 'aborted') throw new MatchError('BAD_DECK', state.errors.join(' | '));
     const m: Live = { id, kind: 'npc', p1: account, p2: npc.id, npc: { difficulty: diff, personality: 'equilibrada', seed }, difficulty: diff, state, settled: false, ready: { p1: false, p2: true }, graceUntil: this.clock() + INTRO_MS, campaign };
     this.live.set(id, m);
     this.advance(m);
-    auditLog(this.db, account, 'match.start_npc', { id, diff, campaign });
+    auditLog(this.db, account, 'match.start_npc', { id, diff, campaign, boss: boss?.id });
     return viewFor(m.state, 'p1');
   }
 

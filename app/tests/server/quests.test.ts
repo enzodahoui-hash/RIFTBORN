@@ -180,3 +180,26 @@ test('campanha S1: 63 encontros; ordem obrigatória; recompensa de capítulo pag
     fullInvariants(app.world.state);
   } finally { await close(); }
 });
+
+test('chefe final da região recebe a mecânica pública; elites e encontros comuns não', async () => {
+  NOW = Date.parse('2026-12-09T12:00:00Z');
+  const C = await import('../../src/meta/campaign.ts');
+  const { putDoc } = await import('../../server/players.ts');
+  const { db, app, call, close } = await boot();
+  try {
+    const a = await reg(call, 'chefeiro');
+    const deck = legalDeck(app.world.myInventory(a.account.id).units);
+    // unlock the whole Véu region except the final boss (tests the start path, not the progression)
+    const reg_ = C.REGIONS.find((r) => r.id === 'veu')!;
+    const all = reg_.chapters.flatMap((c) => c.encounters.map((e) => e.id));
+    putDoc(db, a.account.id, 'campaign', { v: 1, done: all.slice(0, -1), chaptersPaid: [], regionsDone: [] });
+    const elite = (await call('POST', '/api/campaign/start', { deck, encounter: 's1.veu.c2.e3' }, a.token)).json;
+    assert.equal(elite.mutators, undefined, 'elite do capítulo 2 é NPC comum');
+    await call('POST', `/api/match/${elite.matchId}/forfeit`, {}, a.token);
+    const boss = (await call('POST', '/api/campaign/start', { deck, encounter: 's1.veu.c3.e3' }, a.token)).json;
+    assert.equal(boss.mutators?.p2?.boss, 'A Boca do Vazio');
+    assert.equal(boss.mutators?.p1, undefined, 'o jogador nunca recebe mutador');
+    await call('POST', `/api/match/${boss.matchId}/forfeit`, {}, a.token);
+  } finally { await close(); }
+});
+

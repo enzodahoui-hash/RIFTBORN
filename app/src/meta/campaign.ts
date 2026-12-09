@@ -3,15 +3,16 @@
  * PURE content + rules. Names of regions, chapters and final bosses come verbatim from the V5 directive; no lore is
  * invented here: encounter dialogue is marked as pending (`textPending`). Rewards are versioned data read only by the
  * server (`first completion` of a chapter pays once; repeats pay normal match rewards only).
- * PvE boss mechanics are DESCRIBED here but NOT yet applied by the combat engine (flag `mechanicActive: false`).
+ * PvE boss mechanics (V5-7): applied by the combat engine to the NPC side of the FINAL boss encounter of each region
+ * (chapter 3, encounter 3) — see src/combat/bosses.ts. Elites of chapters 1–2 are regular NPCs.
  */
 import type { QReward } from './quests.ts';
 
-export const CAMPAIGN_VERSION = 'campaign-s1-0.1.0-exp';
+export const CAMPAIGN_VERSION = 'campaign-s1-0.2.0-exp';
 export type Diff = 'facil' | 'normal' | 'dificil';
-export interface Encounter { id: string; n: 1 | 2 | 3; kind: 'npc' | 'chefe'; difficulty: Diff; title: string; textPending: true }
+export interface Encounter { id: string; n: 1 | 2 | 3; kind: 'npc' | 'chefe'; difficulty: Diff; title: string; textPending: true; finalBoss: boolean; region: string }
 export interface Chapter { id: string; region: string; n: 1 | 2 | 3; title: string; encounters: Encounter[]; reward: QReward }
-export interface Region { id: string; name: string; boss: string; mechanic: string; mechanicActive: false; chapters: Chapter[] }
+export interface Region { id: string; name: string; boss: string; mechanic: string; mechanicActive: true; chapters: Chapter[] }
 
 const RAW: [string, string, [string, string, string], string, string][] = [
   ['ordem-do-eclipse', 'Eclipse', ['Porto silencioso', 'Nona sombra', 'Memória partida'], 'O Devorador de Ecos', 'Após perder uma rodada, ganha +3 de ataque na seguinte'],
@@ -31,14 +32,14 @@ const CH_REWARD: QReward[] = [
 const DIFFS: Diff[][] = [['facil', 'facil', 'normal'], ['normal', 'normal', 'dificil'], ['normal', 'dificil', 'dificil']];
 
 export const REGIONS: Region[] = RAW.map(([id, name, chapters, boss, mechanic]) => ({
-  id, name, boss, mechanic, mechanicActive: false,
+  id, name, boss, mechanic, mechanicActive: true,
   chapters: chapters.map((title, ci) => {
     const chId = `s1.${id}.c${ci + 1}`;
     return {
       id: chId, region: id, n: (ci + 1) as 1 | 2 | 3, title, reward: CH_REWARD[ci],
       encounters: ([1, 2, 3] as const).map((n) => ({
         id: `${chId}.e${n}`, n, kind: n === 3 ? 'chefe' : 'npc', difficulty: DIFFS[ci][n - 1],
-        title: n === 3 ? (ci === 2 ? `Chefe final: ${boss}` : 'Elite do capítulo') : `Encontro ${n}`, textPending: true,
+        title: n === 3 ? (ci === 2 ? `Chefe final: ${boss}` : 'Elite do capítulo') : `Encontro ${n}`, textPending: true, finalBoss: n === 3 && ci === 2, region: id,
       })),
     } satisfies Chapter;
   }),

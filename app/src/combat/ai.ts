@@ -69,7 +69,7 @@ function sideInputFromView(v: PlayerView, side: Side, slot: number, invested: nu
 export function evaluatePair(v: PlayerView, ruleset: Ruleset, mine: Choice, theirs: Choice, w: Weights): number {
   const me = v.me, op = other(me);
   const base = (initiative: Side, chanceOk: boolean): RoundOutcome => resolveRound({
-    round: v.round, mode: v.mode, ruleset, initiative, perMatchUses: {},
+    round: v.round, mode: v.mode, ruleset, initiative, perMatchUses: v.perMatchUses ?? {}, mutators: v.mutators,
     sides: { [me]: sideInputFromView(v, me, mine.slot, mine.energy), [op]: sideInputFromView(v, op, theirs.slot, theirs.energy) } as RoundInput['sides'],
     roll: () => chanceOk,
   });

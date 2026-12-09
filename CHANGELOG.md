@@ -3,6 +3,11 @@
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
 ## [Não publicado] V5 — Alpha local jogável
+
+### V5-7 · Mecânicas dos chefes finais
+- Cada região tem um chefe final com regra própria (`src/combat/bosses.ts`), aplicada só ao lado do NPC no encontro final do capítulo 3. Motor `e0.3.0`; sem mecânica o comportamento é idêntico ao anterior.
+- A Arena mostra a regra do chefe durante a partida. Campanha `campaign-s1-0.2.0-exp`.
+- Simulação N=1000 por região (`docs/test-report/sim/bosses/`): com o deck inicial, vencer o chefe final fica entre 6,0% e 12,6% — **abaixo do alvo de "vencível com deck acessível"**; ajuste pendente.
 - V5-6 · tourn-0.1.0-exp: torneios no servidor (8 e 16 jogadores, sempre um aberto de cada; eliminação simples, melhor de 3 com partidas PvP reais; check-in e W.O. em 10 min; prêmios provisórios 500/250/100 com limite de 1 por semana e só para quem jogou). Aba "Torneios (servidor)" no Ranking substitui a chave local. Revisão V5-19…V5-21.
 - V5-5 · clans-0.2.0-exp:
   - clãs no servidor (migração 4): fundar, buscar, entrar (aberto), pedir e aprovar (fechado), convites, cargos personalizados, expulsão/banimento auditados;
