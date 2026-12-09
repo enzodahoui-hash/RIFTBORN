@@ -35,4 +35,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'dfdba70dee18eadd18e65b209fc157da3cedccb67dd1ea6507bde823123f4f84', originalSha256: '2e2707fbcd4a950b00e3ca3fccbef9a093d98c6adb7bea94914f6a04e1865d93',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'sir-pato', origin: 'coroa-partida', file: 'coroa-partida/sir-pato.webp', width: 1122, height: 1402,
+    sha256: '10d6b1e42d2f874d61592c25e11974e6fc8558994eab4bba1827e41022bfc097', originalSha256: '81237b942597487b15128056bb3169623ddab019f152090881ecf544e261f178',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
