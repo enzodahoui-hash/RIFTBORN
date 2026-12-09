@@ -79,4 +79,8 @@ export const USER_ART: UserArt[] = [
     sha256: '2b55c5c499f6a0b7f407e2cb5cdd31f809a8f40c6a190662c36d4f6a7ea3e612', originalSha256: '6fc4229ba43d5b24676b4a661ec8c10162ea0f54d34e754fb677cb07bc856eab',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ATENCAO: mostra o Cristo Redentor ao fundo (monumento real com direitos de imagem reivindicados); revisar ou gerar sem ele antes de uso comercial.' },
+  { id: 'nina-faisca', origin: 'desvio', file: 'desvio/nina-faisca.webp', width: 1122, height: 1402,
+    sha256: '69909d6b39c2e22cd18f2a8e9ec83ae286fe89305fab8aa0c938878a3ad5af5a', originalSha256: '9d3131e0c411f6c8bcde6da354861db23b925e583cdbceb7bd7a21aa9b7609c1',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ATENCAO: o tenis tem uma curva branca parecida com logotipo de marca esportiva; revisar antes de uso comercial.' },
 ];
