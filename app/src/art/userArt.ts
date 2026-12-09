@@ -39,4 +39,8 @@ export const USER_ART: UserArt[] = [
     sha256: '10d6b1e42d2f874d61592c25e11974e6fc8558994eab4bba1827e41022bfc097', originalSha256: '81237b942597487b15128056bb3169623ddab019f152090881ecf544e261f178',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'valeria-da-ponte', origin: 'coroa-partida', file: 'coroa-partida/valeria-da-ponte.webp', width: 1122, height: 1402,
+    sha256: '9e2e1c5f76c0a41a1bf34a2df6653bcf4db2eaf354c13d4a873f2d979f9deb49', originalSha256: 'ca5673978a60705145a888dae6336d9f176aed2264b9b77d4f8f58e25a905710',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];

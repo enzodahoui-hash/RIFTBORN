@@ -1,6 +1,6 @@
 # Personagens oficiais sem arte individual aprovada (2026-12-09)
 
-48 de 70 têm Full Art servida (Tostex, Bateria, N-404, Gaspard Carrasco, Aurel, Lótus Carmesim, Seraphina de Ferro e Sir Pato recebidas do usuário em 2026-12-09, registro em `app/src/art/userArt.ts`). Os 22 abaixo não têm arte individual em nenhum pacote recebido (v1, V2, V3, V5). Pranchas de triagem e referências de grupo não são importadas (regra do projeto).
+49 de 70 têm Full Art servida (Tostex, Bateria, N-404, Gaspard Carrasco, Aurel, Lótus Carmesim, Seraphina de Ferro, Sir Pato e Valéria da Ponte recebidas do usuário em 2026-12-09, registro em `app/src/art/userArt.ts`). Os 21 abaixo não têm arte individual em nenhum pacote recebido (v1, V2, V3, V5). Pranchas de triagem e referências de grupo não são importadas (regra do projeto).
 
 Enquanto a arte não chega, a carta mostra só assets já aprovados da origem: fundo da arena da origem + emblema da origem, com o selo **ARTE OFICIAL PENDENTE**. Nada é inventado. Quando o arquivo chegar no kit com `served: true`, a carta troca sozinha (`app/src/art/rasterArt.ts`).
 
@@ -8,7 +8,7 @@ Enquanto a arte não chega, a carta mostra só assets já aprovados da origem: f
 |---|---|---|
 | Ordem do Eclipse | Taro | 1 |
 | Ferrum | Estagiário 7 (arquivo pendente; uso do rosto autorizado pelo próprio usuário) | 1 |
-| Coroa Partida | Valéria da Ponte, Bardo Mudo, Escudeiro Bento, Duquesa Cinza, Aldo da Guarda | 5 |
+| Coroa Partida | Bardo Mudo, Escudeiro Bento, Duquesa Cinza, Aldo da Guarda | 4 |
 | Instinto | Rufus Punho de Pedra, Sapo Sensei, Galo Nervoso, Luma das Flores, Pingo | 5 |
 | Desvio | Zeca do Trem, Beco, Dona Gilda, Doutor Gambito, Nina Faísca, Mano Touro, Rato Branco, Carioca, Velha da Linha, Pipa | 10 |
 
