@@ -23,4 +23,8 @@ export const USER_ART: UserArt[] = [
     sha256: 'e05dbdc2d24725b2ba68dc6fbb0ee440a6540f98462dbc53808d32986f2364ba', originalSha256: '0ea11d48fd6a74dee666234d0a9ed7c5786c613390996af87265acaa5c5db984',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'aurel', origin: 'coroa-partida', file: 'coroa-partida/aurel.webp', width: 1122, height: 1402,
+    sha256: '6eaee9db6d57573505fa192761340c467c46a2c92195572b0094520a7f39573e', originalSha256: 'f194e9d9e66f997a6d11b517a3d5103d80d298033984880aff02678fc6c1a169',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. Sem a coroa quebrada flutuante nem o trono do brief.' },
 ];
