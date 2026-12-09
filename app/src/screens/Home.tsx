@@ -1,11 +1,14 @@
-import { useMemo } from 'preact/hooks';
+import { useEffect, useMemo, useState } from 'preact/hooks';
 import { Btn, DemoTag, Meter } from '@/ui/common';
 import { Card } from '@/cards/Card';
 import { toCardView } from '@/cards/viewModel';
 import { makeUnit } from '@/demo/units';
 import { useMyUnits, ownedCharacters } from '@/inventory/units';
 import { CHAR_BY_ID } from '@/demo/characters';
-import { CHAPTERS, MISSIONS, NEWS, TIMELINE } from '@/demo/world';
+import { NEWS, TIMELINE } from '@/demo/world';
+import { questsStore, loadQuests } from '@/net/quests';
+import { api } from '@/net/api';
+import type { campaignView } from '@/meta/campaign';
 import { Emblem } from '@/art/emblems';
 import { OriginSymbol } from '@/art/emblems';
 import { ORIGINS, RARITIES } from '@/config/universe';
@@ -21,8 +24,9 @@ export default function Home() {
   const sorted = useMemo(() => [...units].sort((a, b) => tier(b.characterId) - tier(a.characterId)), [units]);
   const hero = useMemo(() => toCardView(sorted[0] ?? { ...makeUnit(CHAR_BY_ID.zed, 1, 0, true), demo: true }), [sorted]);
   const highlights = useMemo(() => sorted.slice(0, 6).map(toCardView), [sorted]);
-  const chapter = CHAPTERS.find(c => c.status === 'atual')!;
-  const done = chapter.objectives.filter(o => o.done).length;
+  const { v: q } = useStore(questsStore);
+  const [camp, setCamp] = useState<ReturnType<typeof campaignView> | null>(null);
+  useEffect(() => { void loadQuests().catch(() => undefined); api<ReturnType<typeof campaignView>>('GET', '/api/campaign').then(setCamp).catch(() => undefined); }, []);
   const found = ownedCharacters().size;
   const live = TIMELINE.find(t => t.status === 'atual')!;
   const hot = ORIGINS[hero.origin];
@@ -31,17 +35,16 @@ export default function Home() {
       <MainMenu />
 
       <div class="home__grid">
-        <section class="panel panel--glass home__camp">
-          <h2 class="panel__title">Campanha</h2>
-          <div class="eyebrow">Capítulo {chapter.n}</div><h3 class="display">{chapter.title}</h3>
-          <p class="small muted">{chapter.blurb}</p>
-          <Meter v={(done / chapter.objectives.length) * 100} />
-          <p class="small">{done}/{chapter.objectives.length} objetivos</p>
-          <Btn size="sm" variant="secondary" href="#/campaign" icon="chevron">Abrir capítulo</Btn>
+        <section class="panel panel--glass home__camp" data-testid="home-campaign">
+          <h2 class="panel__title">Campanha · Temporada 1</h2>
+          {camp ? <><h3 class="display">A Primeira Ruptura</h3>
+            <Meter v={(camp.totals.done / camp.totals.encounters) * 100} />
+            <p class="small">{camp.totals.done}/{camp.totals.encounters} encontros · {camp.totals.chapters}/21 capítulos</p></> : <p class="small muted">Carregando do servidor…</p>}
+          <Btn size="sm" variant="secondary" href="#/campaign" icon="chevron">Abrir campanha</Btn>
         </section>
-        <section class="panel panel--glass">
-          <h2 class="panel__title">Missões <DemoTag /></h2>
-          <ul class="list">{MISSIONS.slice(0, 3).map(m => <li key={m.id}><div class="row"><b class="grow">{m.title}</b><span class="num small">{m.progress}/{m.goal}</span></div><Meter v={(m.progress / m.goal) * 100} thin /></li>)}</ul>
+        <section class="panel panel--glass" data-testid="home-missions">
+          <h2 class="panel__title">Missões de hoje</h2>
+          {q ? <ul class="list">{q.days[0].missions.map(m => <li key={m.id}><div class="row"><b class="grow">{m.label}</b><span class="num small">{m.claimed ? 'resgatada' : `${m.progress}/${m.target}`}</span></div><Meter v={(m.progress / m.target) * 100} thin /></li>)}</ul> : <p class="small muted">Carregando do servidor…</p>}
           <Btn size="sm" variant="ghost" href="#/missions">Ver todas</Btn>
         </section>
         <section class="panel panel--glass">

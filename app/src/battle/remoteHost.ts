@@ -6,6 +6,7 @@ type HostEvent = 'update' | 'opponentConfirmed' | 'reveal' | 'over';
 
 /** Server-computed reward for this account (one-time settlement). */
 export interface Settlement {
+  campaign?: { encounter: string; chapterReward?: string; regionDone?: string };
   result: 'win' | 'draw' | 'loss' | 'abandon'; credits: number; bonus: number; unitXp: number; orgXp: number;
   levelUps: number[];                                          // organization levels reached (rewards paid by the server)
   units: { unitId: string; level: number; mastery: number; leveledUp: boolean }[];
@@ -98,6 +99,10 @@ export class RemoteMatchHost {
 /** Start a server match against the NPC (deck = 8 owned unitIds). */
 export async function startNpcMatch(unitIds: string[], difficulty: string, mode = 'pve-treino') {
   return new RemoteMatchHost(await api<PlayerView>('POST', '/api/match/npc', { deck: unitIds, difficulty, mode }));
+}
+/** V5 §4: campaign encounter (difficulty decided by the server's content, not the client). */
+export async function startCampaignMatch(unitIds: string[], encounter: string) {
+  return new RemoteMatchHost(await api<PlayerView>('POST', '/api/campaign/start', { deck: unitIds, encounter }));
 }
 export async function resumeMatch(matchId: string) {
   return new RemoteMatchHost(await api<PlayerView>('GET', `/api/match/${matchId}`));

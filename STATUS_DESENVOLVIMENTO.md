@@ -1,6 +1,6 @@
 # RIFTBORN — Status de desenvolvimento (V5)
 
-Atualizado em 2026-12-09 (após V5-2/V5-3). Backup pré-V5: `/home/user/backups/riftborn-backup-20261209.bundle` (git bundle) e o ZIP em `/home/user/backups/`.
+Atualizado em 2026-12-09 (após V5-4). Backup pré-V5: `/home/user/backups/riftborn-backup-20261209.bundle` (git bundle) e o ZIP em `/home/user/backups/`.
 
 ## V5 — situação atual (prevalece sobre as seções antigas abaixo)
 
@@ -17,8 +17,12 @@ Atualizado em 2026-12-09 (após V5-2/V5-3). Backup pré-V5: `/home/user/backups/
 | Leilão, ordens de compra e troca direta entre contas pela interface | **Implementada** | Comandos testados em `tests/server`; telas convertidas, **sem teste de navegador próprio** |
 | PvP casual com reconexão (recarregar no meio e retomar) | **Testada** | e2e passo 12 |
 | PvP ranqueada + tela de ranking do servidor | **Implementada** | Ranking/Elo testados em `tests/server`; a fila ranqueada usa o mesmo caminho do casual, sem e2e próprio |
-| Campanha da Temporada 1, missões, calendário, passe de 50 níveis, clãs, torneios no servidor | **Não iniciada** | Telas continuam locais e rotuladas "Local · não ligado ao servidor"; não concedem valor |
-| Fontes de fragmentos Eclipse (V5 §3), desbloqueio de regiões por nível, teto de 10 min no anti-snipe | **Não iniciada** | Parâmetros em `ECONOMIA.md` |
+| Missões diárias/semanais/mensais, conquistas e calendário de login no servidor | **Testada** | `tests/server/quests.test.ts`; e2e passo 13. Falta a alternativa mensal "30 partidas com origens diferentes" |
+| Passe da temporada: trilha gratuita de 50 níveis no servidor | **Testada** | `tests/server/quests.test.ts`; `tests/meta.mjs`. Trilha premium desligada (sem compra) |
+| Campanha T1 "A Primeira Ruptura": 7 regiões × 3 capítulos × 3 encontros, ordem obrigatória, recompensa única por capítulo | **Testada** | `tests/server/quests.test.ts`; e2e passo 14 |
+| Campanha: mecânicas dos chefes, diálogos/escolhas, prólogo narrativo, campanha avançada mítica, votação semanal | **Não iniciada** | Rotulado na tela; lore não aprovado não foi inventado |
+| Clãs e torneios no servidor | **Não iniciada** | Telas continuam locais e rotuladas "Local · não ligado ao servidor"; não concedem valor |
+| Fontes de fragmentos Eclipse (V5 §3; já pagam: missão semanal de origens e capítulo 3 da campanha), desbloqueio de regiões por nível, teto de 10 min no anti-snipe | **Não iniciada** | Parâmetros em `ECONOMIA.md` |
 | Simulações V5 (10 mil partidas, economia de 90 dias) | **Não iniciada** | Veredito: INCONCLUSIVO |
 | Backup/restauração do banco SQLite | **Não iniciada** | Só existe backup do repositório (bundle + ZIP) |
 | Estética V3 (molduras, Neo Arena etc.) | **Em desenvolvimento** (parado) | Depois da integração, pela ordem da V5 |

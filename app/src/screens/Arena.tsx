@@ -17,7 +17,9 @@ import { DIFFICULTIES, type Difficulty } from '@/combat/ai.ts';
 import type { PlayerView, PlayerPublic } from '@/combat/protocol.ts';
 import type { RoundRecord, Side, Fighter, OriginStatus } from '@/combat/types.ts';
 import { deckReport, ensureStarterDeck, modeOf } from '@/battle/bridge';
-import { RemoteMatchHost, startNpcMatch, resumeMatch, type Settlement } from '@/battle/remoteHost';
+import { encounterById, chapterOf, chapterById } from '@/meta/campaign';
+import { rewardText } from '@/net/quests';
+import { RemoteMatchHost, startNpcMatch, startCampaignMatch, resumeMatch, type Settlement } from '@/battle/remoteHost';
 import { fighterView, modText, resultText, tieText, charName } from '@/battle/present';
 import { api, ApiError } from '@/net/api';
 import { saveDecksNow } from '@/net/decks';
@@ -27,7 +29,9 @@ const confirmDialog = (m: string) => (typeof window !== 'undefined' ? window.con
 
 /* ====================================================================== setup */
 type MatchKindUi = 'npc' | 'casual' | 'ranqueada';
-interface Setup { kind: MatchKindUi; modeId: string; deckId: string; difficulty: Difficulty }
+interface Setup { kind: MatchKindUi; modeId: string; deckId: string; difficulty: Difficulty; encounter?: string }
+/** `#/battle?enc=<encounterId>` comes from the Campaign screen. */
+const encounterFromHash = () => new URLSearchParams(location.hash.split('?')[1] ?? '').get('enc') ?? undefined;
 
 export default function Arena() {
   const [run, setRun] = useState<{ host: RemoteMatchHost; cfg: Setup; key: number } | null>(null);
@@ -41,7 +45,7 @@ export default function Arena() {
     await saveDecksNow().catch(() => {});
     const ids = deck.slots.filter(Boolean) as string[];
     try {
-      if (cfg.kind === 'npc') { setBusy('Criando partida no servidor…'); const host = await startNpcMatch(ids, cfg.difficulty); setRun({ host, cfg, key: Date.now() }); return; }
+      if (cfg.kind === 'npc') { setBusy('Criando partida no servidor…'); const host = cfg.encounter ? await startCampaignMatch(ids, cfg.encounter) : await startNpcMatch(ids, cfg.difficulty); setRun({ host, cfg, key: Date.now() }); return; }
       cancelQ.current = false; setBusy('Procurando oponente (mesmo modo, MMR próximo)…');
       let r = await api<{ status: string; matchId?: string }>('POST', '/api/match/queue', { deck: ids, kind: cfg.kind, mode: cfg.modeId });
       while (r.status !== 'matched' && !cancelQ.current) {
@@ -71,6 +75,8 @@ export default function Arena() {
 
 function SetupScreen({ onStart, banner }: { onStart: (c: Setup) => void; banner?: preact.JSX.Element | null }) {
   useMemo(() => ensureStarterDeck(), []);
+  const encounter = useMemo(encounterFromHash, []);
+  const enc = encounter ? encounterById(encounter) : undefined;
   const st = useStore(decksStore);
   useMyUnits();
   const [kind, setKind] = useState<MatchKindUi>('npc');
@@ -84,14 +90,15 @@ function SetupScreen({ onStart, banner }: { onStart: (c: Setup) => void; banner?
     <div class="screen battle-setup">
       <PageHead eyebrow="Partidas no servidor local" title="Arena" em="de duelo" sub="O servidor decide tudo: sorteios, resolução, cronômetro, resultado e recompensas. O cliente só envia a sua escolha." />
       {banner}
+      {enc && <div class="validity ok" role="status" data-testid="campaign-banner" style="margin-bottom:16px"><Icon name="flag" size={16} /><span>Campanha · {chapterOf(enc.id)?.title} · {enc.title}. Dificuldade definida pelo encontro ({enc.difficulty}).</span> <a class="btn btn--ghost btn--sm" href="#/battle">Sair da campanha</a></div>}
       <div class="setup-grid">
         <section class="panel panel--glass stack">
           <h2 class="panel__title">1 · Tipo de partida</h2>
-          <div class="seg" role="group" aria-label="Tipo de partida">
+          {!enc && <div class="seg" role="group" aria-label="Tipo de partida">
             <button aria-pressed={kind === 'npc'} onClick={() => setKind('npc')}>Contra NPC</button>
             <button aria-pressed={kind === 'casual'} onClick={() => setKind('casual')}>PvP casual</button>
             <button aria-pressed={kind === 'ranqueada'} onClick={() => setKind('ranqueada')}>PvP ranqueada</button>
-          </div>
+          </div>}
           {kind !== 'npc' && <div class="row row--wrap" role="radiogroup" aria-label="Arena">
             {pvpModes.map(m => <button key={m.id} role="radio" aria-checked={m.id === mode.id} class={`chip chip--btn ${m.id === mode.id ? 'is-on' : ''}`} onClick={() => decksStore.set({ modeId: m.id })}>{m.name} · {m.starLimit}★</button>)}
           </div>}
@@ -116,11 +123,11 @@ function SetupScreen({ onStart, banner }: { onStart: (c: Setup) => void; banner?
         <section class="panel panel--glass stack">
           <h2 class="panel__title">3 · {kind === 'npc' ? 'Oponente (NPC)' : 'Fila'}</h2>
           {kind === 'npc' ? <>
-            <div class="seg" role="group" aria-label="Dificuldade">{DIFFICULTIES.map(d => <button key={d.id} aria-pressed={difficulty === d.id} onClick={() => setDiff(d.id)} title={d.text}>{d.name}</button>)}</div>
-            <p class="small muted">{DIFFICULTIES.find(d => d.id === difficulty)?.text}</p>
+            {!enc && <div class="seg" role="group" aria-label="Dificuldade">{DIFFICULTIES.map(d => <button key={d.id} aria-pressed={difficulty === d.id} onClick={() => setDiff(d.id)} title={d.text}>{d.name}</button>)}</div>}
+            {!enc && <p class="small muted">{DIFFICULTIES.find(d => d.id === difficulty)?.text}</p>}
             <p class="small muted">O NPC roda no servidor e decide só com as informações públicas. Nunca vê a sua escolha secreta.</p>
           </> : <p class="small muted">Pareamento com outro jogador conectado neste servidor, no mesmo modo e com MMR próximo. Para testar sozinho, abra uma segunda janela anônima com outra conta.</p>}
-          <Btn class="btn--cta" size="lg" icon="battle" disabled={!rep.ok || !deck} onClick={() => deck && onStart({ kind, modeId: mode.id, deckId: deck.id, difficulty })}>{kind === 'npc' ? 'Iniciar partida' : 'Entrar na fila'}</Btn>
+          <Btn class="btn--cta" size="lg" icon="battle" disabled={!rep.ok || !deck} onClick={() => deck && onStart({ kind: enc ? 'npc' : kind, modeId: mode.id, deckId: deck.id, difficulty, encounter: enc?.id })}>{enc ? 'Iniciar encontro' : kind === 'npc' ? 'Iniciar partida' : 'Entrar na fila'}</Btn>
         </section>
       </div>
     </div>
@@ -501,6 +508,9 @@ function ResultPanel({ v, reward, onExit, onAgain }: { v: PlayerView; reward: Se
               {reward.units.some(u => u.leveledUp) ? <span class="chip">{reward.units.filter(u => u.leveledUp).length} unidade(s) subiram de nível</span> : null}
               {reward.levelUps.length ? <span class="chip">Organização: nível {reward.levelUps[reward.levelUps.length - 1]} (recompensa de nível paga)</span> : null}
               {reward.tutorialRelic ? <span class="chip">Relicário do tutorial recebido</span> : null}
+              {reward.campaign?.chapterReward ? <span class="chip" data-testid="chapter-reward">Capítulo concluído: {rewardText(chapterById(reward.campaign.chapterReward)?.reward ?? {})}</span> : null}
+              {reward.campaign?.regionDone ? <span class="chip">Região concluída</span> : null}
+              {reward.campaign && !reward.campaign.chapterReward && reward.result === 'win' ? <span class="chip">Encontro concluído</span> : null}
               {reward.rp ? <span class="chip" data-testid="ranked-delta">Pontos de rank: {reward.rp.after - reward.rp.before >= 0 ? '+' : ''}{reward.rp.after - reward.rp.before} → {reward.rp.after}</span> : null}
             </div>
             {reward.note && <p class="small muted">{reward.note}</p>}

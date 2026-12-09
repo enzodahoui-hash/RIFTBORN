@@ -60,8 +60,10 @@ async function run(label, ctxOpts) {
 
   // --- Missions
   await go('missions');
-  check(L('missões: banco acumulável e calendário'), (await p.getByTestId('mission-bank').isVisible()) && (await p.getByTestId('attendance').isVisible()));
-  check(L('missões: banco ≥ 3 no primeiro dia'), /\b([3-9]|1\d|2[01])\b/.test(await p.getByTestId('mission-bank').innerText()));
+  await p.getByTestId('login-calendar').waitFor({ timeout: 10000 });
+  check(L('missões: calendário de login do servidor'), /Dia 7/i.test(await p.getByTestId('login-calendar').innerText()));
+  check(L('missões: diárias do servidor (3)'), (await p.locator('[data-mission^="d."]').count()) === 3);
+  check(L('missões: nada concluído não pode ser resgatado'), await p.locator('[data-mission="d.win2"]').first().getByRole('button').isDisabled());
 
   // --- Story
   await go('story');
@@ -74,18 +76,15 @@ async function run(label, ctxOpts) {
   check(L('história: lore do protótipo marcada como legado'), /legado/i.test(await p.locator('.screen').innerText()));
 
   // --- Pass / shop
-  await p.evaluate(() => { const k = 'conclave.v0.meta-demo'; const m = JSON.parse(localStorage.getItem(k)); m.pass.xp = 900; m.pass.claimed = []; localStorage.setItem(k, JSON.stringify(m)); });
   await go('pass');
+  await p.getByTestId('pass-head').waitFor({ timeout: 10000 });
   check(L('passe: aviso de pagamentos desativados'), await p.getByTestId('payments-off').isVisible());
   const b0 = await credits(p);
-  const first = p.locator('.pass-row').nth(1).locator('.pass-cell').first().getByRole('button');
-  await first.click(); await p.waitForTimeout(200);
-  const b1 = await credits(p);
-  check(L('passe: cliente não concede créditos (pendente no servidor)'), b1 === b0, `${b0}→${b1}`);
-  check(L('passe: aviso de integração pendente'), /Pendente de integração/i.test(await p.locator('.screen').innerText()));
-  check(L('passe: trilha premium bloqueada'), await p.locator('.pass-row').nth(1).locator('.pass-cell').nth(1).getByRole('button').isDisabled());
-  await p.getByRole('button', { name: 'Desbloquear premium' }).click(); await p.waitForTimeout(150);
-  check(L('passe: premium não desbloqueia'), await p.locator('.pass-row').nth(1).locator('.pass-cell').nth(1).getByRole('button').isDisabled());
+  check(L('passe: 50 níveis do servidor'), (await p.locator('[data-pass-level]').count()) === 50);
+  const first = p.locator('[data-pass-level="1"]').getByRole('button');
+  check(L('passe: nível sem XP fica bloqueado'), await first.isDisabled());
+  check(L('passe: saldo intacto sem resgate'), (await credits(p)) === b0);
+  check(L('passe: trilha premium desligada'), /Premium desligada na Alpha/.test(await p.locator('[data-pass-level="1"]').innerText()));
   await shot('passe');
   await p.getByRole('tab', { name: 'Loja cosmética' }).click(); await p.waitForTimeout(200);
   const b2 = await credits(p);
@@ -94,8 +93,9 @@ async function run(label, ctxOpts) {
   check(L('passe/loja: sem overflow horizontal'), !(await overflow()));
 
   // --- Clans
-  await p.evaluate(() => { const k = 'conclave.v0.meta-demo'; const m = JSON.parse(localStorage.getItem(k)); m.clans = []; m.myClanId = null; localStorage.setItem(k, JSON.stringify(m)); });
   await go('clans');
+  await p.evaluate(() => { const k = 'conclave.v0.meta-demo'; const m = JSON.parse(localStorage.getItem(k)); if (m) { m.clans = []; m.myClanId = null; localStorage.setItem(k, JSON.stringify(m)); } });
+  await p.reload(); await p.waitForTimeout(400);
   const form = p.getByTestId('clan-create');
   await form.getByLabel('Nome').fill('Lâminas Testadas'); await form.getByLabel('Sigla').fill('x'); await form.getByRole('button', { name: 'Fundar' }).click(); await p.waitForTimeout(150);
   check(L('clãs: sigla inválida recusada'), !(await p.getByTestId('my-clan').count()));

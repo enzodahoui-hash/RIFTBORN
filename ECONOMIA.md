@@ -85,3 +85,20 @@ Fonte: diretiva V5 §2–§3. Implementados em `app/src/economy/tables.ts`, `app
 **Pendentes da V5 (não implementados):** fontes de fragmentos Eclipse, custos da oficina cosmética V5, teto de 10 min para a prorrogação anti-snipe (o leilão de até 24 h e a prorrogação de 2 min já valem), desbloqueio de regiões por nível.
 
 **Simulação:** nenhuma simulação foi rodada com os números V5 (nem as 10 mil partidas nem a economia de 90 dias). Veredito: **INCONCLUSIVO**. Os valores são da diretiva, não validados por evidência.
+
+## quests-0.1.0-exp e campaign-s1-0.1.0-exp — novas fontes (V5-4, 2026-12-09)
+Valores da V5 §4–5, aplicados como estão:
+
+| Fonte | Valor |
+|---|---|
+| Diárias | jogar 3 → 100 cr; vencer 2 → relicário comum; ativar bônus 3× → 50 cr + 20 XP org.; cada uma +100 XP de passe |
+| Semanais | 15 partidas → relicário raro; 8 vitórias → 500 cr; 5 origens → 10 fragmentos Eclipse; 3 encontros de campanha → relicário comum; cada uma +300 XP de passe |
+| Mensais | 60 partidas → épico; 30 vitórias → 1500 cr; 20 bases novas → lendário |
+| Conquistas | 100 / 300 / 1000 cr; "sete campanhas" também dá 1 relicário Eclipse |
+| Login (7 dias) | 50 cr, 100 cr, relicário comum, 100 cr, 20 essência, 200 cr, relicário raro |
+| Passe gratuito | nível ímpar 50 cr, par 10 essência; ×5 comum, ×10 raro, ×25 épico, ×50 lendário |
+| Campanha | 1ª conclusão de capítulo: 100/200/350 cr + relicário comum/raro/épico; capítulo 3 também dá 20 fragmentos Eclipse |
+
+Teto teórico de entrada por semana, sem campanha e sem partidas: diárias ≈ 7 × 150 cr + 7 relicários comuns; semanais 500 cr + 1 raro + 1 comum + 10 fragmentos Eclipse; login ≈ 550 cr + 20 essência + 1 comum + 1 raro.
+
+**Veredito: INCONCLUSIVO.** Não há simulação de 90 dias com essas fontes, e a meta de 5–10 unidades por dia não foi verificada.

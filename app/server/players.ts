@@ -1,12 +1,13 @@
 /** Per-account server documents (progress, rating, decks) with optimistic versions. Single writer: this module. */
 import type { Db } from './db.ts';
+import { emptyCampaign, type CampaignDoc } from '../src/meta/campaign.ts';
 
 export interface Progress { orgXp: number; levelsGranted: number; matches: number; wins: number; npcDay?: string; npcPaid?: number; winDay?: string; tutorialDone?: boolean }
 export interface Rating { mmr: number; games: number; wins: number; losses: number; draws: number; rp?: number; bestRp?: number }
 export interface Deck { id: string; name: string; unitIds: string[]; updatedAt: number }
 export interface Decks { decks: Deck[] }
-type Kinds = { progress: Progress; rating: Rating; decks: Decks };
-const DEFAULTS: Kinds = { progress: { orgXp: 0, levelsGranted: 1, matches: 0, wins: 0 }, rating: { mmr: 1000, games: 0, wins: 0, losses: 0, draws: 0 }, decks: { decks: [] } };
+type Kinds = { progress: Progress; rating: Rating; decks: Decks; quests: unknown; campaign: CampaignDoc };
+const DEFAULTS: Kinds = { progress: { orgXp: 0, levelsGranted: 1, matches: 0, wins: 0 }, rating: { mmr: 1000, games: 0, wins: 0, losses: 0, draws: 0 }, decks: { decks: [] }, quests: null, campaign: emptyCampaign() };
 
 export function getDoc<K extends keyof Kinds>(db: Db, account: string, kind: K): Kinds[K] {
   const r = db.prepare('SELECT doc FROM player_docs WHERE account_id = ? AND kind = ?').get(account, kind) as { doc: string } | undefined;

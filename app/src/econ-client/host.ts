@@ -26,6 +26,9 @@ export function subscribe(fn: () => void) { subs.add(fn); return () => { subs.de
 function emit() { subs.forEach((f) => f()); }
 function adopt(s: EconState, me?: string) { state = s; if (me) ME = me; loaded = true; emit(); }
 
+/** Adopt a replica returned by another server endpoint (e.g. a mission claim). */
+export function adoptReplica(s: EconState) { adopt(s); }
+
 /** Pull the replica (after login, on focus, on a timer while the market is open). */
 export async function refresh(): Promise<void> {
   const r = await api<{ state: EconState; me: string }>('GET', '/api/state');

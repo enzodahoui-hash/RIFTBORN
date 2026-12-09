@@ -9,8 +9,10 @@ import { AuthError, authenticate, login, logout, register, purgeExpiredSessions,
 import { RateLimiter } from './ratelimit.ts';
 import { World, CommandError } from './econ.ts';
 import { Matches, MatchError } from './match.ts';
+import { Quests, QuestError } from './quests.ts';
 import { getDoc, putDoc, rankOf, type Deck } from './players.ts';
 import { levelFromXp } from '../src/meta/progression.ts';
+import { campaignView } from '../src/meta/campaign.ts';
 import { RULESET } from '../src/combat/content.ts';
 import { MODES } from '../src/combat/modes.ts';
 import { validateDeck } from '../src/combat/rules.ts';
@@ -24,6 +26,8 @@ export function createApp(db: Db, opts: AppOpts = {}) {
   const clock = opts.clock ?? Date.now;
   const world = new World(db, clock);
   const matches = new Matches(db, world, clock);
+  const quests = new Quests(db, world, clock);
+  matches.quests = quests;
   const authLimiter = new RateLimiter(10, 10 / 60, clock);     // 10 burst, 10/min per IP
   const apiLimiter = new RateLimiter(40, 8, clock);             // per account
   const cmdLimiter = new RateLimiter(20, 4, clock);             // value-changing commands per account
@@ -48,6 +52,8 @@ export function createApp(db: Db, opts: AppOpts = {}) {
     if (!Array.isArray(unitIds) || unitIds.length > 8 || unitIds.some((x) => typeof x !== 'string')) throw new HttpError(400, 'BAD_DECK');
     return validateDeck(unitIds as string[], matches.collectionOf(acc), MODES[modeId] ?? MODES.imperial, RULESET);
   }
+
+  quests.validDecks = (acc) => getDoc(db, acc, 'decks').decks.filter((d) => d.unitIds.length && deckReport(acc, d.unitIds).ok).length;
 
   async function route(req: IncomingMessage, res: ServerResponse): Promise<unknown> {
     const url = new URL(req.url ?? '/', 'http://local');
@@ -114,6 +120,15 @@ export function createApp(db: Db, opts: AppOpts = {}) {
       tx(db, () => putDoc(db, acc.id, 'decks', { decks }));
       return { decks: decks.map((x) => ({ ...x, report: deckReport(acc.id, x.unitIds) })) };
     }
+    if (path === '/api/quests' && method === 'GET') return quests.view(acc.id);
+    if (path === '/api/quests/claim' && method === 'POST') {
+      if (!cmdLimiter.take(acc.id)) throw new HttpError(429, 'RATE_LIMITED', 'Muitas operações. Aguarde.');
+      const b = body(await readBody(req));
+      const granted = quests.claim(acc.id, b.kind, { id: b.id, day: b.day, level: b.level });
+      return { ok: true, granted, quests: quests.view(acc.id), state: world.snapshotFor(acc.id) };
+    }
+    if (path === '/api/campaign' && method === 'GET') return campaignView(getDoc(db, acc.id, 'campaign'));
+    if (path === '/api/campaign/start' && method === 'POST') { const b = body(await readBody(req)); return matches.startCampaign(acc.id, b.deck, b.encounter); }
     if (path === '/api/match/npc' && method === 'POST') { const b = body(await readBody(req)); return matches.startNpc(acc.id, b.deck, b.difficulty, b.mode); }
     if (path === '/api/match/queue') {
       if (method === 'POST') { const b = body(await readBody(req)); return matches.enqueue(acc.id, b.deck, b.kind, b.mode); }
@@ -157,7 +172,7 @@ export function createApp(db: Db, opts: AppOpts = {}) {
       let status = 500, code = 'UNEXPECTED', message = 'Erro inesperado.';
       if (e instanceof HttpError) { status = e.status; code = e.code; message = e.message; }
       else if (e instanceof AuthError) { status = e.code === 'TAKEN' ? 409 : e.code === 'BAD_INPUT' ? 400 : 401; code = e.code; message = e.message; }
-      else if (e instanceof MatchError || e instanceof CommandError || e instanceof EconError) { status = 409; code = e.code; message = e.message; }
+      else if (e instanceof MatchError || e instanceof QuestError || e instanceof CommandError || e instanceof EconError) { status = 409; code = e.code; message = e.message; }
       else console.error('[http]', e);
       res.statusCode = status;
       if (status === 413) res.setHeader('Connection', 'close');
@@ -168,5 +183,5 @@ export function createApp(db: Db, opts: AppOpts = {}) {
   let timer: NodeJS.Timeout | undefined;
   const start = () => { timer = setInterval(() => { try { world.tick(); matches.tick(); purgeExpiredSessions(db); authLimiter.sweep(); apiLimiter.sweep(); cmdLimiter.sweep(); } catch (e) { console.error('[tick]', e); } }, opts.tickMs ?? 1000); timer.unref(); };
   const stop = () => { if (timer) clearInterval(timer); };
-  return { server, world, matches, start, stop };
+  return { server, world, matches, quests, start, stop };
 }

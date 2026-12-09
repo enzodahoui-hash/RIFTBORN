@@ -2,6 +2,20 @@
 
 Só entram aqui resultados realmente executados, com comando e data. Falhas são registradas como falhas.
 
+## 2026-12-09 — V5-4 (missões, passe, campanha no servidor)
+
+| Suíte | Resultado |
+|---|---|
+| `test:server` (inclui `quests.test.ts`, 5 novos) | 20/20 |
+| `test:economy` / `test:combat` / `test:meta` / `test:riftborn` | 56 / 76 / 23 / 17 |
+| typecheck cliente e servidor, build | ok |
+| `tests/alpha-e2e.mjs` (navegador + servidor reais) | 16/16 (novos: 13 missões/login/passe, 14 encontro de campanha) |
+| `tests/meta.mjs` | 66/66 (missões e passe agora conferem dados do servidor) |
+| `tests/riftborn.mjs` | 103/103 |
+| `tests/e2e.mjs` | 80 combinações, 0 erros de console, 0 overflow, 20 alvos pequenos já conhecidos |
+
+**Limitações:** no e2e, o encontro de campanha pode terminar em derrota (estratégia simples). Nesse caso o teste confere que o progresso não avançou. A recompensa de capítulo paga uma única vez é provada em `quests.test.ts`, que repete os encontros até vencer.
+
 ## 2026-12-09 — V5 (cliente ligado ao servidor)
 | Suíte | Comando (em `app/`) | Resultado |
 |---|---|---|

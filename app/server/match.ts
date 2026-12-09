@@ -19,13 +19,17 @@ import { grantMatchReward, grantLevelReward, grantTutorialRelic, type MatchKind 
 import { META_CONFIG } from '../src/meta/config.ts';
 import { levelFromXp } from '../src/meta/progression.ts';
 import { getDoc, putDoc, eloUpdate, type Progress } from './players.ts';
+import type { Quests } from './quests.ts';
+import type { MatchEvent } from '../src/meta/quests.ts';
+import { applyWin, encounterById, isUnlocked, type CampaignDoc } from '../src/meta/campaign.ts';
+import { grantQuestReward } from '../src/economy/inventory.ts';
 
 export class MatchError extends Error { code: string; constructor(code: string, msg?: string) { super(msg ?? code); this.code = code; } }
 const DIFFS: Difficulty[] = ['facil', 'normal', 'dificil', 'especialista'];
 /** Per-side presentation gate: the server waits for the client's "ready" (or a grace period) before starting a round. */
 interface Live { id: string; kind: MatchKind; p1: string; p2: string; npc?: NpcProfile; difficulty: string; state: MatchState; settled: boolean;
-  ready: Record<Side, boolean>; graceUntil: number; settlement?: Record<string, Settlement> }
-export interface Settlement { result: 'win' | 'draw' | 'loss' | 'abandon'; credits: number; bonus: number; unitXp: number; orgXp: number; levelUps: number[]; units: { unitId: string; level: number; mastery: number; leveledUp: boolean }[]; tutorialRelic?: string; rp?: { before: number; after: number }; note?: string }
+  ready: Record<Side, boolean>; graceUntil: number; settlement?: Record<string, Settlement>; campaign?: string }
+export interface Settlement { campaign?: { encounter: string; chapterReward?: string; regionDone?: string }; result: 'win' | 'draw' | 'loss' | 'abandon'; credits: number; bonus: number; unitXp: number; orgXp: number; levelUps: number[]; units: { unitId: string; level: number; mastery: number; leveledUp: boolean }[]; tutorialRelic?: string; rp?: { before: number; after: number }; note?: string }
 /** V5 §6: presentation grace after a round reveal / at match start. */
 export const PRESENT_MS = 9000, INTRO_MS = 12000;
 interface QueueEntry { account: string; name: string; deck: string[]; mmr: number; since: number; mode: string; kind: 'casual' | 'ranqueada' }
@@ -34,6 +38,8 @@ export class Matches {
   private live = new Map<string, Live>();
   private queue: QueueEntry[] = [];
   private db: Db; private world: World; private clock: () => number;
+  /** V5 §5 mission/pass progress sink (optional so the runtime stays testable alone). */
+  quests?: Quests;
   constructor(db: Db, world: World, clock: () => number = Date.now) { this.db = db; this.world = world; this.clock = clock; }
 
   /**
@@ -57,22 +63,30 @@ export class Matches {
     const status = isOver(m.state) ? 'over' : 'live';
     this.db.prepare(`INSERT INTO matches (id, kind, p1, p2, mode, ruleset, status, state, result, created_at, updated_at, settled) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       ON CONFLICT(id) DO UPDATE SET status = excluded.status, state = excluded.state, result = excluded.result, updated_at = excluded.updated_at, settled = excluded.settled`)
-      .run(m.id, m.kind, m.p1, m.p2, m.state.mode.id, m.state.rulesetId, status, JSON.stringify({ ...rest, meta: { npc: m.npc, difficulty: m.difficulty, ready: m.ready, graceUntil: m.graceUntil, settlement: m.settlement } }), m.state.result ? JSON.stringify(m.state.result) : null, this.clock(), this.clock(), m.settled ? 1 : 0);
+      .run(m.id, m.kind, m.p1, m.p2, m.state.mode.id, m.state.rulesetId, status, JSON.stringify({ ...rest, meta: { npc: m.npc, difficulty: m.difficulty, ready: m.ready, graceUntil: m.graceUntil, settlement: m.settlement, campaign: m.campaign } }), m.state.result ? JSON.stringify(m.state.result) : null, this.clock(), this.clock(), m.settled ? 1 : 0);
   }
   private load(id: string): Live | undefined {
     const hit = this.live.get(id); if (hit) return hit;
     const r = this.db.prepare('SELECT * FROM matches WHERE id = ?').get(id) as { id: string; kind: MatchKind; p1: string; p2: string; ruleset: string; state: string; settled: number } | undefined;
     if (!r) return undefined;
-    const raw = JSON.parse(r.state) as MatchState & { meta: { npc?: NpcProfile; difficulty: string; ready?: Record<Side, boolean>; graceUntil?: number; settlement?: Record<string, Settlement> } };
+    const raw = JSON.parse(r.state) as MatchState & { meta: { npc?: NpcProfile; difficulty: string; ready?: Record<Side, boolean>; graceUntil?: number; settlement?: Record<string, Settlement>; campaign?: string } };
     const ruleset = RULESETS[r.ruleset]; if (!ruleset) throw new MatchError('RULESET_GONE');
     const { meta, ...st } = raw;
-    const m: Live = { id: r.id, kind: r.kind, p1: r.p1, p2: r.p2, npc: meta.npc, difficulty: meta.difficulty, state: { ...(st as MatchState), ruleset }, settled: !!r.settled, ready: meta.ready ?? { p1: false, p2: false }, graceUntil: meta.graceUntil ?? 0, settlement: meta.settlement };
+    const m: Live = { id: r.id, kind: r.kind, p1: r.p1, p2: r.p2, npc: meta.npc, difficulty: meta.difficulty, state: { ...(st as MatchState), ruleset }, settled: !!r.settled, ready: meta.ready ?? { p1: false, p2: false }, graceUntil: meta.graceUntil ?? 0, settlement: meta.settlement, campaign: meta.campaign };
     this.live.set(id, m);
     return m;
   }
 
   /* ------------------------------------------------------------------ lifecycle */
-  startNpc(account: string, deck: unknown, difficulty: unknown, modeId: unknown = 'pve-treino'): PlayerView {
+  /** V5 §4: a campaign encounter is an NPC match tagged with the encounter id; difficulty comes from content, not the client. */
+  startCampaign(account: string, deck: unknown, encounterId: unknown): PlayerView {
+    const enc = typeof encounterId === 'string' ? encounterById(encounterId) : undefined;
+    if (!enc) throw new MatchError('NOT_FOUND', 'Encontro inexistente.');
+    if (!isUnlocked(getDoc(this.db, account, 'campaign'), enc.id)) throw new MatchError('LOCKED', 'Conclua o encontro anterior primeiro.');
+    return this.startNpc(account, deck, enc.difficulty, 'pve-treino', enc.id);
+  }
+
+  startNpc(account: string, deck: unknown, difficulty: unknown, modeId: unknown = 'pve-treino', campaign?: string): PlayerView {
     const diff = DIFFS.includes(difficulty as Difficulty) ? (difficulty as Difficulty) : 'normal';
     const mode = MODES[typeof modeId === 'string' && MODES[modeId]?.kind === 'pve' ? modeId : 'pve-treino'];
     const me = this.entry(account, deck);
@@ -81,10 +95,10 @@ export class Matches {
     const id = `m_${randomUUID()}`;
     const state = createMatch({ matchId: id, seed, mode, ruleset: RULESET, p1: me, p2: npc, now: this.clock() });
     if (state.status === 'aborted') throw new MatchError('BAD_DECK', state.errors.join(' | '));
-    const m: Live = { id, kind: 'npc', p1: account, p2: npc.id, npc: { difficulty: diff, personality: 'equilibrada', seed }, difficulty: diff, state, settled: false, ready: { p1: false, p2: true }, graceUntil: this.clock() + INTRO_MS };
+    const m: Live = { id, kind: 'npc', p1: account, p2: npc.id, npc: { difficulty: diff, personality: 'equilibrada', seed }, difficulty: diff, state, settled: false, ready: { p1: false, p2: true }, graceUntil: this.clock() + INTRO_MS, campaign };
     this.live.set(id, m);
     this.advance(m);
-    auditLog(this.db, account, 'match.start_npc', { id, diff });
+    auditLog(this.db, account, 'match.start_npc', { id, diff, campaign });
     return viewFor(m.state, 'p1');
   }
 
@@ -221,6 +235,8 @@ export class Matches {
     const outcomes: Record<string, 'win' | 'draw' | 'loss'> = {};
     for (const [side, acc] of humans) outcomes[acc] = !res || res.outcome === 'draw' ? 'draw' : res.winner === side ? 'win' : 'loss';
     const progs: Record<string, Progress> = {};
+    const qev: Record<string, MatchEvent> = {};
+    const camps: Record<string, CampaignDoc> = {}; const regionsDone: string[] = [];
     const settlement: Record<string, Settlement> = {};
     const roundsPlayed = m.state.rounds.length;
     const MX = META_CONFIG.progression.matchXp;
@@ -243,7 +259,20 @@ export class Matches {
         if (dailyWin) prog.winDay = day;
         const units = m.state.players[side].hand.map((f) => f.unitId).filter((id) => s.units[id]?.owner === acc && !s.units[id].destroyed);
         const g = grantMatchReward(s, ctx, acc, m.id, m.kind, outcomes[acc], units, pay, roundsPlayed, dailyWin);
-        const orgXp = MX[outcomes[acc]];
+        let orgXp = MX[outcomes[acc]];
+        let camp: Settlement['campaign'];
+        if (m.campaign && m.kind === 'npc') {
+          camp = { encounter: m.campaign };
+          if (outcomes[acc] === 'win') {
+            const cd = getDoc(this.db, acc, 'campaign'); const got = applyWin(cd, m.campaign); camps[acc] = cd;
+            if (got.newChapter) {
+              const rw = got.newChapter.reward;
+              grantQuestReward(s, ctx, acc, `camp:${got.newChapter.id}:${acc}`, { credits: rw.credits, essence: rw.essence, eclipseFrags: rw.eclipseFrags, relic: rw.relic }, `campanha: ${got.newChapter.title} (1ª conclusão)`);
+              orgXp += rw.orgXp ?? 0; camp.chapterReward = got.newChapter.id;
+            }
+            if (got.newRegion) { camp.regionDone = got.newRegion.id; regionsDone.push(acc); }
+          }
+        }
         prog.orgXp += orgXp; prog.matches += 1; if (outcomes[acc] === 'win') prog.wins += 1;
         const lvl = levelFromXp(prog.orgXp).level; const levelUps: number[] = [];
         for (let l = prog.levelsGranted + 1; l <= lvl; l++) { grantLevelReward(s, ctx, acc, l); levelUps.push(l); }
@@ -251,11 +280,15 @@ export class Matches {
         let tutorialRelic: string | undefined;
         if (m.kind === 'npc' && !prog.tutorialDone) { tutorialRelic = grantTutorialRelic(s, ctx, acc).id; prog.tutorialDone = true; }
         progs[acc] = prog;
-        settlement[acc] = { result: outcomes[acc], credits: g.credits - g.bonus, bonus: g.bonus, unitXp: g.xp, orgXp, levelUps, units: g.units, tutorialRelic,
+        const ps = m.state.players[side];
+        qev[acc] = { win: outcomes[acc] === 'win', bonusActive: ps.origins.some((o) => o.active), origins: [...new Set(ps.hand.map((f) => f.origin))], passXpAllowed: pay, campaign: !!m.campaign };
+        settlement[acc] = { campaign: camp, result: outcomes[acc], credits: g.credits - g.bonus, bonus: g.bonus, unitXp: g.xp, orgXp, levelUps, units: g.units, tutorialRelic,
           note: pay ? undefined : `Limite diário de ${ctx.cfg.npcDailyCreditMatches} partidas NPC com créditos atingido: XP continua.` };
       }
     }, () => {
       for (const [acc, p] of Object.entries(progs)) putDoc(this.db, acc, 'progress', p);
+      for (const [acc, cd] of Object.entries(camps)) putDoc(this.db, acc, 'campaign', cd);
+      if (this.quests) { for (const [acc, ev] of Object.entries(qev)) this.quests.recordMatch(acc, ev); for (const acc of regionsDone) this.quests.recordCampaignRegion(acc); }
       if (!aborted && m.kind === 'ranqueada') {
         const r1 = getDoc(this.db, m.p1, 'rating'), r2 = getDoc(this.db, m.p2, 'rating');
         const sc = outcomes[m.p1] === 'win' ? 1 : outcomes[m.p1] === 'draw' ? 0.5 : 0;

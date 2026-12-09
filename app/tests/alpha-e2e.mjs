@@ -264,7 +264,47 @@ try {
     assert(pvp && pvp.status === 'over', `PvP não terminou: ${JSON.stringify(hist.matches.slice(0, 2))}`);
     return `A ${ra.text.split('\n')[1] ?? ''} | B ${rb.text.split('\n')[1] ?? ''}`;
   });
-  await step('13. sem erros de página/console', async () => { assert(errors.length === 0, errors.join('\n')); return 'ok'; });
+  await step('13. missões, calendário de login e passe resgatados pelo servidor', async () => {
+    await A.goto(BASE + '/#/missions');
+    await A.locator('[data-testid=login-calendar]').waitFor({ timeout: 15000 });
+    const c0 = (await api(A, 'GET', '/api/state')).state.balances[`p:${(await api(A, 'GET', '/api/me')).account.id}`]?.credits ?? 0;
+    await A.getByRole('button', { name: 'Resgatar dia 1' }).click();
+    await A.getByRole('button', { name: 'Volte amanhã' }).waitFor({ timeout: 10000 });
+    const row = A.locator('[data-mission="d.play3"]').first();
+    await row.getByRole('button', { name: 'Resgatar' }).click();
+    await row.getByRole('button', { name: 'Resgatado' }).waitFor({ timeout: 10000 });
+    await A.screenshot({ path: `${SHOTS}/13-missoes.png` });
+    const q = await api(A, 'GET', '/api/quests');
+    assert(q.login.claims === 1, 'login não registrado');
+    assert(q.days[0].missions.find((m) => m.id === 'd.play3').claimed, 'missão não marcada');
+    const c1 = (await api(A, 'GET', '/api/state')).state.balances[`p:${(await api(A, 'GET', '/api/me')).account.id}`]?.credits ?? 0;
+    assert(c1 === c0 + 150, `créditos ${c0} → ${c1} (esperado +50 login +100 missão)`);
+    // duplicate claim through the API is refused
+    const again = await A.evaluate(async () => { const t = JSON.parse(localStorage.getItem('conclave.v0.session')).token; const r = await fetch('/api/quests/claim', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${t}` }, body: JSON.stringify({ kind: 'mission', id: 'd.play3' }) }); return (await r.json()).code; });
+    assert(again === 'ALREADY_CLAIMED', `segundo resgate: ${again}`);
+    await A.goto(BASE + '/#/pass'); await A.locator('[data-testid=pass-head]').waitFor();
+    await A.screenshot({ path: `${SHOTS}/13-passe.png` });
+    return `créditos +${c1 - c0}; passe ${q.pass.xp} XP`;
+  });
+  await step('14. campanha S1: encontro iniciado pela tela da Campanha e liquidado no servidor', async () => {
+    await A.goto(BASE + '/#/campaign');
+    await A.locator('[data-testid=campaign-totals]').waitFor({ timeout: 15000 });
+    await A.screenshot({ path: `${SHOTS}/14-campanha.png` });
+    await A.locator('[data-encounter="s1.ordem-do-eclipse.c1.e1"]').getByRole('link', { name: 'Jogar' }).click();
+    await A.locator('[data-testid=campaign-banner]').waitFor({ timeout: 10000 });
+    await A.getByRole('button', { name: 'Iniciar encontro' }).click();
+    await A.locator('.battle').waitFor({ timeout: 15000 });
+    const r = await playToEnd(A);
+    const hist = await api(A, 'GET', '/api/matches');
+    assert(hist.matches[0].kind === 'npc' && hist.matches[0].status === 'over', 'encontro não terminou');
+    const camp = await api(A, 'GET', '/api/campaign');
+    const st = (await api(A, 'GET', `/api/match/${hist.matches[0].id}/settlement`)).settlement;
+    assert(st?.campaign?.encounter === 's1.ordem-do-eclipse.c1.e1', 'liquidação sem marca de campanha');
+    const won = st.result === 'win';
+    assert(won ? camp.totals.done === 1 : camp.totals.done === 0, `progresso ${camp.totals.done} com resultado ${st.result}`);
+    return `${st.result} em ${r.rounds} rodadas · encontros concluídos ${camp.totals.done}`;
+  });
+  await step('15. sem erros de página/console', async () => { assert(errors.length === 0, errors.join('\n')); return 'ok'; });
 } catch { /* reported by step */ } finally {
   await browser.close().catch(() => {});
   for (const p of procs) try { p.kill('SIGTERM'); } catch { /* gone */ }

@@ -3,6 +3,12 @@
 Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = regras de combate, `econ` = economia, `meta` = módulos meta.
 
 ## [Não publicado] V5 — Alpha local jogável
+- V5-4 · quests-0.1.0-exp · campaign-s1-0.1.0-exp:
+  - missões diárias (3/dia, resgatáveis por 7 dias), semanais, mensais e conquistas no servidor, com progresso vindo só das partidas liquidadas;
+  - calendário de login de 7 recompensas (sem reset por falta) e trilha gratuita do passe de 50 níveis (20 XP por partida, 100 por diária, 300 por semanal);
+  - campanha T1 "A Primeira Ruptura": 63 encontros em ordem e recompensa única por capítulo (100/200/350 créditos + relicário comum/raro/épico + XP; capítulo 3 dá 20 fragmentos Eclipse);
+  - telas Missões, Passe, Campanha e os cards da Início leem do servidor; encontros começam pela Arena (`#/battle?enc=`);
+  - faucet `grantQuestReward` com chave derivada e tetos; revisão de segurança V5-9…V5-14.
 - V5-1 (`f9ee14d`) · econ-0.8.0-exp · r0.5.0-exp: parâmetros da V5 (pacote inicial 600 créditos, recompensas 60/35/20 e 75/44/25, 1ª vitória do dia +100, preços de relicários 150/450/1100/3000, pity raro em 20, XP de unidade 30/20/12 + 2 por rodada, curva da organização 100+40(n−1)+5(n−1)², IV ≤ +3% de ataque, bônus Eclipse −6).
 - V5-2 · cliente ligado ao servidor:
   - login/cadastro; a economia do navegador foi removida (o cliente só envia comandos nomeados com chave de idempotência);

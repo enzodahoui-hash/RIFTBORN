@@ -1,21 +1,18 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { Btn, PageHead } from '@/ui/common';
 import { useStore } from '@/state/store';
 import { toast } from '@/ui/toast';
 import { audio } from '@/audio/engine';
 import { META_CONFIG } from '@/meta/config.ts';
-import { passTiers, tierFromXp, claimTier, unlockPremium, DEMO_SHOP, validateShop, buyShopItem, type ClaimError } from '@/meta/pass.ts';
-import { metaStore } from '@/meta-client/store';
-import { LocalTag, OffTag, Tabs } from '@/meta-client/ui';
-
-const MSG: Record<ClaimError, string> = { LOCKED: 'Nível do passe ainda não alcançado.', NO_PREMIUM: 'Trilha premium bloqueada.', ALREADY: 'Já resgatado.', EMPTY: 'Sem recompensa neste nível.', BAD_TIER: 'Nível inválido.' };
+import { DEMO_SHOP, validateShop, buyShopItem } from '@/meta/pass.ts';
+import { OffTag, Tabs } from '@/meta-client/ui';
+import { questsStore, loadQuests, claim, rewardText } from '@/net/quests';
 
 export default function Pass() {
   const [tab, setTab] = useState<'passe' | 'loja' | 'assinatura'>('passe');
   return (
     <div class="screen">
-      <PageHead eyebrow="Cosméticos" title="Passe" em="e loja" sub="Monetização apenas cosmética. Pagamentos DESATIVADOS nesta etapa: nada aqui cobra dinheiro, e relicários competitivos nunca são vendidos." accent="#c08bff"><LocalTag /></PageHead>
-      <p class="validity warn" role="note">Pendente de integração com o servidor (V5): o XP do passe e os resgates ficam só neste aparelho e não concedem créditos.</p>
+      <PageHead eyebrow="Cosméticos" title="Passe" em="e loja" sub="Monetização apenas cosmética. Pagamentos DESATIVADOS nesta etapa: nada aqui cobra dinheiro, e relicários competitivos nunca são vendidos." accent="#c08bff" />
       <p class="validity warn" role="note" data-testid="payments-off">Pagamentos desativados · nenhuma compra com dinheiro real ou moeda premium é possível nesta versão.</p>
       <Tabs label="Seções" value={tab} onChange={setTab} tabs={[['passe', 'Passe da temporada'], ['loja', 'Loja cosmética'], ['assinatura', 'Assinatura']]} />
       {tab === 'passe' && <PassTrack />}
@@ -26,33 +23,32 @@ export default function Pass() {
 }
 
 function PassTrack() {
-  const m = useStore(metaStore); const p = m.pass;
-  const reached = tierFromXp(p.xp);
-  const claim = (tier: number, track: 'free' | 'premium') => {
-    const r = claimTier(p, tier, track);
-    if (!r.ok) { toast(MSG[r.error]); return; }
-    if (r.reward.kind === 'credits') {
-      // V5: currency can only be granted by the server; the pass is not integrated there yet (no client-side faucet)
-      toast('Créditos do passe: pendente de integração com o servidor. Nada foi concedido.'); return;
-    }
-    metaStore.set((s) => ({ ...s, pass: r.state })); audio.sfx('select');
-    toast(`${r.reward.label}: registrado só neste aparelho (cosmético, arte pendente).`);
+  const { v } = useStore(questsStore);
+  const [busy, setBusy] = useState(0);
+  useEffect(() => { void loadQuests().catch(() => toast('Não foi possível carregar o passe do servidor.')); }, []);
+  if (!v) return <p class="muted">Carregando…</p>;
+  const p = v.pass;
+  const take = async (level: number) => {
+    if (busy) return; setBusy(level);
+    const r = await claim({ kind: 'pass', level }); setBusy(0);
+    if (!r.ok) { toast(r.message); return; }
+    audio.sfx('select'); toast(`Nível ${level}: ${rewardText(r.granted)}`);
   };
   return (
     <div class="stack meta-root" style="gap:12px">
-      <div class="panel panel--glass row row--wrap" data-testid="pass-head"><b class="grow">Temporada {p.season} · nível {reached}/{META_CONFIG.pass.tiers}</b><span class="small">{p.xp} XP de passe ({META_CONFIG.pass.xpPerTier} por nível) · vem do XP das partidas concluídas</span>
-        <Btn size="sm" variant="secondary" onClick={() => { unlockPremium(p); toast('Trilha premium indisponível: pagamentos desativados.'); }}>Desbloquear premium</Btn></div>
+      <div class="panel panel--glass row row--wrap" data-testid="pass-head"><b class="grow">Temporada {p.season} · nível {p.level}/{p.levels}</b>
+        <span class="small">{p.xp} XP de passe ({p.xpPerLevel} por nível): 20 por partida concluída, 100 por missão diária e 300 por semanal resgatada</span></div>
       <div class="pass-row eyebrow"><span>Nível</span><span>Gratuita</span><span>Premium (só cosméticos)</span></div>
-      {passTiers(p.season).map((t) => (['free', 'premium'] as const).map((k) => [k, t[k]] as const)).map((cells, i) => { const tier = i + 1; return (
-        <div key={tier} class="pass-row">
-          <span class="pass-tier">{tier}</span>
-          {cells.map(([k, rw]) => { const key = `pass:s${p.season}:${k}:${tier}`; const claimed = p.claimed.includes(key); const locked = tier > reached || (k === 'premium' && !p.premium); return (
-            <div key={k} class={`pass-cell ${locked ? 'is-locked' : ''} ${claimed ? 'is-claimed' : ''}`}>
-              {rw ? <><span class="small">{rw.label}</span>{rw.kind !== 'credits' && <span class="tiny muted">arte pendente</span>}
-                <Btn size="sm" variant={claimed ? 'ghost' : 'primary'} disabled={claimed || locked} onClick={() => claim(tier, k)}>{claimed ? 'Resgatado' : locked ? 'Bloqueado' : 'Resgatar'}</Btn></> : <span class="tiny muted">—</span>}
-            </div>); })}
-        </div>); })}
-      <p class="tiny muted">Créditos da trilha gratuita entram pela economia local com a chave do resgate como chave de idempotência (demonstração; em produção seria uma fonte de servidor). A trilha premium contém só emblemas, versos e molduras — nunca relicários, créditos ou poder.</p>
+      {p.track.map((t) => (
+        <div key={t.level} class="pass-row" data-pass-level={t.level}>
+          <span class="pass-tier">{t.level}</span>
+          <div class={`pass-cell ${t.unlocked ? '' : 'is-locked'} ${t.claimed ? 'is-claimed' : ''}`}>
+            <span class="small">{rewardText(t.reward)}</span>
+            <Btn size="sm" variant={t.claimed ? 'ghost' : 'primary'} disabled={t.claimed || !t.unlocked || !!busy} onClick={() => take(t.level)}>{t.claimed ? 'Resgatado' : t.unlocked ? 'Resgatar' : 'Bloqueado'}</Btn>
+          </div>
+          <div class="pass-cell is-locked"><span class="tiny muted">Premium desligada na Alpha</span></div>
+        </div>))}
+      <p class="tiny muted">Trilha gratuita paga pelo servidor (créditos, essência e relicários). A trilha premium (cosméticos e 1000 moeda premium) não pode ser comprada nesta versão; nenhum nível é vendido e nada dá vantagem competitiva.</p>
     </div>
   );
 }

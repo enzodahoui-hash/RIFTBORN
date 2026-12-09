@@ -118,6 +118,30 @@ export function grantPassCredits(s: EconState, player: PlayerId, season: number,
   });
 }
 
+/**
+ * V5 §4–5 faucet for missions, login calendar, season pass and campaign. Called ONLY by the server with a reward read
+ * from the versioned tables in src/meta/quests.ts / campaign.ts (never from the client) and a key DERIVED from
+ * (kind, period, mission, player), so each reward pays at most once. Hard bounds guard against a table typo.
+ */
+export interface QuestGrant { credits?: number; essence?: number; eclipseFrags?: number; relic?: RelicTier }
+const QUEST_SOURCES = { quest: 'missao', login: 'missao', pass: 'progressao', ach: 'conquista', camp: 'campanha' } as const;
+export function grantQuestReward(s: EconState, ctx: Ctx, player: PlayerId, key: string, reward: QuestGrant, memo: string) {
+  const kind = key.split(':')[0] as keyof typeof QUEST_SOURCES;
+  if (!Object.hasOwn(QUEST_SOURCES, kind) || !key.endsWith(`:${player}`)) throw new EconError('BAD_INPUT', 'chave de recompensa');
+  return op(s, key, fp('questReward', player, key, reward), 'quest.reward', player, (d) => {
+    requirePlayer(d, player);
+    const within = (v: number | undefined, max: number) => v === undefined || (Number.isSafeInteger(v) && v > 0 && v <= max);
+    if (!within(reward.credits, 2000) || !within(reward.essence, 200) || !within(reward.eclipseFrags, 50)) throw new EconError('BAD_INPUT', 'valor de recompensa');
+    if (reward.relic && !Object.hasOwn(ctx.cfg.relics, reward.relic)) throw new EconError('BAD_INPUT', 'tier');
+    if (reward.credits) mint(d, key, player, 'credits', reward.credits, memo);
+    if (reward.essence) mint(d, key, player, 'essence', reward.essence, memo);
+    if (reward.eclipseFrags) mint(d, key, player, 'relicFrag:eclipse', reward.eclipseFrags, memo);
+    let relicId: string | undefined;
+    if (reward.relic) { const r: RelicItem = { id: newId(d, 'r'), kind: 'recrutamento', tier: reward.relic, owner: player, source: QUEST_SOURCES[kind], provenance: 'free', createdAt: d.now }; d.relics[r.id] = r; relicId = r.id; }
+    return { key, ...reward, relicId };
+  });
+}
+
 /** Purchase with FREE credits only. Eclipse and cosmetic relics are never sold. */
 export function buyRelic(s: EconState, ctx: Ctx, opKey: string, player: PlayerId, tier: RelicTier, region?: string): RelicItem {
   return op(s, opKey, fp('buyRelic', player, tier, region), 'relic.buy', player, (d) => {
