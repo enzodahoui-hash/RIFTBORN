@@ -46,11 +46,11 @@ export function MainMenu() {
   const art = (o: string) => arenaByOrigin(o)?.src;
 
   const modes: Mode[] = [
-    { key: 'arena', label: 'Arena', sub: 'Duelo contra NPC', href: '#/battle', art: art('ordem-do-eclipse') },
-    { key: 'ranked', label: 'Escada Ranqueada', sub: 'Treino local vs NPC', href: '#/ranking', art: art('ferrum'), emblem: rankEmblem('mestre')?.src },
+    { key: 'arena', label: 'Arena', sub: 'NPC, casual e ranqueada', href: '#/battle', art: art('ordem-do-eclipse') },
+    { key: 'ranked', label: 'Ranking e torneios', sub: 'Ranqueada online e torneios', href: '#/ranking', art: art('ferrum'), emblem: rankEmblem('mestre')?.src },
     { key: 'campaign', label: 'Campanha', sub: 'Capítulos e chefões', href: '#/campaign', art: sceneArt('map')?.src },
     { key: 'map', label: 'Mapa das Origens', sub: '7 regiões', href: '#/map', art: art('instinto') },
-    { key: 'clans', label: 'Clãs', sub: 'Local · demo', href: '#/clans', art: art('coroa-partida') },
+    { key: 'clans', label: 'Clãs', sub: 'Missões e chat da equipe', href: '#/clans', art: art('coroa-partida') },
   ];
   const rooms = [
     { key: 'relics', label: 'Câmara dos Relicários', href: '#/relics', icon: 'relic', status: relics ? `${relics} guardado(s)` : 'Nenhum guardado' },
