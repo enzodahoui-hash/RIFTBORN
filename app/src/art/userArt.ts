@@ -19,4 +19,8 @@ export const USER_ART: UserArt[] = [
     sha256: '3d89efd7914a765975469191a2d2f3bf5e370447224a723d0ffac74169b94169', originalSha256: '3d89efd7914a765975469191a2d2f3bf5e370447224a723d0ffac74169b94169',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem (brief do lote com bloco de carta); arquivo original sem alteração, 1122x1402.' },
+  { id: 'gaspard-carrasco', origin: 'coroa-partida', file: 'coroa-partida/gaspard-carrasco.webp', width: 1122, height: 1402,
+    sha256: 'e05dbdc2d24725b2ba68dc6fbb0ee440a6540f98462dbc53808d32986f2364ba', originalSha256: '0ea11d48fd6a74dee666234d0a9ed7c5786c613390996af87265acaa5c5db984',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
