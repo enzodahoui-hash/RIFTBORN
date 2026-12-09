@@ -841,8 +841,8 @@
   },
   {
     "perf": {
-      "arenaIdleFps": 60,
-      "arenaRevealFps": 34,
+      "arenaIdleFps": 59,
+      "arenaRevealFps": 49,
       "note": "headless Chromium, software GL, sandbox CPU; reveal of round 1 vs NPC"
     }
   }

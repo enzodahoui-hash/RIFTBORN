@@ -4,6 +4,8 @@ Atualizado em 2026-12-09 (após V5-4). Backup pré-V5: `/home/user/backups/riftb
 
 ## V5 — situação atual (prevalece sobre as seções antigas abaixo)
 
+- **VIS-1 (identidade visual):** feito no shell, Início, Coleção (3 colunas), Arena imersiva e tema geral. Clãs, Ranking, Passe, Perfil, Oficina, Mapa e Campanha só herdam o tema; ainda sem layout dedicado.
+
 | Área | Estado | Evidência |
 |---|---|---|
 | Rodar com um comando (`npm run alpha`: migração + seed idempotente + servidor + cliente) | **Testada** | Executado em 2026-12-09: seed criou `alpha1`/`alpha2`; 2ª execução não duplicou; login pelo proxy ok. Guia: `COMO_RODAR.md` |

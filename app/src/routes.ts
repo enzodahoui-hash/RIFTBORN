@@ -39,3 +39,26 @@ export const RESERVED_MODULES = [
   { key: 'territories', label: 'Territórios', note: 'Disputa e controle de regiões do mapa.' },
   { key: 'equipment', label: 'Equipamentos', note: 'Itens equipáveis em personagens.' },
 ];
+
+/**
+ * Visual identity V3 (ref. "Galeria da Coleção"): the left rail shows only these entries; every other screen is
+ * reached through the segmented tabs of its section (shown at the top of the screen). Every routed screen
+ * belongs to exactly one section, so nothing becomes unreachable when the rail is shortened.
+ */
+export interface Section { key: string; label: string; icon: string; tabs: { key: string; label: string }[] }
+export const SECTIONS: Section[] = [
+  { key: 'home', label: 'Início', icon: 'home', tabs: [{ key: '', label: 'Início' }] },
+  { key: 'play', label: 'Jogar', icon: 'battle', tabs: [{ key: 'battle', label: 'Arena' }, { key: 'campaign', label: 'Campanha' }, { key: 'map', label: 'Mapa das origens' }, { key: 'story', label: 'História' }] },
+  { key: 'collection', label: 'Coleção', icon: 'collection', tabs: [{ key: 'collection', label: 'Galeria da coleção' }, { key: 'roster', label: 'Elenco' }, { key: 'gallery', label: 'Inventário' }, { key: 'workshop', label: 'Aprimoramentos' }] },
+  { key: 'decks', label: 'Decks', icon: 'decks', tabs: [{ key: 'decks', label: 'Construtor de decks' }] },
+  { key: 'relics', label: 'Relicários', icon: 'relic', tabs: [{ key: 'relics', label: 'Câmara dos relicários' }, { key: 'recruit', label: 'Expedições' }] },
+  { key: 'market', label: 'Mercado', icon: 'market', tabs: [{ key: 'market', label: 'Mercado e leilões' }] },
+  { key: 'clans', label: 'Clãs', icon: 'flag', tabs: [{ key: 'clans', label: 'Meu clã' }, { key: 'profile', label: 'Perfil' }] },
+  { key: 'missions', label: 'Missões', icon: 'missions', tabs: [{ key: 'missions', label: 'Missões' }, { key: 'pass', label: 'Passe de temporada' }] },
+  { key: 'ranking', label: 'Ranking', icon: 'ranking', tabs: [{ key: 'ranking', label: 'Ranking e torneios' }] },
+];
+/** Section of a route ('inspect' belongs to the collection; settings and onboarding screens to none). */
+export function sectionOf(routeKey: string): Section | undefined {
+  if (routeKey === 'inspect') return SECTIONS.find((s) => s.key === 'collection');
+  return SECTIONS.find((s) => s.tabs.some((t) => t.key === routeKey));
+}

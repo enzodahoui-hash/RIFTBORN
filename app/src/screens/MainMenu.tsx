@@ -52,13 +52,6 @@ export function MainMenu() {
     { key: 'map', label: 'Mapa das Origens', sub: '7 regiões', href: '#/map', art: art('instinto') },
     { key: 'clans', label: 'Clãs', sub: 'Missões e chat da equipe', href: '#/clans', art: art('coroa-partida') },
   ];
-  const rooms = [
-    { key: 'relics', label: 'Câmara dos Relicários', href: '#/relics', icon: 'relic', status: relics ? `${relics} guardado(s)` : 'Nenhum guardado' },
-    { key: 'workshop', label: 'Oficina', href: '#/workshop', icon: 'forge', status: `${frags} fragmento(s)` },
-    { key: 'market', label: 'Mercado', href: '#/market', icon: 'market', status: `${auctions} leilão(ões)` },
-    { key: 'gallery', label: 'Coleção', href: '#/collection', icon: 'collection', status: `${units} unidade(s)` },
-    { key: 'decks', label: 'Decks', href: '#/decks', icon: 'decks', status: 'Montar e validar' },
-  ];
   const onMove = (e: PointerEvent) => {
     if (!fx.parallax || !root.current) return;
     const r = root.current.getBoundingClientRect();
@@ -146,9 +139,6 @@ export function MainMenu() {
         </a>
       </aside>
 
-      <nav class="rmenu__rooms" aria-label="Ambientes da sede">
-        {rooms.map((r) => <a key={r.key} class={`rmenu__room hs-${r.key}`} href={r.href} onClick={() => audio.sfx('nav')}><Icon name={r.icon} size={20} /><span><b>{r.label}</b><small>{r.status}</small></span></a>)}
-      </nav>
 
       <footer class="rmenu__factions" aria-label="Origens de RIFTBORN">
         <span class="rmenu__factions-k">Origens de Riftborn</span>

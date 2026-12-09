@@ -2,6 +2,15 @@
 
 Só entram aqui resultados realmente executados, com comando e data. Falhas são registradas como falhas.
 
+## 2026-12-09 — VIS-1 (identidade visual)
+| Suíte | Resultado |
+|---|---|
+| Typecheck cliente e servidor, build | ok |
+| Navegador RIFTBORN / meta | 103/103 · 74/74 |
+| e2e de telas | 80 combinações, 0 erros de console, 0 estouro horizontal, 0 texto cortado, 20 alvos pequenos (os mesmos já conhecidos) |
+| Fluxo alpha completo | 16/16 (o passo 14 falhou 1 vez em 4 execuções: corrida do teste entre contar e clicar a carta; intermitente, não reproduzido à mão) |
+| Servidor / combate / arte | 31 · 85 · 17 |
+
 ## 2026-12-09 — rodada completa após anti-snipe, backup e PWA
 
 | Verificação | Resultado |

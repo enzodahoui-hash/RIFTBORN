@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
-import { ROUTES, type RouteDef } from './routes';
+import { ROUTES, SECTIONS, sectionOf, type RouteDef } from './routes';
+import { sceneArt, resourceIcon } from './config/assetCatalog';
+import { useMyUnits } from './inventory/units';
+import { RASTER_ART } from './art/rasterArt';
+import { CHAR_BY_ID } from './demo/characters';
+import { RARITIES } from './config/universe';
 import { Icon } from './art/icons';
 import { Emblem } from './art/emblems';
 import { useStore } from './state/store';
 import { profileStore, settingsStore } from './state/stores';
-import { Currency, Meter } from './ui/common';
+import { Meter } from './ui/common';
 import { ToastLayer } from './ui/toast';
 import { audio } from './audio/engine';
 import { myBalance as econBal, refresh, clearReplica, econLoaded } from './econ-client/host';
@@ -36,6 +41,14 @@ function Screen({ def, params }: { def: RouteDef; params: string[] }) {
 }
 
 const TAB_MAIN = ['', 'collection', 'battle', 'decks'];
+/** Avatar = full art of the best owned character that has approved art (no new asset, no invented portrait). */
+function useAvatar() {
+  const units = useMyUnits();
+  let best: { tier: number; src: string } | null = null;
+  for (const u of units) { const a = RASTER_ART[u.characterId]?.full; const c = CHAR_BY_ID[u.characterId]; if (!a || !c) continue; const t = RARITIES[c.rarity].tier; if (!best || t > best.tier) best = { tier: t, src: a.src }; }
+  return best?.src;
+}
+function CurIcon({ k }: { k: string }) { const a = resourceIcon(k); return a ? <img class="hud__curimg" src={a.src} alt="" aria-hidden="true" decoding="async" /> : <Icon name={k === 'credits' ? 'coin' : 'sparkle'} size={18} />; }
 /** Load everything the account owns from the server (replica, decks, progress). */
 async function bootstrap() { await refresh(); await Promise.all([loadDecks(), loadMe()]); }
 
@@ -71,42 +84,55 @@ function Shell() {
   useEffect(() => { document.title = `${def.label} — ${BRAND.name} (protótipo)`; }, [def.key]);
   useEffect(() => { const u = () => audio.unlock(); addEventListener('pointerdown', u, { once: true }); return () => removeEventListener('pointerdown', u); }, []);
 
-  const nav = ROUTES.filter(r => r.nav);
-  const mobileMore = nav.filter(r => !TAB_MAIN.includes(r.key));
   if (isFound) return (<><Screen def={def} params={params} /><ToastLayer /></>);
 
   const cur = (k: string) => (def.key === k || (k === 'collection' && def.key === 'inspect') ? 'page' : undefined);
+  const sec = sectionOf(def.key);
+  const secCur = (key: string) => (sec?.key === key ? 'page' : undefined);
+  const logo = sceneArt('logo');
+  const avatar = useAvatar();
+  const showTabs = !!sec && sec.tabs.length > 1 && def.key !== 'inspect';
   return (
-    <div class="shell" data-route={def.key || 'home'}>
+    <div class="shell" data-route={def.key || 'home'} data-section={sec?.key ?? 'none'}>
       <header class="hud">
-        <span class="brand" title={BRAND.status}>{BRAND.name}</span>
-        <a class="hud__org" href="#/profile" aria-label="Perfil da organização" onClick={() => audio.sfx('nav')}>
-          <span class="hud__emblem" style={`background:linear-gradient(135deg, ${p.primary}33, ${p.secondary}55)`}><Emblem index={p.emblem} size={30} primary={p.primary} secondary="#0b0912" /></span>
-          <span class="who"><span class="hud__name">{me.account?.displayName ?? p.orgName}</span></span>
+        <a class="hud__org" href="#/profile" aria-label="Seu perfil" onClick={() => audio.sfx('nav')}>
+          <span class="hud__avatar">{avatar ? <img src={avatar} alt="" decoding="async" /> : <Emblem index={p.emblem} size={34} primary={p.primary} secondary="#0b0912" />}</span>
+          <span class="who"><span class="hud__name">{me.account?.displayName ?? p.orgName}</span>
+            <span class="hud__lvl"><span class="hud__lvtxt">Nv. {lv.level}</span><Meter v={lv.progress * 100} thin /><span class="sr-only">{lv.xpInLevel} de {lv.xpForNext} XP</span></span></span>
         </a>
-        <div class="hud__lvl"><div class="row"><span>NÍVEL {lv.level}</span><span>{lv.xpInLevel}/{lv.xpForNext}</span></div><Meter v={lv.progress * 100} thin /></div>
+        <a class="hud__logo" href="#/" aria-label={`${BRAND.name}: início`} title={BRAND.status}>{logo ? <img src={logo.src} alt={BRAND.name} decoding="async" /> : <span class="brand">{BRAND.name}</span>}</a>
         <span class="hud__spacer" />
-        <div class="hud__currencies"><Currency icon="coin" value={econBal('credits')} label="Créditos (saldo do servidor)" /><Currency icon="sparkle" value={econBal('essence')} label="Essência cosmética (saldo do servidor)" minor /></div>
-        <button class="iconbtn" aria-label="Sair da conta" title="Sair" onClick={() => { if (confirm('Sair desta conta?')) void logout(); }}><Icon name="back" /></button>
-        <button class="iconbtn" aria-label={settingsStore.get().muted ? 'Ativar som' : 'Silenciar'} onClick={() => settingsStore.set(s => ({ ...s, muted: !s.muted }))}><Icon name={settingsStore.get().muted ? 'mute' : 'sound'} /></button>
+        <div class="hud__currencies">
+          <span class="hud__cur" title="Créditos (saldo do servidor)"><CurIcon k="credits" /><b class="num">{econBal('credits').toLocaleString('pt-BR')}</b><span class="sr-only"> créditos</span></span>
+          <span class="hud__cur hud__cur--minor" title="Essência cosmética (saldo do servidor)"><CurIcon k="essence" /><b class="num">{econBal('essence').toLocaleString('pt-BR')}</b><span class="sr-only"> de essência</span></span>
+        </div>
+        <button class="iconbtn hud__btn" aria-label={settingsStore.get().muted ? 'Ativar som' : 'Silenciar'} onClick={() => settingsStore.set(s => ({ ...s, muted: !s.muted }))}><Icon name={settingsStore.get().muted ? 'mute' : 'sound'} /></button>
+        <a class="iconbtn hud__btn" href="#/settings" aria-label="Ajustes" aria-current={cur('settings')}><Icon name="settings" /></a>
+        <button class="iconbtn hud__btn" aria-label="Sair da conta" title="Sair" onClick={() => { if (confirm('Sair desta conta?')) void logout(); }}><Icon name="back" /></button>
       </header>
       <nav class="rail" aria-label="Navegação principal">
-        {nav.map(r => <a key={r.key} href={`#/${r.key}`} aria-current={cur(r.key)} class={r.key === 'battle' ? 'is-battle' : ''} onClick={() => audio.sfx('nav')}><Icon name={r.icon} size={22} />{r.label}</a>)}
-        {ROUTES.filter(r => r.dev).map(r => <a key={r.key} href={`#/${r.key}`} aria-current={cur(r.key)} onClick={() => audio.sfx('nav')} title="Ferramenta interna (somente desenvolvimento)"><Icon name={r.icon} size={22} />{r.label}</a>)}
+        {SECTIONS.map(s => <a key={s.key} href={`#/${s.tabs[0].key}`} aria-current={secCur(s.key)} onClick={() => audio.sfx('nav')}><Icon name={s.icon} size={24} /><span>{s.label}</span></a>)}
+        {ROUTES.filter(r => r.dev).map(r => <a key={r.key} class="rail__dev" href={`#/${r.key}`} aria-current={cur(r.key)} onClick={() => audio.sfx('nav')} title="Ferramenta interna (somente desenvolvimento)"><Icon name={r.icon} size={18} /><span>{r.label}</span></a>)}
       </nav>
-      <main class="main" id="main"><Screen def={def} params={params} /></main>
+      <main class="main" id="main">
+        {showTabs && <nav class="sectabs" aria-label={`Seções de ${sec!.label}`}>{sec!.tabs.map(t => <a key={t.key} href={`#/${t.key}`} aria-current={def.key === t.key ? 'page' : undefined} onClick={() => audio.sfx('nav')}>{t.label}</a>)}</nav>}
+        <div class="main__body"><Screen def={def} params={params} /></div>
+      </main>
       <nav class="tabbar" aria-label="Navegação">
         <a href="#/" aria-current={cur('')}><Icon name="home" size={22} />Início</a>
         <a href="#/collection" aria-current={cur('collection')}><Icon name="collection" size={22} />Coleção</a>
-        <a href="#/battle" class="battle-btn" aria-current={cur('battle')}><span class="ring"><Icon name="battle" size={26} /></span>Batalhar</a>
+        <a href="#/battle" class="battle-btn" aria-current={cur('battle')}><span class="ring"><Icon name="battle" size={26} /></span>Jogar</a>
         <a href="#/decks" aria-current={cur('decks')}><Icon name="decks" size={22} />Decks</a>
         <button onClick={() => setMore(true)} aria-expanded={more}><Icon name="menu" size={22} />Mais</button>
       </nav>
       {more && (
         <div class="more-sheet" onClick={e => { if (e.target === e.currentTarget) setMore(false); }}>
           <div class="more-sheet__body">
-            <div class="more-grid">{mobileMore.map(r => <a key={r.key} href={`#/${r.key}`} aria-current={cur(r.key)}><Icon name={r.icon} size={26} />{r.label}</a>)}
-              {ROUTES.filter(r => r.dev).map(r => <a key={r.key} href={`#/${r.key}`}><Icon name={r.icon} size={26} />{r.label}</a>)}</div>
+            {SECTIONS.filter(sc => !['home', 'collection', 'decks'].includes(sc.key) || sc.tabs.length > 1).map(sc => (
+              <div class="more-sec" key={sc.key}><h3><Icon name={sc.icon} size={18} />{sc.label}</h3>
+                <div class="more-grid">{sc.tabs.filter(t => !TAB_MAIN.includes(t.key)).map(t => <a key={t.key} href={`#/${t.key}`} aria-current={cur(t.key)}>{t.label}</a>)}</div></div>))}
+            <div class="more-sec"><h3><Icon name="settings" size={18} />Conta</h3><div class="more-grid"><a href="#/settings" aria-current={cur('settings')}>Ajustes</a><button onClick={() => { if (confirm('Sair desta conta?')) void logout(); }}>Sair</button>
+              {ROUTES.filter(r => r.dev).map(r => <a key={r.key} href={`#/${r.key}`}>{r.label}</a>)}</div></div>
           </div>
         </div>
       )}

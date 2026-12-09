@@ -33,14 +33,14 @@ async function run(label, opts, motion = 'off') {
   const heroes = await p.locator('.rmenu__hero:not([data-pending]) > img').evaluateAll((els) => els.map((i) => ({ w: i.naturalWidth, alt: i.alt })));
   ok(`${label}: composição mítica aprovada (7 posições, Zed ao centro)`, (await p.locator('.rmenu__heroes[data-composition="mitica-definitiva"] .rmenu__hero').count()) === 7 && (await p.locator('.rmenu__hero--center').getAttribute('data-hero')) === 'zed');
   ok(`${label}: 5 Full Arts do menu carregadas`, heroes.length === 5 && heroes.every((h) => h.w > 0), JSON.stringify(heroes.map((h) => h.alt)));
-  ok(`${label}: Aurel e Zeca do Trem com marcador "arte pendente" identificado`, (await p.locator('.rmenu__hero[data-pending] .rmenu__hero-pending[aria-label$="arte pendente"]').count()) === 2);
+  ok(`${label}: Aurel e Zeca do Trem reservados como "arte pendente" e não desenhados (V3)`, (await p.locator('.rmenu__hero[data-pending] .rmenu__hero-pending[aria-label$="arte pendente"]').count()) === 2 && (await p.locator('.rmenu__hero[data-pending]').evaluateAll((e) => e.every((x) => getComputedStyle(x).visibility === 'hidden'))));
   ok(`${label}: arte de Zed pintada no centro (não invisível)`, await p.locator('[data-hero=zed] img').evaluate((i) => { const r = i.getBoundingClientRect(); return r.width > 100 && r.height > 200 && getComputedStyle(i).visibility === 'visible'; }));
   ok(`${label}: 7 emblemas oficiais das origens (V2) no rodapé`, (await p.locator('.rmenu__factions img.rift-emblem').evaluateAll((e) => e.filter((i) => i.naturalWidth > 0 || i.loading === 'lazy').length)) === 7);
   const emb = await p.locator('.rmenu__factions img.rift-emblem').first().evaluate((i) => [i.width, i.height]);
   ok(`${label}: emblemas nunca ampliados acima do nativo (118×102)`, emb[0] <= 118 && emb[1] <= 102, String(emb));
   ok(`${label}: menu não carrega arte de staging/triagem`, !reqs.some((u) => /art-staging|triagem|referencias/.test(u)));
   ok(`${label}: modos indisponíveis não são links`, (await p.locator('a.rmenu__mode.is-off').count()) === 0);
-  ok(`${label}: escada e clãs rotulados como locais`, /treino local/i.test(await p.locator('.rmenu__mode', { hasText: 'Escada' }).innerText()) && /demo/i.test(await p.locator('.rmenu__mode', { hasText: 'Clãs' }).innerText()));
+  ok(`${label}: modos com rótulos atuais (ranking/torneios online, clãs no servidor)`, /online/i.test(await p.locator('.rmenu__mode', { hasText: 'Ranking' }).innerText()) && /chat/i.test(await p.locator('.rmenu__mode', { hasText: 'Clãs' }).innerText()));
   ok(`${label}: sem overflow horizontal no menu`, !(await overflow()));
   const anim = await p.evaluate(() => getComputedStyle(document.querySelector('.rmenu__motes')).animationName);
   // animations otherwise follow the adaptive quality policy (low-end/mobile profiles turn them off by design)

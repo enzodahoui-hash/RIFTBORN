@@ -4,6 +4,14 @@ Formato: data · versão de conteúdo · resumo. Versões experimentais: `r` = r
 
 ## [Não publicado] V5 — Alpha local jogável
 
+### VIS-1 — Identidade visual (referência "Galeria da coleção")
+- Navegação segmentada: lateral com 9 seções (Início, Jogar, Coleção, Decks, Relicários, Mercado, Clãs, Missões, Ranking) e abas no topo de cada seção; removida a fileira duplicada de atalhos do menu.
+- Topo novo: avatar com a arte do melhor personagem da conta (só arte aprovada), nível, logo centralizado e moedas.
+- Tema roxo/dourado em todo o cliente (`styles/rift-theme.css`); títulos em Cinzel (fonte OFL, pacote `@fontsource/cinzel`); números continuam em Big Shoulders.
+- Coleção em 3 colunas: painel de progresso (personagens oficiais obtidos de 70), grade com filtros de raridade em pílulas e painel de detalhe com arte, estrelas, atributos, "Ver arte completa" e "Detalhes".
+- Arena: partida em tela imersiva (abas e barra inferior ocultas no celular), mão do jogador visível sem rolagem; no desktop largo, mão e controles lado a lado.
+- Correções de layout no celular (Decks, Passe, Expedições) para manter 0 estouro horizontal.
+
 ### V5-7 · Mecânicas dos chefes finais
 - Cada região tem um chefe final com regra própria (`src/combat/bosses.ts`), aplicada só ao lado do NPC no encontro final do capítulo 3. Motor `e0.3.0`; sem mecânica o comportamento é idêntico ao anterior.
 - A Arena mostra a regra do chefe durante a partida. Campanha `campaign-s1-0.2.0-exp`.
