@@ -47,4 +47,8 @@ export const USER_ART: UserArt[] = [
     sha256: '7ca3d3bad6aaa1ec0868e2b1bb2836d87a064adcc359875b97a0295d9f21ed41', originalSha256: '95395a56edde7613b37bf6ef275bd73c91b4929a35cc245532621f04dd09dc0a',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+  { id: 'escudeiro-bento', origin: 'coroa-partida', file: 'coroa-partida/escudeiro-bento.webp', width: 1122, height: 1402,
+    sha256: 'd47e9852dbc7858947468f3516b0111bafabe866a1d00fb9ae0d0487dd31cc1b', originalSha256: 'e5e2af8cb72802775a0dd1fac453e457a14aa3fe594b47eb7f780d040da0224f',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
