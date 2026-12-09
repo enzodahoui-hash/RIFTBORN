@@ -40,7 +40,7 @@ export const USER_ART: UserArt[] = [
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
   { id: 'valeria-da-ponte', origin: 'coroa-partida', file: 'coroa-partida/valeria-da-ponte.webp', width: 1122, height: 1402,
-    sha256: '9e2e1c5f76c0a41a1bf34a2df6653bcf4db2eaf354c13d4a873f2d979f9deb49', originalSha256: 'ca5673978a60705145a888dae6336d9f176aed2264b9b77d4f8f58e25a905710',
+    sha256: '39f111e66560998161a9e7cc61a8b602468965df04fea6c8fd467302bb1b4632', originalSha256: 'a55f2782b04639e6d28378edb9ffad699d2bfff47aa1264b98b68a5005512a4e',
     date: '2026-12-09', aiAssisted: true,
-    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. Versão 2 (cabelo loiro, para diferenciar de Seraphina e Lótus); v1 guardada como valeria-da-ponte-original-v1.webp.' },
 ];
