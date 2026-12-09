@@ -31,4 +31,8 @@ export const USER_ART: UserArt[] = [
     sha256: '65c48409c8a72b93cfd12b03a5e42447415ffc87488b01200bda1db6739daede', originalSha256: 'bd0aed474d70d9c11b59da949e5fabc07b035e2632758891a33a2a57a2904a68',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. Enviada com o nome Seraphina; atribuída à Lótus Carmesim por decisão do usuário (confere com o brief dela).' },
+  { id: 'seraphina-de-ferro', origin: 'coroa-partida', file: 'coroa-partida/seraphina-de-ferro.webp', width: 1122, height: 1402,
+    sha256: 'dfdba70dee18eadd18e65b209fc157da3cedccb67dd1ea6507bde823123f4f84', originalSha256: '2e2707fbcd4a950b00e3ca3fccbef9a093d98c6adb7bea94914f6a04e1865d93',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
