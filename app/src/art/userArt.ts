@@ -55,4 +55,8 @@ export const USER_ART: UserArt[] = [
     sha256: '34295bd966c64b81f9c260ebc94e9674ef3b462b9bd7639c3be2d23d967277d4', originalSha256: 'e849a62547db25ebc5ae58c0339c2b0cf6e9a6a95ba395c874f4616da91e846d',
     date: '2026-12-09', aiAssisted: true,
     notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1159x1358, sem ampliação. Estilo mais fotográfico que as demais.' },
+  { id: 'aldo-da-guarda', origin: 'coroa-partida', file: 'coroa-partida/aldo-da-guarda.webp', width: 1122, height: 1402,
+    sha256: 'c18a410962f721a496a2feeb705a718f14fb0d2156268b89bcc7ca33702cd1e8', originalSha256: 'f668071c09b01ed6c66641d828b7db62b8e07f488eff15ce6c89cca5c9865210',
+    date: '2026-12-09', aiAssisted: true,
+    notes: 'Gerada pelo usuário em IA de imagem a partir do brief; original 1122x1402, sem ampliação. ' },
 ];
